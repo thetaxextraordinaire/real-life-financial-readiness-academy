@@ -6,7 +6,7 @@
 if (window.RLRA_LEXI && window.RLRA_LEXI._loaded) return;
 
 var KEY_OK = "rlra_lexi_ok_v1";
-var SUPPORT = "adriane@ailegacycircle.com";
+var SUPPORT = "thetaxextraordinaire@gmail.com";
 var MAX_CHARS = 800, MAX_CONTACT = 1000, MAX_TURNS = 10;
 var scriptEl = document.currentScript;
 var API = (scriptEl && scriptEl.getAttribute("data-api-base")) || "/api";

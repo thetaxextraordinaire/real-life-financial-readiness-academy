@@ -3,7 +3,7 @@
    Sends one email to the Academy team through Resend. Nothing is stored. */
 const C = require("./_lib/common.js");
 
-const TO_DEFAULT = "adriane@ailegacycircle.com";
+const TO_DEFAULT = "thetaxextraordinaire@gmail.com";
 const TOPICS = ["Question", "Billing", "School or Group", "Something's wrong"];
 const EMAIL_OK = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 const limitPerWindow = C.makeLimiter(C.intEnv("CONTACT_RATE_MAX", 5), C.intEnv("CONTACT_RATE_WINDOW_MIN", 60) * 60 * 1000);

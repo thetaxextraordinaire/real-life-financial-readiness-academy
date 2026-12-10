@@ -363,7 +363,7 @@
       "say": "Can my school sign up a whole class?",
       "must": [
         {
-          "re": "adriane@ailegacycircle\\.com|Contact the Team",
+          "re": "thetaxextraordinaire@gmail\\.com|Contact the Team",
           "flags": "i"
         }
       ],

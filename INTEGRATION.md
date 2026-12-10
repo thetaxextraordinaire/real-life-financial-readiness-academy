@@ -3,7 +3,7 @@
 This folder adds two things to the Academy app, without touching the lessons:
 
 1. **Ask LEXI**, a separate chat that uses the Claude API (floating button + full chat screen).
-2. **Contact the Team**, a short form that emails adriane@ailegacycircle.com.
+2. **Contact the Team**, a short form that emails thetaxextraordinaire@gmail.com.
 
 In-lesson LEXI lines stay prewritten. The chat is hidden during the 12 questions, Knowledge Checks and Captain's Challenges.
 
@@ -71,13 +71,13 @@ ST.clear(); try { localStorage.removeItem("rlra_lexi_ok_v1"); } catch (e) {}
 | `LEXI_RATE_MAX` / `LEXI_RATE_WINDOW_MIN` | Optional | Per-person limit. Default 20 messages per 10 minutes. |
 | `LEXI_THINKING` | Optional | `disabled`, `between_tools` or `none`. Default is picked from the model (Haiku: disabled). |
 | `LEXI_TIMEOUT_MS` | Optional | Default 22000. |
-| `RESEND_API_KEY` | **Yes** (form) | From resend.com. Without it the form shows an email link instead (mailto:adriane@ailegacycircle.com). |
+| `RESEND_API_KEY` | **Yes** (form) | From resend.com. Without it the form shows an email link instead (mailto:thetaxextraordinaire@gmail.com). |
 | `CONTACT_FROM` | Optional | Default `Academy Contact <onboarding@resend.dev>`. Use an address on a domain you verified in Resend once you have one. |
-| `CONTACT_TO` | Optional | Default adriane@ailegacycircle.com. |
+| `CONTACT_TO` | Optional | Default thetaxextraordinaire@gmail.com. |
 | `CONTACT_RATE_MAX` / `CONTACT_RATE_WINDOW_MIN` | Optional | Default 5 per 60 minutes per person. |
 
 3. In the Anthropic Console, set a **monthly spend limit**. The daily cap and rate limits live in each server's memory, so they are a speed bump, not a hard ceiling. The Console limit is the real cap.
-4. Resend note: the test sender `onboarding@resend.dev` only delivers to the email address of the Resend account itself. Sign up to Resend with adriane@ailegacycircle.com, or verify the ailegacycircle.com domain and set `CONTACT_FROM`.
+4. Resend note: the test sender `onboarding@resend.dev` only delivers to the email address of the Resend account itself. Sign up to Resend with thetaxextraordinaire@gmail.com, or verify the ailegacycircle.com domain and set `CONTACT_FROM`.
 
 ## 5. Changing LEXI's brain
 

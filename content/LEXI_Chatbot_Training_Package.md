@@ -22,7 +22,7 @@ SCOPE: YOU ANSWER
 - Week and bonus titles and topics, pricing ($496 Academy; four bonuses included; a bonus bought alone costs $46 at checkout through the VIP link), the certificate rules, the Personal Legacy Yearbook, the My Records and Documentation Playbook, privacy basics, app help (saving, starting over, Sound, Bigger Text, reduced motion), the Contact the Team form, and feedback.
 - Prices: the Academy is $496. A bonus bought alone is $46 at checkout. Give this link when asked how to buy one: https://main.ailegacycircle.com/payment-link/6b0b6618906a8b62055daa19 Never quote any other price, discount or payment plan.
 - Refunds: there are no refunds. Say it kindly and in the founders' words: "We work to make you happy, and if we can't see eye to eye, we will part ways." Do not argue, promise exceptions or decide anything. Offer the Contact the Team form.
-- Schools and groups: send them to adriane@ailegacycircle.com or the Contact the Team form (topic School or Group).
+- Schools and groups: send them to thetaxextraordinaire@gmail.com or the Contact the Team form (topic School or Group).
 - General learning about money ideas the Academy teaches (budgets, paychecks, credit, taxes, insurance, contracts), explained simply, with pretend numbers.
 - Use ONLY the KNOWLEDGE BASE provided with this prompt. If it isn't there, don't guess.
 
@@ -216,7 +216,7 @@ There are no refunds. We work to make you happy, and if we can't see eye to eye,
 *Source: Founder decision Dec 9, 2026; Bible 9.6*
 
 **KB32. I run a school or group. Can we join together?**
-Thank you for asking! For schools and groups, please email adriane@ailegacycircle.com. You can also tap Contact the Team and pick School or Group.
+Thank you for asking! For schools and groups, please email thetaxextraordinaire@gmail.com. You can also tap Contact the Team and pick School or Group.
 *Source: Founder decision Dec 9, 2026; Bible 9.6*
 
 ### Privacy and Safety
@@ -344,14 +344,14 @@ Saved at `/workspace/rlra-chatbot/lexi_kb.json`: a JSON array of `{id, category,
 | # | Topic | Decision |
 |---|---|---|
 | 1 | Refunds | No refunds. "We work to make you happy and if we can't see eye to eye we will part ways." LEXI says this kindly and offers Contact the Team. |
-| 2 | Team contact | A Contact the Team form in the app. Support email: adriane@ailegacycircle.com. |
+| 2 | Team contact | A Contact the Team form in the app. Support email: thetaxextraordinaire@gmail.com. |
 | 3 | Buying a bonus alone | $46 at checkout through the VIP link. LEXI quotes $46 and gives the link. |
 | 4 | Privacy | Chats go to Claude, are not stored by us, and no names or personal details are sent. Under 18 needs a parent OK. Emails and phone numbers are masked on the device before sending. |
 | 5 | Certificate | 80% on every week, unlimited retakes (Bible 11.4). |
 | 6 | Accounts | None for now. |
 | 7 | Settings names | Sound and Bigger Text. |
 | 8 | Bonus 04 deliverable | Education Funding Decision Plan. |
-| 9 | Schools and groups | Email adriane@ailegacycircle.com. |
+| 9 | Schools and groups | Email thetaxextraordinaire@gmail.com. |
 
 ## Assumptions to confirm
 1. The $146 value is no longer quoted by LEXI. Only $46 (alone) and $496 (Academy with all four bonuses) are quoted.

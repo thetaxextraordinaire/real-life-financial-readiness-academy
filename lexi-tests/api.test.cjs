@@ -133,7 +133,7 @@ const user = (c) => ({ role: "user", content: c });
     stub = () => ({ status: 200, json: { id: "1" } });
     const r = await call(contact, { body: good }); assert.strictEqual(r.status, 200); assert.strictEqual(r.body.ok, true);
     const c = calls[0]; assert.strictEqual(c.url, "https://api.resend.com/emails"); assert.strictEqual(c.opts.headers.Authorization, "Bearer re_test");
-    assert.deepStrictEqual(c.body.to, ["adriane@ailegacycircle.com"]); assert.ok(c.body.from.includes("onboarding@resend.dev")); assert.strictEqual(c.body.reply_to, "pat@example.com");
+    assert.deepStrictEqual(c.body.to, ["thetaxextraordinaire@gmail.com"]); assert.ok(c.body.from.includes("onboarding@resend.dev")); assert.strictEqual(c.body.reply_to, "pat@example.com");
     assert.ok(c.body.text.includes("Topic: Billing") && c.body.text.includes("I need help"));
   });
   await t("CONTACT_FROM env is used", async () => {
@@ -142,7 +142,7 @@ const user = (c) => ({ role: "user", content: c });
   });
   await t("missing RESEND_API_KEY returns 503 with a mailto fallback", async () => {
     delete process.env.RESEND_API_KEY; const r = await call(contact, { body: good });
-    assert.strictEqual(r.status, 503); assert.strictEqual(r.body.error, "not_configured"); assert.strictEqual(r.body.mailto, "mailto:adriane@ailegacycircle.com"); assert.strictEqual(calls.length, 0);
+    assert.strictEqual(r.status, 503); assert.strictEqual(r.body.error, "not_configured"); assert.strictEqual(r.body.mailto, "mailto:thetaxextraordinaire@gmail.com"); assert.strictEqual(calls.length, 0);
     process.env.RESEND_API_KEY = "re_test";
   });
   await t("validation: bad email, short message, bad topic, not an adult, name missing", async () => {

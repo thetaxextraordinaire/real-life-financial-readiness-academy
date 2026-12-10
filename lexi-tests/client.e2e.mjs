@@ -93,7 +93,7 @@ try {
   rec("honeypot field is hidden from people and screen readers", await page.$eval(".lx-hp", (e) => e.getAttribute("aria-hidden") === "true" && e.getBoundingClientRect().left < -100));
   await page.click(".lx-main"); await page.waitForSelector("text=Message sent"); await shot(page, "11_contact_sent");
   const s2 = await seen(); const em = s2.resend[s2.resend.length - 1];
-  rec("form email goes to adriane@ailegacycircle.com with reply-to", em && em.to[0] === "adriane@ailegacycircle.com" && em.reply_to === "pat@example.com" && /Billing/.test(em.subject));
+  rec("form email goes to thetaxextraordinaire@gmail.com with reply-to", em && em.to[0] === "thetaxextraordinaire@gmail.com" && em.reply_to === "pat@example.com" && /Billing/.test(em.subject));
   await page.click("text=Back to the Academy"); await page.waitForTimeout(300);
   rec("closing returns focus to the floating button and un-inerts the app", await page.evaluate(() => document.activeElement.classList.contains("lx-fab") && !document.getElementById("app").hasAttribute("inert")));
 
@@ -105,7 +105,7 @@ try {
   await page.fill("#lx-msg", "Testing the fallback path."); await page.click(".lx-main");
   await page.waitForSelector("text=The form isn't working right now"); await shot(page, "12_contact_fallback_mailto");
   const href = await page.$eval("a.lx-main", (a) => a.getAttribute("href"));
-  rec("fallback shows a mailto:adriane@ailegacycircle.com link with the message filled in", href.startsWith("mailto:adriane@ailegacycircle.com") && /Testing%20the%20fallback/.test(href));
+  rec("fallback shows a mailto:thetaxextraordinaire@gmail.com link with the message filled in", href.startsWith("mailto:thetaxextraordinaire@gmail.com") && /Testing%20the%20fallback/.test(href));
   await setMode("ok");
   await page.keyboard.press("Escape"); await page.waitForTimeout(200);
   rec("Escape on the fallback screen steps back to the message", /Your message/.test(await page.textContent(".lx-ov h1")));
