@@ -39,7 +39,8 @@ Where things live:
 | Screens and flow | `js/app.js` |
 | Saved progress, versions and migration | `js/store.js` |
 | Scoring (Knowledge Checks, challenges, 12 questions) | `js/score.js` |
-| River sound (made on the device, no audio files) | `js/audio.js` |
+| Sound (river sound, made on the device, no audio files) | `js/audio.js` |
+| Ask LEXI chat and Contact the Team | `js/lexi-live.js`, `css/lexi-live.css`, `api/` |
 | Moving water, before/after wipes, character motion | `js/motion.js`, `css/motion.css` |
 | Look and layout | `css/app.css` |
 | Characters (Design, Legacy, LEXI) | `art/*.webp` |
@@ -56,6 +57,14 @@ BASE=http://127.0.0.1:8000/index.html AGE=63 RM=1 node walk_v55.mjs     # anothe
 BASE=http://127.0.0.1:8000/index.html node probe_v55.mjs                # re-checks the code-review fixes
 ```
 
+From the repository root, the live chat and contact form have their own checks (they do not replace the ones above):
+
+```
+npm install
+npm test                         # /api/lexi and /api/contact with Anthropic and Resend stubbed
+npm run test:client              # phone-size browser run of Ask LEXI and Contact the Team
+```
+
 The walk scripts expect Chrome at `/usr/bin/google-chrome`. Change `executablePath` in them if yours is elsewhere.
 
 ## How the tryout behaves
@@ -70,10 +79,11 @@ The walk scripts expect Chrome at `/usr/bin/google-chrome`. Change `executablePa
 
 ## Tryout limits
 
-- LEXI uses prewritten lines, not live AI.
+- In-lesson LEXI lines stay prewritten. The floating Ask LEXI button is a separate chat. It is hidden during the 12 questions, Knowledge Checks and Captain's Challenges.
+- Contact the Team is on the Help screen. With `RESEND_API_KEY` set it emails the team. Without that key it shows a mailto link.
+- The chat and the form call `/api` on this same site. `ANTHROPIC_API_KEY` and `RESEND_API_KEY` live in Vercel environment variables, never in the repo. See `INTEGRATION.md`.
 - The scoring key ships inside the page. A production build would score on a server.
-- Nothing is sent to a server. A CRM (GoHighLevel) connection would be a later step.
 
 ## Version
 
-v5.5 (Dec 9, 2026). Code-review fixes (see `CODE_REVIEW.md`, Status column), plus motion and sound.
+v5.6 (Dec 10, 2026). Ask LEXI chat and Contact the Team, on top of v5.5 (see `CODE_REVIEW.md`).

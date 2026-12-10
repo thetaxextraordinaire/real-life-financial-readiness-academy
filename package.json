@@ -1,0 +1,19 @@
+{
+  "name": "rlra-lexi-live",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Live Ask LEXI chat and Contact the Team form for the Real Life Readiness Academy (Vercel serverless functions, plain Node, no framework).",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:prompt": "node scripts/build_prompt.mjs",
+    "test": "node lexi-tests/api.test.cjs",
+    "test:client": "node lexi-tests/client.e2e.mjs",
+    "test:live": "node scripts/run_live_tests.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}
