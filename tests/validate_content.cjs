@@ -20,10 +20,11 @@ W.forEach(w=>{
     const id='W'+w.n+' snip#'+i+' (no '+s.no+', '+s.t+')';
     if(!s.t) bad(id+' no type');
     if(s.t==='leak'||s.t==='aavd'){ if(!s.opts||!s.opts.some(o=>o.ok)) bad(id+' no ok option (unsolvable)'); if(s.t==='leak'&&s.opts.some(o=>!o.why)) bad(id+' opt without why');}
+    if(s.t==='find'&&!s.line) bad(id+' find without a line');
     if(s.t==='choice'){ if(!s.opts||s.opts.some(o=>!o.tag||!o.res||!o.lexi)) bad(id+' choice opt missing tag/res/lexi'); }
     if(s.t==='order'){ if(s.steps.length>6) bad(id+' order has '+s.steps.length+' steps but shuffle list only shows 6 (unsolvable)'); }
     if(s.t==='quiz'||s.t==='challenge'||s.t==='kc'||s.t==='baseline'){
-      (s.items||[]).forEach((it,j)=>{ const iid=id+' item '+j; if(it.type!=='num'){ if(!it.opts||it.ans==null||it.ans>=it.opts.length||it.ans<0) bad(iid+' ans out of range'); } else if(typeof it.ans!=='number') bad(iid+' num ans not number'); if(s.t==='kc'&&!it.why) bad(iid+' no why'); if(s.t==='challenge'&&!it.skill) bad(iid+' no skill'); });
+      (s.items||[]).forEach((it,j)=>{ const iid=id+' item '+j; if(it.type==='tap'){ if(typeof it.ans!=='string'||!it.ans) bad(iid+' tap needs a line id'); } else if(it.type!=='num'){ if(!it.opts||it.ans==null||it.ans>=it.opts.length||it.ans<0) bad(iid+' ans out of range'); } else if(typeof it.ans!=='number') bad(iid+' num ans not number'); if(s.t==='kc'&&!it.why) bad(iid+' no why'); if(s.t==='challenge'&&!it.skill) bad(iid+' no skill'); });
       if(s.t==='challenge'&&s.items.some(i=>i.pts)){ const tot=s.items.reduce((a,i)=>a+(i.pts||0),0); if(tot!==100) bad(id+' rubric points sum '+tot+' not 100'); }
       if(s.t==='quiz'||s.t==='challenge') console.log('  '+id,'items',s.items.length,'target',s.target,'pass',s.pass);
     }

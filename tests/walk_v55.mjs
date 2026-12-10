@@ -83,13 +83,13 @@ while (guard++ < 4000) {
     await clickMain(); continue;
   }
   if (rv.v === "day") {
-    if (rv.i === 0) { const L = await ev((d) => RLRA.daily.lessons[d - 1], rv.d); if (L.check) { await clickOpt(L.check.ans); if (rv.d === 13) await shot("26_day13_protect_credit"); } }
+    if (rv.i === 0) { const L = await ev((d) => RLRA.daily.lessons[d - 1], rv.d); if (L.tap) await page.locator('.paycheck [data-ps="' + L.tap.line + '"]').first().click({ force: true }); if (L.check) { await clickOpt(L.check.ans); if (rv.d === 13) await shot("26_day13_protect_credit"); } }
     if (rv.i === 1) { await fill("#dt", "Pretend answer for day " + rv.d); if (await page.$("#dp")) await fill("#dp", "Project line"); }
     if (rv.i === 2) { for (let j = 0; j < 3; j++) await fill("#lg" + j, "Reflection " + (j + 1)); if (rv.d === 9) await shot("14_captains_log"); }
     await clickMain(); continue;
   }
   if (rv.v === "wk" || rv.v === "bonus") {
-    const sc = await ev((rv) => { const T = RLRA._T(); const s = rv.v === "wk" ? RLRA._buildWeek(rv.n)[rv.i] : RLRA.bonuses.find((b) => b.id === rv.id).scenes[rv.i]; return { s, T: JSON.parse(JSON.stringify(T)) }; }, rv);
+    const sc = await ev((rv) => { const T = RLRA._T(); const s = rv.v === "wk" ? RLRA._buildWeek(rv.n)[rv.i] : RLRA._expandList(RLRA.bonuses.find((b) => b.id === rv.id).scenes)[rv.i]; return { s, T: JSON.parse(JSON.stringify(T)) }; }, rv);
     const s = sc.s, T = sc.T;
     if (!s) { await clickMain(); continue; }
     const tag = rv.v + (rv.n || rv.id) + "_" + s.t;
@@ -108,6 +108,7 @@ while (guard++ < 4000) {
     if (rv.v === "bonus" && s.t === "calc" && s.id === "bizsim") await shot("v53_08_first1000");
     if (rv.v === "bonus" && s.t === "calc" && s.id === "aivalue") await shot("v53_09_ai_value");
     if (s.t === "fb") { if (rv.n === 1) { await page.click('[data-r="like"][data-n="5"]'); await page.click('[data-r="easy"][data-n="4"]'); await page.click('[data-r="useful"][data-n="5"]'); await fill("#fbt", "Loved the river!"); await clickMain(); await shot("13_feedback"); await clickMain(); continue; } await clickLink(0); continue; }
+    if (s.t === "find") { if (T.pick !== s.line) await page.locator('.paycheck [data-ps="' + s.line + '"]').first().click({ force: true }); await clickMain(); continue; }
     if (s.t === "leak" || s.t === "aavd") { if (!(await mainEnabled())) { await clickOpt(s.opts.findIndex((o) => !o.ok)); const okj = s.opts.findIndex((o) => o.ok); await clickOpt(okj); } await clickMain(); continue; }
     if (s.t === "choice") { if (T.pick == null) { await clickOpt(0); if (rv.n === 1 && s.id === "w1a") await shot("08_choice_consequence"); await clickLink(0); await clickOpt(1); } await clickMain(); continue; }
     if (s.t === "stage") { if (!(await mainEnabled())) await clickOpt(1); if (rv.n === 5) await shot("15_life_stage_age" + AGE); await clickMain(); continue; }
@@ -117,8 +118,8 @@ while (guard++ < 4000) {
     if (s.t === "lexi") { await fill("#lx0", "Pretend answer"); await clickMain(); continue; }
     if (s.t === "baseline") { const k = T.k || 0; if (k < s.items.length) { const it = s.items[k]; if (it.type === "num") await fill("#bn", "1000"); else await clickOpt(0); } await clickMain(); continue; }
     if (s.t === "quiz") { const k = T.k == null ? -1 : T.k; if (k === -1 || k >= s.items.length) { if (k === -1 && rv.n === 2) await shot("25_week2_knowledge_check"); await clickMain(); continue; } const it = s.items[k]; if (it.type === "num") await fill("#qk", String(it.ans)); else await clickOpt(it.ans); await clickMain(); continue; }
-    if (s.t === "kc") { const k = T.k || 0; if (k >= s.items.length) { await clickMain(); continue; } const it = s.items[k]; if (it.type === "num") await fill("#kn", String(it.ans)); else await clickOpt(it.ans); await clickMain(); await clickMain(); continue; }
-    if (s.t === "challenge") { const k = T.k == null ? -1 : T.k; if (k === -1 || k >= s.items.length) { if (k >= s.items.length && rv.n === 2) await shot("27_week2_challenge_rubric"); await clickMain(); continue; } const it = s.items[k]; if (it.type === "num") await fill("#cn", String(it.ans)); else await clickOpt(it.ans); await clickMain(); continue; }
+    if (s.t === "kc") { const k = T.k || 0; if (k >= s.items.length) { await clickMain(); continue; } const it = s.items[k]; if (it.type === "num") await fill("#kn", String(it.ans)); else if (it.type === "tap") await page.locator('.paycheck [data-ps="' + it.ans + '"]').first().click({ force: true }); else await clickOpt(it.ans); await clickMain(); await clickMain(); continue; }
+    if (s.t === "challenge") { const k = T.k == null ? -1 : T.k; if (k === -1 || k >= s.items.length) { if (k >= s.items.length && rv.n === 2) await shot("27_week2_challenge_rubric"); await clickMain(); continue; } const it = s.items[k]; if (it.type === "num") await fill("#cn", String(it.ans)); else if (it.type === "tap") await page.locator('.paycheck [data-ps="' + it.ans + '"]').first().click({ force: true }); else await clickOpt(it.ans); await clickMain(); continue; }
     if (s.t === "credit") { const k = T.sec || 0; if (rv.n === 2 && k === 4) await shot("07_week2_credit_report"); if (k < 6) { const sec = await ev((k) => RLRA.creditReport.sections[k], k); await clickOpt(sec.opts.findIndex((o) => o.ok)); } await clickMain(); continue; }
     if (s.t === "f1040") { const st = T.st || 0; const steps = await ev(() => RLRA.lab1040.steps); if (st >= steps.length) { if (T.pid !== "legacy" && !T.didLegacy) { await shot("16_week7_1040_complete"); await clickLink(0); continue; } await clickMain(); continue; }
       if (await page.$("#lv")) { if (st === 3 && !T.pid) { await fill("#lv", "1"); await clickMain(); await shot("17_week7_1040_help"); } const v = await ev(([pid, key]) => RLRA.labValues(RLRA.lab1040.profiles[pid])[key], [T.pid || "design", steps[st].key]); await fill("#lv", String(v)); await clickMain(); if (st === 10 && !T.pid) await shot("18_week7_1040_tax_line"); }

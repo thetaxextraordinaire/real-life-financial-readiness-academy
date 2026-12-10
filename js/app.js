@@ -364,21 +364,21 @@ function payStubHtml(step, model) {
   const dedSum = Math.round(dedRows.reduce((s, r) => s + Number(r[2]), 0) * 100) / 100;
   const ded = m.ded != null ? m.ded : dedSum;
   const net = m.net != null ? m.net : Math.round((gross - ded) * 100) / 100;
-  const spot = on !== "all" && on !== "recap" && on !== "find" && !m.hide;
+  const spot = on !== "all" && on !== "recap" && on !== "find";
   const mark = (id) => (spot && id === on ? " is-on" : "");
   const hidden = (id) => m.hide === id || ((m.hideTotal || m.hide === "ded") && id === "ded") || (m.hide === "net" && id === "net");
   const cell = (id, n) => hidden(id) ? "?" : money2(n);
-  const hideCheck = m.hideCheck || m.hide === "net";
+  const hideCheck = !!m.hideCheck;
   const netShow = hidden("net") ? "?" : money2(net);
   const dedShow = hidden("ded") ? "?" : money2(ded);
   const logo = '<svg class="chk-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="4" fill="#111"/><path d="M8 22V10h6a6 6 0 010 12H8zM16 16h8" fill="none" stroke="#B69A45" stroke-width="2"/></svg>';
-  const check = hideCheck ? "" : '<section class="chk" aria-label="Paycheck"><header class="chk-brand">' + logo + '<div><b>Big Box Store</b><small>100 Retail Road · Detroit, MI</small></div><div class="chk-no"><span>Check no. 1007</span><span>Date <b>Mar 20, 2026</b></span></div></header><p class="chk-pay">Pay to the order of <b>Design</b><span class="chk-amt" aria-label="Net pay ' + esc(netShow) + '">' + esc(netShow) + '</span></p><p class="chk-words">' + esc(hidden("net") ? "" : dollarsWords(net)) + '</p><p class="chk-sign"><span>Authorized signature</span><svg viewBox="0 0 140 28" aria-hidden="true"><path d="M4 18c12-14 18 10 28-2 6 8 10-12 20-4 8 6 14-10 24-2 6 4 10 2 16-6" fill="none" stroke="#1a3a6b" stroke-width="1.4"/></svg></p><p class="micr" aria-label="Fake bank numbers, not a real account">\u2446 021000021 \u2446 00010421 \u2446 1007</p></section><div class="tear" aria-hidden="true"></div>';
-  const head = '<table class="stmt-head"><caption class="sr">Employee and pay period</caption><thead><tr><th scope="col">Employee</th><th scope="col">Employee ID</th><th scope="col">Check no.</th><th scope="col">Pay period</th><th scope="col">Pay date</th></tr></thead><tbody><tr class="' + mark("period") + '"><th scope="row" data-ps="period">Design</th><td>10421</td><td>1007</td><td>Mar 1–Mar 14</td><td>Mar 20</td></tr></tbody></table>';
-  const incRows = m.noRate ? "" : '<tr class="' + mark("rate") + '"><th scope="row" data-ps="rate">Regular</th><td>' + money2(rate) + "</td><td>" + Number(hours).toFixed(2) + "</td><td>" + money2(gross) + '</td><td class="ytd">' + money2(gross) + "</td></tr>";
-  const income = '<table class="earn"><caption>Income</caption><thead><tr><th scope="col">Earnings</th><th scope="col">Rate</th><th scope="col">Hours</th><th scope="col">Current</th><th scope="col" class="ytd ' + mark("ytd") + '" data-ps="ytd">YTD</th></tr></thead><tbody>' + incRows + '<tr class="' + mark("gross") + '"><th scope="row" data-ps="gross">Gross pay</th><td></td><td></td><td>' + cell("gross", gross) + '</td><td class="ytd">' + cell("gross", gross) + "</td></tr></tbody></table>";
-  const deductions = '<table class="ded"><caption>Deductions</caption><thead><tr><th scope="col">Deduction</th><th scope="col">Current</th><th scope="col" class="ytd">YTD</th></tr></thead><tbody>' + dedRows.map((r) => '<tr class="' + mark(r[0]) + '"><th scope="row" data-ps="' + r[0] + '">' + esc(r[1]) + "</th><td>" + cell(r[0], r[2]) + '</td><td class="ytd">' + cell(r[0], r[2]) + "</td></tr>").join("") + '<tr class="' + mark("ded") + '"><th scope="row" data-ps="ded">Total deductions</th><td>' + dedShow + '</td><td class="ytd">' + dedShow + "</td></tr></tbody></table>";
-  const summary = '<div class="sumbar" role="group" aria-label="Pay summary"><span><small>Gross pay</small><b>' + cell("gross", gross) + '</b></span><span><small>Total deductions</small><b>' + dedShow + '</b></span><span class="' + mark("net") + '"><small>Net pay</small><b data-ps="net">' + netShow + "</b></span></div>";
-  return '<div class="pay-fit"><button type="button" class="pay-zoom" aria-pressed="false">Zoom in</button><div class="pay-view"><article class="paycheck ps' + (spot ? " is-spot" : "") + '" data-spot="' + esc(on) + '" aria-label="Design paycheck and earnings statement">' + check + '<section class="stmt" aria-label="Earnings statement"><h2 class="stmt-title">Earnings statement</h2>' + head + '<div class="stmt-cols">' + income + deductions + "</div>" + summary + "</section></article></div></div>";
+  const check = hideCheck ? "" : '<section class="chk" aria-label="Paycheck"><header class="chk-brand">' + logo + '<div><b>Big Box Store</b><small>100 Retail Road · Detroit, MI</small></div><div class="chk-no"><span>Check no. 1007</span><span>Date <b>Mar 20, 2026</b></span></div></header><p class="chk-pay">Pay to the order of <b>Design</b><span class="chk-amt' + mark("net") + '" data-ps="net" aria-label="Net pay ' + esc(netShow) + '">' + esc(netShow) + '</span></p><p class="chk-words">' + esc(hidden("net") ? "" : dollarsWords(net)) + '</p><p class="chk-sign"><span>Authorized signature</span><svg viewBox="0 0 140 28" aria-hidden="true"><path d="M4 18c12-14 18 10 28-2 6 8 10-12 20-4 8 6 14-10 24-2 6 4 10 2 16-6" fill="none" stroke="#1a3a6b" stroke-width="1.4"/></svg></p><p class="micr" aria-label="Fake bank numbers, not a real account">\u2446 021000021 \u2446 00010421 \u2446 1007</p></section><div class="tear" aria-hidden="true"></div>';
+  const head = '<table class="stmt-head"><caption class="sr">Employee and pay period</caption><thead><tr><th scope="col">Employee</th><th scope="col">Employee ID</th><th scope="col">Check no.</th><th scope="col">Pay period</th><th scope="col">Pay date</th></tr></thead><tbody><tr class="' + mark("period") + '" data-ps="period"><th scope="row">Design</th><td>10421</td><td>1007</td><td>Mar 1–Mar 14</td><td>Mar 20</td></tr></tbody></table>';
+  const incRows = m.noRate ? "" : '<tr class="' + mark("rate") + '" data-ps="rate"><th scope="row">Regular</th><td>' + money2(rate) + "</td><td>" + Number(hours).toFixed(2) + "</td><td>" + cell("gross", gross) + '</td><td class="ytd">' + cell("gross", gross) + "</td></tr>";
+  const income = '<table class="earn"><caption>Income</caption><thead><tr><th scope="col">Earnings</th><th scope="col">Rate</th><th scope="col">Hours</th><th scope="col">Current</th><th scope="col" class="ytd ' + mark("ytd") + '" data-ps="ytd">YTD</th></tr></thead><tbody>' + incRows + '<tr class="' + mark("gross") + '" data-ps="gross"><th scope="row">Gross pay</th><td></td><td></td><td>' + cell("gross", gross) + '</td><td class="ytd">' + cell("gross", gross) + "</td></tr></tbody></table>";
+  const deductions = '<table class="ded"><caption>Deductions</caption><thead><tr><th scope="col">Deduction</th><th scope="col">Current</th><th scope="col" class="ytd">YTD</th></tr></thead><tbody>' + dedRows.map((r) => '<tr class="' + mark(r[0]) + '" data-ps="' + r[0] + '"><th scope="row">' + esc(r[1]) + "</th><td>" + cell(r[0], r[2]) + '</td><td class="ytd">' + cell(r[0], r[2]) + "</td></tr>").join("") + '<tr class="' + mark("ded") + '" data-ps="ded"><th scope="row">Total deductions</th><td>' + dedShow + '</td><td class="ytd">' + dedShow + "</td></tr></tbody></table>";
+  const summary = '<div class="sumbar" role="group" aria-label="Pay summary"><span class="' + mark("gross") + '" data-ps="gross"><small>Gross pay</small><b>' + cell("gross", gross) + '</b></span><span data-ps="ded"><small>Total deductions</small><b>' + dedShow + '</b></span><span class="' + mark("net") + '" data-ps="net"><small>Net pay</small><b>' + netShow + "</b></span></div>";
+  return '<div class="pay-fit"><button type="button" class="pay-zoom" aria-pressed="false">Zoom in</button><div class="pay-view"><article class="paycheck ps' + (spot ? " is-spot" : "") + (m.tap ? " can-tap" : "") + '" data-spot="' + esc(on) + '" aria-label="Design paycheck and earnings statement">' + check + '<section class="stmt" aria-label="Earnings statement"><h2 class="stmt-title">Earnings statement</h2>' + head + '<div class="stmt-cols">' + income + deductions + "</div>" + summary + "</section></article></div></div>";
 }
 function fitPay(root) {
   root.querySelectorAll(".pay-fit").forEach((fit) => {
@@ -404,6 +404,36 @@ function fitPay(root) {
     }
   });
 }
+function linkTerms(s) {
+  const words = [["take-home pay", "net"], ["Social Security", "ss"], ["hourly rate", "rate"], ["gross pay", "gross"], ["net pay", "net"], ["Federal tax", "fed"], ["State tax", "state"], ["pay period", "period"], ["deductions", "deduction"], ["deduction", "deduction"], ["Medicare", "med"], ["withholding", "withhold"], ["FICA", "ss"], ["YTD", "ytd"], ["W-4", "w4"]];
+  const map = {};
+  words.forEach(([w, id]) => { map[w.toLowerCase()] = id; });
+  const re = new RegExp("\\b(" + words.map(([w]) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b", "gi");
+  return esc(s).replace(re, (m) => '<button type="button" class="glink" data-gloss="' + map[m.toLowerCase()] + '">' + m + "</button>");
+}
+function markPicked(root, id) {
+  if (!id) return;
+  root.querySelectorAll('.paycheck [data-ps="' + id + '"]').forEach((el) => el.classList.add("picked"));
+}
+function qStubHtml(stub, tap) {
+  const m = Object.assign({}, stub || {}, { tap: !!tap });
+  const id = tap ? "all" : (m.spot || m.hide || "all");
+  return payStubHtml({ id: id }, m);
+}
+function bindGloss(root) {
+  root.querySelectorAll("[data-gloss]").forEach((b) => b.onclick = (e) => { e.stopPropagation(); go({ v: "gloss", id: b.dataset.gloss }); });
+}
+function bindTapStub(root, onPick) {
+  root.querySelectorAll(".paycheck [data-ps]").forEach((el) => {
+    el.setAttribute("role", "button");
+    el.tabIndex = 0;
+    const hit = () => onPick(el.getAttribute("data-ps"));
+    el.onclick = hit;
+    el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hit(); } };
+  });
+  fitPay(root);
+  bindGloss(root);
+}
 function questionStub(it) { return it && it.stub ? it.stub : null; }
 function needsCalc(it) {
   if (!it) return false;
@@ -413,7 +443,7 @@ function needsCalc(it) {
 function aidHtml(it) {
   const stub = questionStub(it);
   let h = "";
-  if (stub) h += '<details class="stub-fold" open><summary>See the pay stub</summary>' + payStubHtml({ id: "all" }, Object.assign({ hideCheck: true }, stub)) + "</details>";
+  if (stub) h += '<details class="stub-fold" open><summary>See the pay stub</summary>' + qStubHtml(stub, false) + "</details>";
   if (needsCalc(it)) h += '<button type="button" class="link" id="calcOpen">Calculator</button>' + (T.calc ? '<div class="sheet" role="dialog" aria-modal="true" aria-label="Calculator" tabindex="-1"><button type="button" class="link" id="calcClose">Close</button>' + calcPad() + "</div>" : "");
   return h;
 }
@@ -734,8 +764,15 @@ SCENES.opening = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base
 SCENES.teach = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { html: pic("lexi", "sm") + head + "<ul>" + sc.lines.map((l) => "<li><p>" + esc(l) + "</p></li>").join("") + '</ul>' + cliffH + '<p class="instr">Read the three lines.</p>', main: { label: "Next", fn: next } }); };
 SCENES.quote = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { html: pic("lexi", "sm") + head + quoteHtml(sc.q) + '<p class="instr">Read the words from your co-author.</p>', main: { label: "Next", fn: next } }); };
 SCENES.calm = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { env: "river", html: head + '<div class="calm" aria-hidden="true"></div><p>Breathe in as the circle grows. Breathe out as it shrinks. Three slow breaths.</p><p class="instr">Rest for a moment.</p>', main: { label: "I'm ready", fn: next }, links: [{ label: "Skip the break", fn: next }] }); };
+SCENES.find = (sc, ctx, X) => {
+  const { next, base, head } = X;
+  const picked = T.pick, checked = !!T.sub, ok = checked && picked === sc.line;
+  return Object.assign(base, { html: pic("lexi", "sm") + head + "<h2>" + linkTerms(sc.q) + "</h2>" + qStubHtml(sc.stub, true) + (checked ? (ok ? '<p class="fb-ok">You found it. ' + esc(sc.why || "") + "</p>" : '<p class="fb-no">Not that line. Look again.</p>') : "") + '<p class="instr">Tap a line on the pay stub.</p>',
+    main: { label: ok ? "Keep going" : "Check", disabled: !picked, fn: () => { if (ok) next(); else { T.sub = 1; render(); } } },
+    bind: (root) => { markPicked(root, picked); bindTapStub(root, (id) => { T.pick = id; T.sub = 0; render(); }); } });
+};
 SCENES.leak = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const o = T.pick, ok = o != null && sc.opts[o].ok;
-      return Object.assign(base, { envOpts: { boat: true, leak: !ok }, html: pic("lexi", "sm") + head + "<p>" + esc(sc.text) + "</p>" + (sc.stub ? aidHtml({ stub: sc.stub, q: sc.text, type: "num" }) : "") + opts(sc.opts.map((x) => esc(x.t)), o) + (o != null ? '<p class="' + (ok ? "fb-ok" : "fb-no") + '">' + (ok ? "You found it. " : "Not yet. ") + esc(sc.opts[o].why) + "</p>" : "") + '<p class="instr">Tap your answer.</p>', main: { label: "Keep going", disabled: !ok, fn: next }, links: seeStub(sc.text), bind: (root) => { onOpt(root, (j) => { T.pick = j; render(); }); bindAids(root); } }); };
+      return Object.assign(base, { envOpts: { boat: true, leak: !ok }, html: pic("lexi", "sm") + head + "<h2>" + linkTerms(sc.text) + "</h2>" + (sc.stub ? aidHtml({ stub: sc.stub, q: sc.text, type: /\$|\d/.test(sc.text || "") ? "num" : "one" }) : "") + opts(sc.opts.map((x) => esc(x.t)), o) + (o != null ? '<p class="' + (ok ? "fb-ok" : "fb-no") + '">' + (ok ? "You found it. " : "Not yet. ") + esc(sc.opts[o].why) + "</p>" : "") + '<p class="instr">Tap your answer.</p>', main: { label: "Keep going", disabled: !ok, fn: next }, links: seeStub(sc.text), bind: (root) => { onOpt(root, (j) => { T.pick = j; render(); }); bindAids(root); bindGloss(root); } }); };
 SCENES.aavd = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const o = T.pick, ok = o != null && sc.opts[o].ok;
       return Object.assign(base, { env: "engine", html: head + say("Sample AI answer", esc(sc.ai)) + "<p><b>A.A.V.D.:</b> Ask · Analyze · Verify · Decide</p><p>" + esc(sc.ask) + "</p>" + opts(sc.opts.map((x) => esc(x.t)), o) + (o != null ? (ok ? '<p class="fb-ok">🟡 Yellow light: verify before you trust. You caught it.</p>' : '<p class="fb-no">Not yet. Look again.</p>') : "") + '<p class="instr">Find the mistake.</p>', main: { label: "Keep going", disabled: !ok, fn: next }, bind: (root) => onOpt(root, (j) => { T.pick = j; render(); }) }); };
 SCENES.choice = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const o = T.pick;
@@ -767,10 +804,11 @@ SCENES.lexi = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, h
 SCENES.kc = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const k = T.k || 0, it = sc.items[k], a = T.a, sub = T.sub; const P = S.prac[key] || {};
       if (k >= sc.items.length) { const c = Object.values(P).filter(Boolean).length; return Object.assign(base, { kicker: kick + " · Guided practice", html: head + '<div class="res"><b>Guided practice:</b> ' + c + " of " + sc.items.length + " right on the first try.</div><p class=\"note\">Practice is tracked separately from your independent Captain's Challenge.</p>" + cliffH, main: { label: "Next", fn: next } }); }
       const okNow = sub && SC.isCorrect(it, a);
-      return Object.assign(base, { kicker: kick + " · Check " + (k + 1) + " of " + sc.items.length, html: pic("lexi", "sm") + head + "<h2>" + esc(it.q) + "</h2>" + aidHtml(it) + (it.type === "num" ? numInput("kn", a) : opts(it.opts.map(esc), a)) + (sub ? '<p class="' + (okNow ? "fb-ok" : "fb-no") + '">' + (okNow ? "You got it. " : "Not yet. ") + esc(it.why) + "</p>" : "") + '<p class="instr">Answer, then check.</p>',
+      const kcBody = it.type === "tap" ? qStubHtml(it.stub, true) : aidHtml(it) + (it.type === "num" ? numInput("kn", a) : opts(it.opts.map(esc), a));
+      return Object.assign(base, { kicker: kick + " · Check " + (k + 1) + " of " + sc.items.length, html: pic("lexi", "sm") + head + "<h2>" + linkTerms(it.q) + "</h2>" + kcBody + (sub ? '<p class="' + (okNow ? "fb-ok" : "fb-no") + '">' + (okNow ? "You got it. " : "Not yet. ") + esc(it.why) + "</p>" : "") + '<p class="instr">' + (it.type === "tap" ? "Tap a line on the pay stub, then check." : "Answer, then check.") + "</p>",
         main: { label: sub && okNow ? "Next check" : "Check", disabled: a == null || a === "", fn: () => { if (sub && okNow) { T.k = k + 1; T.a = null; T.sub = 0; render(); return; } T.sub = 1; if (P[k] == null) { P[k] = SC.isCorrect(it, a); S.prac[key] = P; } save(); render(); } },
         links: seeStub(it.q),
-        bind: (root) => { bindAids(root); if (it.type === "num") { const el = root.querySelector("#kn"); el.oninput = () => { T.a = el.value; T.sub = 0; enableMain(!!el.value); }; } else onOpt(root, (j) => { T.a = j; T.sub = 0; render(); }); } }); };
+        bind: (root) => { bindAids(root); bindGloss(root); if (it.type === "num") { const el = root.querySelector("#kn"); el.oninput = () => { T.a = el.value; T.sub = 0; enableMain(!!el.value); }; } else if (it.type === "tap") { markPicked(root, a); bindTapStub(root, (id) => { T.a = id; T.sub = 0; render(); }); } else onOpt(root, (j) => { T.a = j; T.sub = 0; render(); }); } }); };
 SCENES.baseline = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const Bv = S.base[key] || { ans: {} }, k = T.k || 0;
       if (k >= sc.items.length) return Object.assign(base, { kicker: kick + " · Starting point saved", html: head + '<div class="res"><b>Saved.</b> Your starting point is recorded. Answers are not shown here. You will see your growth in the Week ' + (w ? w.n : "") + ' Knowledge Check and the Captain\'s Challenge.</div><p class="note">Ungraded. Separate from the academy\'s 12-question assessment.</p>', main: { label: "Next", fn: next } });
       const it = sc.items[k], a = Bv.ans[k];
@@ -803,8 +841,9 @@ SCENES.challenge = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, ba
         const cur = { score: g.c, total: g.total, pct: g.pct, pts: g.pts, pass, date: today(), tries };
         S.mast[key] = !prev || !prev.total || (pass && !prev.pass) || (pass === !!prev.pass && val(cur) >= val(prev)) ? cur : Object.assign(prev, { tries });
         T.res = g; T.k = sc.items.length; save(); render(); };
-      return Object.assign(base, { env: "nav", kicker: kick + " · Task " + (kk + 1) + " of " + sc.items.length, html: (sc.setup ? '<div class="res">' + esc(sc.setup) + "</div>" : "") + "<p class=\"note\">" + esc(it.skill) + "</p><h2>" + esc(it.q) + "</h2>" + aidHtml(it) + (it.type === "num" ? numInput("cn", a) : opts(it.opts.map(esc), a)) + '<p class="instr">Answer on your own. The calculator does not fill this in.</p>', main: { label: last ? "Submit my answers" : "Next task", disabled: a == null || a === "", fn: submit }, links: seeStub((it.skill || "") + " " + (it.q || "")),
-        bind: (root) => { bindAids(root); if (it.type === "num") { const el = root.querySelector("#cn"); el.oninput = () => { A[kk] = el.value; enableMain(!!el.value); }; } else onOpt(root, (j) => { A[kk] = j; render(); }); } }); };
+      const chBody = it.type === "tap" ? qStubHtml(it.stub, true) : aidHtml(it) + (it.type === "num" ? numInput("cn", a) : opts(it.opts.map(esc), a));
+      return Object.assign(base, { env: "nav", kicker: kick + " · Task " + (kk + 1) + " of " + sc.items.length, html: (sc.setup ? '<div class="res">' + esc(sc.setup) + "</div>" : "") + "<p class=\"note\">" + esc(it.skill) + "</p><h2>" + linkTerms(it.q) + "</h2>" + chBody + '<p class="instr">' + (it.type === "tap" ? "Tap a line on the pay stub." : "Answer on your own. The calculator does not fill this in.") + "</p>", main: { label: last ? "Submit my answers" : "Next task", disabled: a == null || a === "", fn: submit }, links: seeStub((it.skill || "") + " " + (it.q || "")),
+        bind: (root) => { bindAids(root); bindGloss(root); if (it.type === "num") { const el = root.querySelector("#cn"); el.oninput = () => { A[kk] = el.value; enableMain(!!el.value); }; } else if (it.type === "tap") { markPicked(root, a); bindTapStub(root, (id) => { A[kk] = id; render(); }); } else onOpt(root, (j) => { A[kk] = j; render(); }); } }); };
 SCENES.stage = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const g = group(), g16 = R.ageGroupOf(S.age || 18), ss = R.stageScenes[w.n][g.id], o = T.pick;
       return Object.assign(base, { env: "bridge", kicker: ep + " · Build the Legacy · Your life stage", html: "<h1>Ages " + ageL(S.age || 18) + ": " + esc(R.stageTitles[S.age || 18]) + '</h1><p class="note">Ages ' + g16[0] + "–" + (g16[0] === 88 ? "93+" : g16[1]) + " focus: " + esc(g16[2]) + "</p>" + (R.week16 && R.week16[w.n] ? '<p class="note"><b>Week ' + w.n + " at your stage:</b> " + esc(R.week16[w.n][R.ageGroups16.indexOf(g16)] || "") + "</p>" : "") + "<p>" + esc(R.groupHooks[g.id]) + "</p><p>" + fill(esc(ss.story)) + "</p>" + opts(ss.choices.map((c) => esc(c.t)), o) + (o != null ? '<div class="res">' + tagHtml(ss.choices[o].tag) + "<p>" + esc(ss.choices[o].r) + "</p></div>" : "") + '<p class="instr">Make the call at your life stage.</p>', main: { label: "Next", disabled: o == null, fn: () => { S.life[w.n] = o; save(); next(); } }, links: o != null ? [{ label: "Try the other choice", fn: () => { T.pick = 1 - o; render(); } }] : [], bind: (root) => onOpt(root, (j) => { T.pick = j; render(); }) }); };
 SCENES.finale = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { env: "night", kicker: ep + " · Proceed · Snippet 18", html: '<div class="flip">' + keySvg() + "<h1>" + esc(w.deliverable) + '</h1><p>Added to your Personal Legacy Yearbook, Week ' + w.n + ' chapter.</p></div>' + playbookHtml(w) + "<h2>" + esc(sc.title) + "</h2>" + dialogue(w.cliff) + '<p class="tbc">To be continued…</p>', main: { label: "Coming Next", fn: () => { addYb("w" + w.n); next(); } } }); };
@@ -903,9 +942,9 @@ const LOG = [["PAUSE", "What is happening in today's story?"], ["PONDER", "Why d
 SCREENS.day = (r) => {
   const d = r.d, i = r.i || 0, w = R.weeks[Math.ceil(d / 7) - 1], li = (d - 1) % 7, L = R.daily.lessons[d - 1], title = w.daily[li], g16 = R.ageGroupOf(S.age || 18), D = S.dayData[d] || (S.dayData[d] = { turn: "", proj: "", log: [] });
   const kick = "Day " + d + " · " + w.ep + " · Daily lesson " + (li + 1) + " of 7", ttl = "Day " + d + ": " + title, nx = () => go({ v: "day", d, i: i + 1 });
-  if (i === 0) return { title: ttl, env: w.env, kicker: kick + " · Snippet A: The Adventure (5 min)", html: pic("lexi", "sm") + "<h1>" + esc(title) + "</h1><p>" + esc(L.adv) + '</p>' + (L.power ? '<p><b>Power question:</b> ' + esc(L.power) + '</p>' : '') + '<div class="res"><b>At ages ' + ageL(S.age || 18) + ":</b> " + esc(R.groupHooks[group().id]) + '<br><span class="note">This week, people your age often face: ' + esc(g16[2]) + "</span></div>" + say("LEXI", d <= 30 ? "Today's project step: <b>" + esc(R.daily.matrix[d - 1][0]) + "</b>. Every small step moves the boat." : "Every small step moves the boat.") + (L.check ? "<h2>" + esc(L.check.q) + "</h2>" + opts(L.check.opts.map(esc), T.pick) + (T.pick != null ? '<p class="' + (T.pick === L.check.ans ? "fb-ok" : "fb-no") + '">' + (T.pick === L.check.ans ? "You got it. " : "Not yet. ") + esc(L.check.why) + "</p>" : "") : "") + '<p class="instr">Read today\'s story' + (L.check ? ", then answer." : ".") + "</p>", main: { label: "Your Turn", disabled: !!L.check && T.pick !== L.check.ans, fn: nx },
+  if (i === 0) return { title: ttl, env: w.env, kicker: kick + " · Snippet A: The Adventure (5 min)", html: pic("lexi", "sm") + "<h1>" + esc(title) + "</h1><p>" + esc(L.adv) + '</p>' + (L.power ? '<p><b>Power question:</b> ' + esc(L.power) + '</p>' : '') + '<div class="res"><b>At ages ' + ageL(S.age || 18) + ":</b> " + esc(R.groupHooks[group().id]) + '<br><span class="note">This week, people your age often face: ' + esc(g16[2]) + "</span></div>" + say("LEXI", d <= 30 ? "Today's project step: <b>" + esc(R.daily.matrix[d - 1][0]) + "</b>. Every small step moves the boat." : "Every small step moves the boat.") + (L.tap ? "<h2>" + linkTerms(L.tap.q) + "</h2>" + qStubHtml(L.tap.stub, true) + (T.pick && T.pick !== L.tap.line ? '<p class="fb-no">Not that line. Look again.</p>' : T.pick === L.tap.line ? '<p class="fb-ok">You found it.</p>' : "") : "") + (L.check ? "<h2>" + esc(L.check.q) + "</h2>" + opts(L.check.opts.map(esc), T.pick) + (T.pick != null ? '<p class="' + (T.pick === L.check.ans ? "fb-ok" : "fb-no") + '">' + (T.pick === L.check.ans ? "You got it. " : "Not yet. ") + esc(L.check.why) + "</p>" : "") : "") + '<p class="instr">Read today\'s story' + (L.tap ? ", then tap the line." : L.check ? ", then answer." : ".") + "</p>", main: { label: "Your Turn", disabled: (!!L.check && T.pick !== L.check.ans) || (!!L.tap && T.pick !== L.tap.line), fn: nx },
     links: L.link === "credit" ? [{ label: "Open the credit report walk-through (Snippet 09)", fn: () => go({ v: "wk", n: 2, i: buildWeek(2).findIndex((s) => s.t === "credit") }) }] : [],
-    bind: (root) => { if (L.check) onOpt(root, (j) => { T.pick = j; render(); }); } };
+    bind: (root) => { if (L.check) onOpt(root, (j) => { T.pick = j; render(); }); if (L.tap) { markPicked(root, T.pick); bindTapStub(root, (id) => { T.pick = id; render(); }); } } };
   if (i === 1) { const cell = d <= 30 && S.lane ? R.daily.matrix[d - 1][R.daily.lanesOrder.indexOf(S.lane) + 1] : null;
     return { title: ttl, env: "river", kicker: kick + " · Snippet B: Your Turn (5 min)", html: "<h1>Your Turn</h1><p><b>" + esc(L.turn) + '</b></p><label class="sr" for="dt">Your answer</label><textarea class="txt" id="dt" rows="3" maxlength="240">' + esc(D.turn) + "</textarea>" +
       (cell ? '<div class="res"><b>' + esc(lane().project) + " · today's piece:</b> " + esc(cell) + '</div><input class="txt" id="dp" maxlength="120" aria-label="One line for your project" placeholder="Add one line to your project" value="' + esc(D.proj) + '">' : d > 30 ? '<p class="note">Days 31–56: strengthen your ' + esc(lane().project) + ". " + esc(R.daily.weekFit[w.n] || "") + "</p>" : "") +
@@ -983,6 +1022,6 @@ try { reconcile(); } catch (e) { log.error("could not check saved progress again
 const wake = () => { if (S.sound && !R.audio.isOn()) R.audio.start(); };
 document.addEventListener("click", wake); document.addEventListener("keydown", wake);
 if (S.route && !["intro", "home", "resume", "disc"].includes(S.route.v) && S.name) { S.resumeTo = S.route; S.route = { v: "resume" }; }
-R._T = () => T; R._buildWeek = buildWeek; R._certGaps = certGaps; /* test hooks (read-only; see CODE_REVIEW M-13) */
+R._T = () => T; R._buildWeek = buildWeek; R._expandList = expandList; R._certGaps = certGaps; /* test hooks (read-only; see CODE_REVIEW M-13) */
 render();
 })();
