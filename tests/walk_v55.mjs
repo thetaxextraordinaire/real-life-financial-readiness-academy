@@ -1,0 +1,151 @@
+// v5.5 walk (tap guard aware: 265 ms after guarded taps; RM=1 for reduced motion).
+// Headless walk-through of the whole journey at 390x844 using system Chrome.
+import { chromium } from "playwright-core";
+const BASE = process.env.BASE || "http://127.0.0.1:8000/index.html";
+const AGE = +(process.env.AGE || 13);
+const SHOTS = process.env.SHOTS === "1";
+const out = { age: AGE, errors: [], screens: 0, issues: [], dropdowns: 0, hscroll: [], noBackHome: [], revealed: [], visited: {} };
+const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const RM = process.env.RM === "1"; out.reducedMotion = RM;
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: RM ? "reduce" : "no-preference" });
+page.on("console", (m) => { if (m.type() === "error") out.errors.push(m.text()); });
+page.on("pageerror", (e) => out.errors.push("pageerror: " + e.message));
+await page.goto(BASE); await page.evaluate(() => localStorage.clear()); await page.goto(BASE);
+const OUT = process.env.OUT || "../screens/v55/";
+const shot = async (name) => { if (SHOTS) { await page.waitForTimeout(1300); await page.waitForTimeout(700); await page.screenshot({ path: OUT + name + ".png" }); } };
+const want = new Set((process.env.WANT || "").split(",").filter(Boolean));
+async function check() {
+  const r = await page.evaluate(() => {
+    const st = RLRA._state(); const txt = document.body.innerText;
+    return { route: JSON.stringify(st.route), sel: document.querySelectorAll("select").length, sw: document.documentElement.scrollWidth, back: !!document.querySelector('[data-top="back"]'), home: !!document.querySelector('[data-top="home"]'), kicker: (document.querySelector("#app .kicker") || {}).textContent || "", txt: txt.slice(0, 4000) };
+  });
+  out.screens++; out.dropdowns += r.sel; if (r.sw > 391) out.hscroll.push(r.route + " " + r.sw); if (!r.back || !r.home) out.noBackHome.push(r.route);
+  const rv = JSON.parse(r.route);
+  if ((rv.v === "qa" || rv.v === "qreview" || rv.v === "res" || (rv.v === "fin" && rv.i === 1)) && /correct answer:|You got it\.|✔ Shown|Not yet\./.test(r.txt)) out.revealed.push(r.route);
+  return { ...r, rv };
+}
+const ev = (f, a) => page.evaluate(f, a);
+const clickMain = async () => { await page.click("#mainBtn", { force: true, timeout: 5000 }); await page.waitForTimeout(265); };
+const clickLink = async (j) => { await page.click("#app [data-link='" + j + "']", { force: true, timeout: 5000 }); await page.waitForTimeout(265); };
+const mainEnabled = () => ev(() => { const b = document.getElementById("mainBtn"); return !!b && !b.disabled; });
+const fill = async (sel, v) => { await page.fill(sel, String(v)); };
+const clickOpt = async (j) => { await page.click('[data-opt="' + j + '"]', { force: true, timeout: 5000 }); await page.waitForTimeout(30); };
+let guard = 0, lastRoute = "", same = 0;
+while (guard++ < 4000) {
+  const c = await check(); const rv = c.rv; if (process.env.TRACE) console.error(c.route, c.kicker.slice(0,60)); out.visited[rv.v] = (out.visited[rv.v] || 0) + 1;
+  if (c.route === lastRoute) { same++; if (same > 40) { out.issues.push("stuck at " + c.route + " :: " + c.kicker); break; } } else { same = 0; lastRoute = c.route; }
+  const key = rv.v + (rv.n ? rv.n : "") + (rv.i != null ? "_" + rv.i : "");
+  if (want.has(key)) { await shot(key); want.delete(key); }
+  if (rv.v === "disc") { await shot("v53_01_disclaimer"); await clickMain(); continue; }
+  if (rv.v === "intro") { if (await page.isVisible("#skip")) await page.click("#skip"); await page.waitForTimeout(100); await shot("01_river_intro"); await clickMain(); continue; }
+  if (rv.v === "pg") {
+    if (await page.$("#nm")) { await fill("#nm", "Maya"); }
+    if (await page.$("[data-age]") && !(await mainEnabled())) { await page.click('[data-age="' + AGE + '"]'); continue; }
+    if (await page.$("#bt") && !(await mainEnabled())) { await page.click("[data-chip]"); await fill("#bt", rv.i === 7 ? "I don't have a plan" : "Own my first home"); continue; }
+    if ((await page.$("[data-chip]")) && !(await mainEnabled())) { await page.click("[data-chip]"); continue; }
+    if (rv.i === 9) await shot("02_pregame_visualization");
+    await clickMain(); continue;
+  }
+  if (rv.v === "qa") {
+    const q = await ev((i) => RLRA.questions[i], rv.i);
+    if (rv.i === 0 && rv.ph === "pre") await shot("03_assessment");
+    if (!(await mainEnabled())) {
+      if (q.type === "num") await fill("#qn", rv.ph === "pre" ? "150" : "200"); // pre: wrong on purpose; post: right
+      else if (q.type === "one") await clickOpt(rv.ph === "pre" ? 0 : (await ev((id) => RLRA.key[id], q.id)));
+      else if (q.type === "many") { const k = await ev((id) => RLRA.key[id], q.id); for (const j of (rv.ph === "pre" ? [0] : k)) await clickOpt(j); }
+      else { const k = await ev((id) => RLRA.key[id], q.id); for (const j of (rv.ph === "pre" ? [0, 1, 2, 3] : k)) await clickOpt(j); }
+      if (q.type === "num" && rv.ph === "post" && q.id === 4) await fill("#qn", "480");
+    }
+    await clickMain(); continue;
+  }
+  if (rv.v === "qconf") { await page.click('[data-c="' + (rv.ph === "pre" ? 2 : 4) + '"]'); await clickMain(); continue; }
+  if (rv.v === "res") {
+    if (rv.i === 0) await shot("04_results");
+    if (rv.i === 2 && !(await mainEnabled())) { await clickOpt(0); continue; }
+    if (rv.i === 4) { await fill("#lf", "180"); await clickMain(); await clickMain(); continue; }
+    if (rv.i === 7) await shot("10_coming_next_pregame");
+    if (rv.i === 8) { await clickLink(0); continue; } // skip feedback
+    await clickMain(); continue;
+  }
+  if (rv.v === "home" || rv.v === "resume") {
+    const st = await ev(() => { const s = RLRA._state(); return { pre: s.preDone, w: Object.values(s.weeks).filter((x) => x.done).length, days: Object.keys(s.days).length, post: s.post.done, bonus: Object.keys(s.bonus).length }; });
+    if (st.pre && st.w >= 1 && st.days < 56) { // walk all daily lessons that are open
+      const open = await ev(() => { const b = [...document.querySelectorAll(".dots [data-go]")].map((x) => JSON.parse(x.dataset.go)).find((g) => !RLRA._state().days[g.d]); return b ? b.d : null; });
+      if (open) { await ev((d) => RLRA._go({ v: "day", d, i: 0 }), open); continue; }
+    }
+    if (st.post && st.bonus < 4) { const b = await ev(() => { const s = RLRA._state(); const x = RLRA.bonuses.find((b) => !s.bonus[b.id]); return x && x.id; }); if (b) { await ev((id) => RLRA._go({ v: "bonus", id, i: 0 }), b); continue; } }
+    if (st.post && st.bonus >= 4) {
+      if (SHOTS) { await page.evaluate(() => { const h = [...document.querySelectorAll("h2")].find((x) => x.textContent === "Bonuses"); if (h) h.scrollIntoView(); }); await page.waitForTimeout(400); await page.screenshot({ path: OUT + "v53_02_bonus_cards.png" }); }
+      await ev(() => RLRA._go({ v: "rec", n: 0 }));
+      for (let n = 0; n <= 9; n++) { const cr = await check(); out.visited.rec = (out.visited.rec || 0) + 1; if (n >= 1 && n <= 8) { for (const k of ["have", "where", "who"]) { const b = await page.$('[data-rk="' + k + '"]'); if (b) { await b.click(); await page.waitForTimeout(20); } } if (n === 4) await shot("v53_10_records"); } await clickMain(); }
+      await ev(() => RLRA._go({ v: "about" })); await check(); out.visited.about = 1;
+      break; }
+    await clickMain(); continue;
+  }
+  if (rv.v === "day") {
+    if (rv.i === 0) { const L = await ev((d) => RLRA.daily.lessons[d - 1], rv.d); if (L.check) { await clickOpt(L.check.ans); if (rv.d === 13) await shot("26_day13_protect_credit"); } }
+    if (rv.i === 1) { await fill("#dt", "Pretend answer for day " + rv.d); if (await page.$("#dp")) await fill("#dp", "Project line"); }
+    if (rv.i === 2) { for (let j = 0; j < 3; j++) await fill("#lg" + j, "Reflection " + (j + 1)); if (rv.d === 9) await shot("14_captains_log"); }
+    await clickMain(); continue;
+  }
+  if (rv.v === "wk" || rv.v === "bonus") {
+    const sc = await ev((rv) => { const T = RLRA._T(); const s = rv.v === "wk" ? RLRA._buildWeek(rv.n)[rv.i] : RLRA.bonuses.find((b) => b.id === rv.id).scenes[rv.i]; return { s, T: JSON.parse(JSON.stringify(T)) }; }, rv);
+    const s = sc.s, T = sc.T;
+    if (!s) { await clickMain(); continue; }
+    const tag = rv.v + (rv.n || rv.id) + "_" + s.t;
+    if (rv.v === "wk") {
+      if (s.t === "titlecard" && rv.n === 1) await shot("05_week_title_card");
+      if (s.t === "titlecard" && rv.n === 4) await shot("v53_03_week4_title");
+      if (s.t === "opening" && rv.n === 3) await shot("06_river_scene_in_week");
+      if (s.t === "power" && rv.n === 2) await shot("28_week2_river_world");
+      if (s.t === "stage" && rv.n === 2) await shot("29_week2_life_stage_age" + AGE);
+      if (s.t === "finale" && rv.n === 2) { await shot("09_cliffhanger"); if (SHOTS) await page.screenshot({ path: OUT + "30_week2_playbook_gps.png", fullPage: true }); }
+      if (s.t === "trailer" && rv.n === 2) await shot("11_coming_next_trailer");
+      if (s.t === "recap" && rv.n === 4) await shot("12_previously_on");
+    }
+    if (rv.v === "bonus" && s.t === "btitle" && rv.id === "business") await shot("v53_06_bonus02_title");
+    if (rv.v === "bonus" && s.t === "share") { if (rv.id === "estate") await shot("v53_07_bonus_share"); await clickMain(); continue; }
+    if (rv.v === "bonus" && s.t === "calc" && s.id === "bizsim") await shot("v53_08_first1000");
+    if (rv.v === "bonus" && s.t === "calc" && s.id === "aivalue") await shot("v53_09_ai_value");
+    if (s.t === "fb") { if (rv.n === 1) { await page.click('[data-r="like"][data-n="5"]'); await page.click('[data-r="easy"][data-n="4"]'); await page.click('[data-r="useful"][data-n="5"]'); await fill("#fbt", "Loved the river!"); await clickMain(); await shot("13_feedback"); await clickMain(); continue; } await clickLink(0); continue; }
+    if (s.t === "leak" || s.t === "aavd") { if (!(await mainEnabled())) { await clickOpt(s.opts.findIndex((o) => !o.ok)); const okj = s.opts.findIndex((o) => o.ok); await clickOpt(okj); } await clickMain(); continue; }
+    if (s.t === "choice") { if (T.pick == null) { await clickOpt(0); if (rv.n === 1 && s.id === "w1a") await shot("08_choice_consequence"); await clickLink(0); await clickOpt(1); } await clickMain(); continue; }
+    if (s.t === "stage") { if (!(await mainEnabled())) await clickOpt(1); if (rv.n === 5) await shot("15_life_stage_age" + AGE); await clickMain(); continue; }
+    if (s.t === "rules") { if (!(await mainEnabled())) { const n = s.key === "plan" ? 3 : (s.min || 1); for (let j = 0; j < n; j++) { const chips = await page.$$("[data-chip]"); await chips[j].click(); await page.waitForTimeout(20); } } await clickMain(); continue; }
+    if (s.t === "order") { for (let j = 0; j < s.steps.length; j++) await clickOpt(j); await clickMain(); continue; }
+    if (s.t === "reflect") { await fill("#rf", "Pretend reflection"); await clickMain(); continue; }
+    if (s.t === "lexi") { await fill("#lx0", "Pretend answer"); await clickMain(); continue; }
+    if (s.t === "baseline") { const k = T.k || 0; if (k < s.items.length) { const it = s.items[k]; if (it.type === "num") await fill("#bn", "1000"); else await clickOpt(0); } await clickMain(); continue; }
+    if (s.t === "quiz") { const k = T.k == null ? -1 : T.k; if (k === -1 || k >= s.items.length) { if (k === -1 && rv.n === 2) await shot("25_week2_knowledge_check"); await clickMain(); continue; } const it = s.items[k]; if (it.type === "num") await fill("#qk", String(it.ans)); else await clickOpt(it.ans); await clickMain(); continue; }
+    if (s.t === "kc") { const k = T.k || 0; if (k >= s.items.length) { await clickMain(); continue; } const it = s.items[k]; if (it.type === "num") await fill("#kn", String(it.ans)); else await clickOpt(it.ans); await clickMain(); await clickMain(); continue; }
+    if (s.t === "challenge") { const k = T.k == null ? -1 : T.k; if (k === -1 || k >= s.items.length) { if (k >= s.items.length && rv.n === 2) await shot("27_week2_challenge_rubric"); await clickMain(); continue; } const it = s.items[k]; if (it.type === "num") await fill("#cn", String(it.ans)); else await clickOpt(it.ans); await clickMain(); continue; }
+    if (s.t === "credit") { const k = T.sec || 0; if (rv.n === 2 && k === 4) await shot("07_week2_credit_report"); if (k < 6) { const sec = await ev((k) => RLRA.creditReport.sections[k], k); await clickOpt(sec.opts.findIndex((o) => o.ok)); } await clickMain(); continue; }
+    if (s.t === "f1040") { const st = T.st || 0; const steps = await ev(() => RLRA.lab1040.steps); if (st >= steps.length) { if (T.pid !== "legacy" && !T.didLegacy) { await shot("16_week7_1040_complete"); await clickLink(0); continue; } await clickMain(); continue; }
+      if (await page.$("#lv")) { if (st === 3 && !T.pid) { await fill("#lv", "1"); await clickMain(); await shot("17_week7_1040_help"); } const v = await ev(([pid, key]) => RLRA.labValues(RLRA.lab1040.profiles[pid])[key], [T.pid || "design", steps[st].key]); await fill("#lv", String(v)); await clickMain(); if (st === 10 && !T.pid) await shot("18_week7_1040_tax_line"); }
+      await clickMain(); continue; }
+    if (s.t === "builder") { const B = await ev(() => RLRA._state().build); const k = B ? B.step : 0;
+      if (k === 0) { await page.click("[data-chip]"); await clickMain(); continue; }
+      if (k === 1) { const nc = (await page.$$("[data-chip]")).length; for (let j = 0; j < nc; j++) { await (await page.$$("[data-chip]"))[j].click(); await page.waitForTimeout(20); } await fill("#an", "Twenty Tracker"); await clickMain(); continue; }
+      if (k === 2) { for (const v of ["20", "25"]) { await fill("#amt", v); await clickLink(0); } await clickMain(); continue; }
+      if (k === 3) { for (const t of ["normal", "edge", "invalid"]) await page.click('[data-test="' + t + '"]'); await shot("19_week8_builder_tests"); await clickMain(); continue; }
+      await clickMain(); continue; }
+    if (s.t === "calc" && rv.n === 2 && s.id === "payoff") await shot("20_calculator_payoff");
+    await clickMain(); continue;
+  }
+  if (rv.v === "fin") {
+    if (rv.i === 1) await shot("21_growth_report");
+    if (rv.i === 3 && !(await mainEnabled())) { const chips = await page.$$("[data-chip]"); for (let j = 0; j < 3; j++) { await (await page.$$("[data-chip]"))[j].click(); } continue; }
+    if (rv.i === 5) { await page.waitForTimeout(1200); await shot("22_finale_river_map"); }
+    if (rv.i === 7) await shot("23_certificate");
+    if (rv.i === 0) await shot("v53_04_graduation_start");
+    if (rv.i === 7) await shot("v53_05_certificate");
+    if (rv.i === 8) { await shot("24_graduation"); await clickLink(0); continue; }
+    await clickMain(); continue;
+  }
+  if (rv.v === "qreview") { await clickMain(); continue; }
+  await clickMain();
+}
+const fin = await ev(() => { const s = RLRA._state(); return { pre: s.pre.score, post: s.post.score, weeks: Object.values(s.weeks).filter((x) => x.done).length, days: Object.keys(s.days).length, bonus: Object.keys(s.bonus).length, yb: Object.keys(s.yb).length, fb: s.feedback.length, mast: Object.values(s.mast).filter((m) => m.pass).length }; });
+out.final = fin;
+console.log(JSON.stringify(out, null, 1).slice(0, 6000));
+await browser.close();

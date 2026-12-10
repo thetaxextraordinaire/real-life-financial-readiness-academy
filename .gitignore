@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+tests/node_modules/
+
+# backups and local history (kept on the build box, not in the repo)
+tests/bak_*/
+tests/*_bak*/
+tests/*.bak
+tests/*.bak_*
+tests/_*.txt
+*.bak
+
+# generated output
+screens/
+*.zip
+*.mp4
+*.webm
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# local environment (never commit secrets)
+.env
+.env.*
+.vercel

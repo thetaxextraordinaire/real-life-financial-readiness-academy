@@ -1,0 +1,20 @@
+{
+  "name": "rlra-tryout-tests",
+  "version": "1.0.0",
+  "description": "Checks for the RLRA tryout (content validator and headless walk-throughs)",
+  "main": "index.js",
+  "scripts": {
+    "validate": "node validate_content.cjs",
+    "walk": "node walk_v55.mjs",
+    "walk:rm": "RM=1 node walk_v55.mjs",
+    "probe": "node probe_v55.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright-core": "^1.65.2"
+  },
+  "private": true
+}
