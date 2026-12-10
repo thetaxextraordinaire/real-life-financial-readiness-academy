@@ -14,7 +14,7 @@ RLRA.config = {
 /* One place for developer-facing logging. User-facing problems are shown on screen by the engine. */
 RLRA.log = { warn: function () { try { console.warn.apply(console, ["[RLRA]"].concat([].slice.call(arguments))); } catch (e) { /* console unavailable */ } },
   error: function () { try { console.error.apply(console, ["[RLRA]"].concat([].slice.call(arguments))); } catch (e) { /* console unavailable */ } } };
-RLRA.art = { lexi: "art/lexi.webp", design: "art/design.webp", legacy: "art/legacy.webp" };
+RLRA.art = { lexi: "art/lexi.webp?v=5.7.0", design: "art/design.webp?v=5.7.0", legacy: "art/legacy.webp?v=5.7.0" };
 
 RLRA.lanes = [
   { id: "money", name: "Money Ready", project: "My Money Management System", proof: "Budget, savings target, spending tracker, emergency response" },

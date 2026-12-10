@@ -1,0 +1,12 @@
+# robots.txt for the production site.
+# Put this file at the repo root (next to index.html).
+# Crawlers are allowed in so they can read the "noindex" tag on the app.
+# (If a page is blocked here, Google can't see its noindex tag.)
+# Preview and deployment URLs are already protected and send X-Robots-Tag: noindex.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+# Turn this line on ONLY after you publish an indexable landing page
+# and deploy sitemap.xml:
+# Sitemap: https://real-life-financial-readiness-acade.vercel.app/sitemap.xml

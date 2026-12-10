@@ -88,7 +88,7 @@ function mount() {
   if (root) return;
   appEl = document.getElementById("app");
   root = el("div", { class: "lx-root", id: "lx-root" });
-  fab = el("button", { class: "lx-fab", type: "button", "aria-label": "Ask LEXI, the help chat" }, [el("img", { src: artLexi(), alt: "" }), el("span", { text: "Ask LEXI" })]);
+  fab = el("button", { class: "lx-fab", type: "button", "aria-label": "Ask LEXI, the help chat" }, [el("img", { src: artLexi(), alt: "", width: "303", height: "400" }), el("span", { text: "Ask LEXI" })]);
   fab.addEventListener("click", function () { openChat(fab); });
   ov = el("div", { class: "lx-ov", role: "dialog", "aria-modal": "true", "aria-labelledby": "lx-title", hidden: true });
   root.appendChild(fab); root.appendChild(ov); document.body.appendChild(root);
