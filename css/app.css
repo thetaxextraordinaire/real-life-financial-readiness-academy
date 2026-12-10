@@ -215,6 +215,8 @@ html.rm .ps-pulse{animation:none}
 .w4-wrap{overflow-x:auto}
 .w4{min-width:320px;background:#fff;color:#111;border:2px solid #111;padding:8px;font-size:.72rem}
 .w4-top{display:flex;justify-content:space-between;gap:8px;border-bottom:3px solid #111;padding-bottom:4px}
+.w4-top b{display:block;white-space:nowrap}
+.w4-top small{display:block;font-weight:500}
 .w4-title{text-align:right}
 .w4-purpose{margin:6px 0}
 .w4-body{display:grid;grid-template-columns:1.4fr .7fr;gap:6px}
@@ -226,7 +228,8 @@ html.rm .ps-pulse{animation:none}
 .w4box b{display:block;font-size:.95rem}
 .w4chk{margin:2px 0}
 .tick{display:inline-block;width:14px;color:#111;font-weight:900}
-@media (max-width:420px){.w4{font-size:.68rem}.w4-body{grid-template-columns:1fr}.w4-amts{padding-top:0;display:grid;grid-template-columns:1fr 1fr}}
+.w4.is-spot .w4step:not(.is-on),.w4.is-spot .w4box:not(.is-on){opacity:.4}
+.w4.is-spot .w4step.is-on,.w4.is-spot .w4box.is-on{opacity:1}
 .motto{font-weight:900;letter-spacing:.06em;color:#B69A45}
 table.t td.st{white-space:nowrap;width:1%}
 .stop small.val{display:block;color:#8a7330;font-weight:700}

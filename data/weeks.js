@@ -16,11 +16,11 @@ RLRA.weeks.push(
   snips: [
     { no: 1, title: "Payday on the river", t: "opening" },
     { no: 2, title: "The money at the dam", t: "teach", env: "dam", who: "lexi", lines: ["Design and Legacy earn $20 an hour for 40 hours: $800 gross.", "Taxes and other deductions take $160 (a pretend amount).", "Net pay, what reaches them, is $640."] },
+    { no: 3, sub: true, title: "How to read a pay stub", t: "stub" },
     { no: 3, title: "What do you know?", t: "kc", items: [
       { q: "Gross pay is your pay before anything is taken out.", type: "one", opts: ["True", "False"], ans: 0, why: "Gross = before deductions.", stub: { hide: "" } },
       { q: "You earn $600. Taxes are $90 and other deductions are $30. What is your net pay?", type: "num", ans: 480, why: "600 − 90 − 30 = 480.", stub: { noRate: true, gross: 600, dedRows: [["fed", "Taxes", 90], ["oth", "Other deductions", 30]], hide: "net" } } ] },
     { no: 4, title: "Where money comes from", t: "teach", env: "river", who: "lexi", lines: ["Money can come from a job (wages), a business, or investments.", "Taxes pay for roads, schools and safety.", "Your W-4 tells your job how much tax to hold back."] },
-    { no: 5, sub: true, title: "How to read a pay stub", t: "stub" },
     { no: 5, title: "The missing hours", t: "leak", text: "Design's pay stub says 35 hours at $20. He worked 40. How much gross pay is missing?", stub: { rate: 20, hours: 35, gross: 700, dedRows: [["fed", "Federal tax", 56], ["ss", "FICA Social Security tax", 43.4], ["med", "FICA Medicare", 10.15], ["state", "State tax", 30.45]], hide: "" }, opts: [{ t: "$35", ok: false, why: "That's hours, not dollars." }, { t: "$100", ok: true, why: "5 hours × $20 = $100." }, { t: "$800", ok: false, why: "That's the whole week." }] },
     { no: 6, title: "Gross or net?", t: "leak", text: "Which amount on this pay stub is take-home pay?", stub: { hide: "" }, opts: [{ t: "$800 gross", ok: false, why: "Gross is before anything is taken out." }, { t: "$640 net", ok: true, why: "Net income is the money you take home." }, { t: "$160 deductions", ok: false, why: "That is what was taken out, not what you keep." }] },
     { no: 7, title: "Speak up or stay quiet?", t: "choice", id: "w1b", env: "channels", who: "lexi", setup: "The stub is short $100. What should Design do?", opts: [

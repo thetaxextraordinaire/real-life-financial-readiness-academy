@@ -27,7 +27,7 @@ R._state = () => S; R._go = go;
 const bg = (env, opts) => R.motion.bg(env, opts || {});   /* scenery lives in js/motion.js */
 const DIM = { lexi: [303, 400], design: [305, 400], legacy: [298, 400] };
 const dim = (k) => { const d = DIM[k] || [400, 400]; return ' width="' + d[0] + '" height="' + d[1] + '"'; };
-const IMG = (k, cls) => k === "both" ? '<img src="' + R.art.design + '" alt="Design the owl"' + dim("design") + '><img src="' + R.art.legacy + '" alt="Legacy the key"' + dim("legacy") + '>' : k === "trio" ? '<img src="' + R.art.design + '" alt="Design the owl"' + dim("design") + '><img src="' + R.art.lexi + '" alt="LEXI the elephant"' + dim("lexi") + '><img src="' + R.art.legacy + '" alt="Legacy the key"' + dim("legacy") + '>' : '<img src="' + R.art[k] + '" alt="' + ({ lexi: "LEXI the elephant", design: "Design the owl", legacy: "Legacy the key" }[k]) + '"' + dim(k) + '>';
+const IMG = (k) => { const key = (!k || k === "design" || k === "legacy" || k === "both" || k === "trio") ? "lexi" : k; return '<img src="' + R.art[key] + '" alt="LEXI the elephant"' + dim("lexi") + '>'; };
 const pic = (k, size) => { if (!k || k === "design" || k === "legacy" || k === "both" || k === "trio") k = "lexi"; return '<div class="pic ' + (size || "") + '">' + IMG(k) + "</div>"; };
 const say = (who, text) => '<div class="say"><b class="who">' + esc(who) + "</b>" + text + "</div>";
 const mapIcon = '<svg class="mapicon" width="56" height="44" viewBox="0 0 56 44" aria-hidden="true"><path d="M2 6 L18 2 L38 8 L54 4 L54 38 L38 42 L18 36 L2 40Z" fill="#f6ecd0" stroke="#7A5F14" stroke-width="2"/><path d="M8 30 C 18 20, 26 30, 34 18 S 46 12, 50 10" stroke="#B69A45" stroke-width="3" fill="none" stroke-dasharray="4 3"/><circle cx="50" cy="10" r="3" fill="#111"/></svg>';
@@ -625,7 +625,7 @@ function w4FormHtml(step) {
   const spot = step.spot || "";
   const on = (id) => (spot === id ? " is-on" : "");
   const box = (id, label, val) => '<div class="w4box' + on(id) + '" data-w4="' + id + '"><span>' + esc(label) + '</span><b>' + esc(val) + "</b></div>";
-  return '<div class="w4-wrap"><article class="w4" aria-label="A simplified Form W-4 for Design">' +
+  return '<div class="w4-wrap"><article class="w4' + (spot ? " is-spot" : "") + '" aria-label="A simplified Form W-4 for Design">' +
     '<header class="w4-top"><div><b>Form W-4</b><small>Department of the Treasury<br>Internal Revenue Service</small></div><div class="w4-title"><b>Employee\'s Withholding Certificate</b><small>2026 · Training copy · Not for filing</small></div></header>' +
     '<p class="w4-purpose">Complete Form W-4 so your employer can withhold the correct federal income tax from your pay.</p>' +
     '<div class="w4-body"><div class="w4-steps">' +
@@ -738,6 +738,7 @@ SCENES.kc = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, hea
       const okNow = sub && SC.isCorrect(it, a);
       return Object.assign(base, { kicker: kick + " · Check " + (k + 1) + " of " + sc.items.length, html: pic("lexi", "sm") + head + "<h2>" + esc(it.q) + "</h2>" + aidHtml(it) + (it.type === "num" ? numInput("kn", a) : opts(it.opts.map(esc), a)) + (sub ? '<p class="' + (okNow ? "fb-ok" : "fb-no") + '">' + (okNow ? "You got it. " : "Not yet. ") + esc(it.why) + "</p>" : "") + '<p class="instr">Answer, then check.</p>',
         main: { label: sub && okNow ? "Next check" : "Check", disabled: a == null || a === "", fn: () => { if (sub && okNow) { T.k = k + 1; T.a = null; T.sub = 0; render(); return; } T.sub = 1; if (P[k] == null) { P[k] = SC.isCorrect(it, a); S.prac[key] = P; } save(); render(); } },
+        links: seeStub(it.q),
         bind: (root) => { bindAids(root); if (it.type === "num") { const el = root.querySelector("#kn"); el.oninput = () => { T.a = el.value; T.sub = 0; enableMain(!!el.value); }; } else onOpt(root, (j) => { T.a = j; T.sub = 0; render(); }); } }); };
 SCENES.baseline = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const Bv = S.base[key] || { ans: {} }, k = T.k || 0;
       if (k >= sc.items.length) return Object.assign(base, { kicker: kick + " · Starting point saved", html: head + '<div class="res"><b>Saved.</b> Your starting point is recorded. Answers are not shown here. You will see your growth in the Week ' + (w ? w.n : "") + ' Knowledge Check and the Captain\'s Challenge.</div><p class="note">Ungraded. Separate from the academy\'s 12-question assessment.</p>', main: { label: "Next", fn: next } });
