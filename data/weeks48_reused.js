@@ -853,7 +853,7 @@ RLRA.reuse48 = {
      "skill": "Reporting responsibility",
      "pts": 10,
      "req": true,
-     "q": "Design: \"The $800 didn't come with a form. Can we leave it out?\"",
+     "q": "The $800 didn't come with a form. Can they leave it out?",
      "type": "one",
      "opts": [
       "Yes",
