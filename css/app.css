@@ -171,6 +171,62 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 
 /* v5.3 */
 .titlecard .so{font-size:.95rem;font-style:italic;margin:6px 0 0;opacity:.95}
+/* pay stub lesson */
+.ps-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.ps{min-width:280px;background:#fff;color:#111;border:2px solid #111;border-radius:10px;padding:8px;font-size:.78rem}
+.ps-top{background:#111;color:#B69A45;font-weight:900;letter-spacing:.04em;text-align:center;padding:6px 4px;border-radius:6px}
+.ps-emp,.ps-row,.ps-sum span{position:relative;border:1px solid #e4e0d4;border-radius:6px;padding:6px 8px 6px 28px;margin-top:4px}
+.ps-emp p{margin:0}
+.ps-sec{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;margin:8px 0 2px}
+.ps-cols,.ps-row{display:grid;grid-template-columns:1.4fr .8fr .8fr;gap:4px;align-items:center}
+.ps-cols{color:#555;font-size:.68rem;padding:0 4px}
+.ps-sum{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ps-badge{position:absolute;left:4px;top:6px;width:18px;height:18px;border-radius:50%;background:#B69A45;color:#000;font-size:.68rem;font-weight:900;display:flex;align-items:center;justify-content:center}
+.ps.is-spot .ps-row,.ps.is-spot .ps-emp,.ps.is-spot .ps-sum span{opacity:.38}
+.ps.is-spot .is-on{opacity:1;outline:3px solid #B69A45;box-shadow:0 0 0 4px rgba(182,154,69,.35)}
+.ps-pulse{animation:pspulse 1.1s ease-in-out infinite}
+@keyframes pspulse{50%{transform:scale(1.15)}}
+.ps-eq{display:flex;justify-content:space-between;gap:6px;background:#111;color:#fff;border-radius:14px;padding:12px;text-align:center}
+.ps-eq b{color:#B69A45;font-size:1.25rem}
+.ps-num{display:none}
+html.large .ps{font-size:.9rem}
+/* glossary */
+.gweeks,.ggrid{display:grid;gap:8px;margin-top:10px}
+.gweek,.gcard{text-align:left;border:2px solid #111;border-radius:16px;background:#fff;color:#111;padding:12px;min-height:64px;cursor:pointer;width:100%}
+.gweek b{display:block;font-size:1.05rem}
+.gweek span{color:#444}
+.ggrid{grid-template-columns:1fr 1fr}
+.gcard{min-height:120px}
+.gcard b{display:block;font-size:1.05rem;margin-top:4px}
+.gico{width:36px;height:36px;background:#111;border-radius:10px;display:block}
+.gcard.open{grid-column:1 / -1;border-color:#B69A45;background:#111;color:#fff}
+.gcard.open .gback{display:block;margin-top:8px;font-weight:500}
+.gcard .ex{display:block;margin-top:6px;color:#B69A45}
+@media (prefers-reduced-motion:reduce){.ps-pulse{animation:none}}
+html.rm .ps-pulse{animation:none}
+.stub-fold{margin:8px 0}
+.stub-fold summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#111;color:#fff;padding:12px 12px 18px;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.4);max-height:70vh;overflow:auto}
+.sheet .calcbox{background:#fff;color:#111}
+.sheet .calcpad button{min-height:52px;font-size:1.25rem}
+.exlab{font-size:.85rem;font-weight:800;color:#7A5F14;margin:8px 0 4px}
+.exfield{border:2px solid #111}
+.exfield:focus{outline:3px solid #B69A45;background:#fffdf6}
+.w4-wrap{overflow-x:auto}
+.w4{min-width:320px;background:#fff;color:#111;border:2px solid #111;padding:8px;font-size:.72rem}
+.w4-top{display:flex;justify-content:space-between;gap:8px;border-bottom:3px solid #111;padding-bottom:4px}
+.w4-title{text-align:right}
+.w4-purpose{margin:6px 0}
+.w4-body{display:grid;grid-template-columns:1.4fr .7fr;gap:6px}
+.w4step{border:1px solid #ddd;padding:4px;margin-bottom:4px}
+.w4step.is-on,.w4box.is-on{outline:3px solid #B69A45;background:#fff8e8}
+.w4.is-spot .w4step,.w4.is-spot .w4box{opacity:.45}
+.w4-amts{display:flex;flex-direction:column;gap:6px;padding-top:72px}
+.w4box{border:2px solid #111;min-height:36px;padding:4px;text-align:right}
+.w4box b{display:block;font-size:.95rem}
+.w4chk{margin:2px 0}
+.tick{display:inline-block;width:14px;color:#111;font-weight:900}
+@media (max-width:420px){.w4{font-size:.68rem}.w4-body{grid-template-columns:1fr}.w4-amts{padding-top:0;display:grid;grid-template-columns:1fr 1fr}}
 .motto{font-weight:900;letter-spacing:.06em;color:#B69A45}
 table.t td.st{white-space:nowrap;width:1%}
 .stop small.val{display:block;color:#8a7330;font-weight:700}

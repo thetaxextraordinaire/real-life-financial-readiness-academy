@@ -646,7 +646,7 @@ RLRA.reuse48 = {
    "t": "choice",
    "id": "w7a",
    "env": "dam",
-   "who": "design",
+   "who": "lexi",
    "setup": "For practice, Design's yearly tax is a pretend $4,000. What should he put on his W-4?",
    "opts": [
     {
@@ -916,7 +916,7 @@ RLRA.reuse48 = {
    "t": "choice",
    "id": "w8a",
    "env": "engine",
-   "who": "both",
+   "who": "lexi",
    "setup": "How should Design and Legacy build their $20 fix?",
    "opts": [
     {
