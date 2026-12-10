@@ -258,11 +258,49 @@ SCREENS.res = (r) => {
       main: { label: T.checked && ok ? "Keep going" : "Check my answer", fn: () => { if (T.checked && ok) nx(); else { T.checked = 1; render(); } } }, bind: (root) => { const el = root.querySelector("#lf"); el.oninput = () => { T.lf = el.value; T.checked = 0; }; } }; }
   if (i === 5) return { title, env: "nav", kicker: "Personal Readiness GPS v1", html: keySvg() + "<h1>Your Personal Readiness GPS</h1>" + gpsTable() + say("LEXI", "\"G is Goals. P is Position. S is Steps. The golden key just turned.\"") + '<p class="instr">Here\'s your map.</p>', main: { label: "Add to my Yearbook", gold: true, fn: () => { addYb("pre"); nx(); } } };
   if (i === 6) return { title, env: "night", kicker: "Cliffhanger", html: pic("design", "sm") + say("LEXI", "\"Design just got his first job. His first check is coming. But not all of his money is going to make it down the river…\"") + '<p class="tbc">To be continued…</p>', main: { label: "Coming Next", fn: nx } };
-  if (i === 7) return trailerScreen(["Camera follows Design and Legacy as they approach a massive dam.", "Design: \"LEXI! My paycheck finally arrived!\"", "Legacy: \"Mine too! Wait a minute. This isn't the amount I expected.\"", "Design: \"Where did the rest of my money go?\"", "LEXI: \"What if the amount you earn and the amount you receive are two completely different numbers?\""], "Episode 001: The River Begins With You", "Finish the Pre-Game", () => { S.preDone = true; save(); go({ v: "res", i: 8 }); }, title);
+  if (i === 7) return damTeaser(["Camera follows Design and Legacy as they approach a massive dam.", "Design: \"LEXI! My paycheck finally arrived!\"", "Legacy: \"Mine too! Wait a minute. This isn't the amount I expected.\"", "Design: \"Where did the rest of my money go?\"", "LEXI: \"What if the amount you earn and the amount you receive are two completely different numbers?\""], "Episode 001: The River Begins With You", "Finish the Pre-Game", () => { S.preDone = true; save(); go({ v: "res", i: 8 }); }, title);
   if (i === 8) return feedbackScreen("Pre-Game", () => go({ v: "home" }), title);
 };
 const keySvg = () => '<svg class="key" viewBox="0 0 64 64" aria-hidden="true"><circle cx="20" cy="32" r="12" fill="none" stroke="#B69A45" stroke-width="7"/><rect x="30" y="29" width="28" height="7" fill="#B69A45"/><rect x="48" y="36" width="5" height="9" fill="#B69A45"/><rect x="40" y="36" width="5" height="6" fill="#B69A45"/></svg>';
 function gpsTable() { const sc = S.pre.score; return '<table class="t"><tr><th>G · Goals</th><td>Why: ' + esc(S.why.join(", ")) + "<br>By graduation I will: " + esc(S.after.chips.join(", ") + (S.after.text ? " · “" + S.after.text + "”" : "")) + "</td></tr><tr><th>P · Position</th><td>Ages " + ageL(S.age) + " · " + esc(R.stageTitles[S.age] || "") + "<br>Starting point: " + (sc ? sc.total + " of 12 (" + esc(sc.band) + ")" : "—") + "<br>Lane: " + esc(laneName(S.lane)) + "</td></tr><tr><th>S · Steps</th><td>8 episodes · 7 daily lessons a week · " + esc(lane().project) + " by Day 30</td></tr></table>"; }
+/* Pre-Game teaser: the stage direction is the dam backdrop, not a line of text. Spoken lines use the same .say bubbles and character art as the lessons. */
+function damTeaser(script, nextTitle, doneLabel, doneFn, title) {
+  const cues = script.map((line) => { const m = String(line).match(/^([^:]+):\s*"([\s\S]*)"$/); return m ? { who: m[1], text: m[2] } : null; }).filter(Boolean);
+  const beat = T.beat || 0, done = beat >= cues.length, cue = done ? null : cues[beat];
+  const rm = S.rm || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const lexiAt = cues.findIndex((c) => c.who === "LEXI");
+  const lexiOn = done || beat >= lexiAt;
+  const quote = (t) => '"' + t + '"';
+  const img = (k, cls) => '<img class="' + cls + '" src="' + R.art[k] + '" alt="">';
+  const cast = lexiOn
+    ? '<div class="pic trio cut-cast" aria-hidden="true">' + img("design", "on") + img("lexi", !done && beat === lexiAt && !rm ? "lexi-in" : "on") + img("legacy", "on") + "</div>"
+    : '<div class="pic both cut-cast" aria-hidden="true">' + img("design", !done && beat === 0 && !rm ? "walk-l" : "on") + img("legacy", !done && beat === 0 && !rm ? "walk-r" : "on") + "</div>";
+  const body = done
+    ? cast + '<div class="coming" id="coming"><div class="goldline"></div><p class="cn-k">COMING NEXT</p><h2 tabindex="-1">' + esc(nextTitle) + "</h2></div>"
+    : cast + '<div class="say' + (cue.who === "LEXI" ? " cue-lexi" : "") + '" id="cue"><h2 class="who" tabindex="-1">' + esc(cue.who) + '</h2><p class="cue-txt" id="cue-txt">' + (rm || T.snap ? esc(quote(cue.text)) : "") + "</p></div>";
+  const advance = () => { T.beat = beat + 1; render(); };
+  return { title: title || "Coming Next", env: "dam", kicker: "Post-credit scene", html: '<div class="cut">' + body + "</div>",
+    main: done ? { label: doneLabel, gold: true, fn: doneFn } : { label: "Next", fn: advance },
+    links: !done && !rm && !T.snap ? [{ label: "Show words now", fn: () => { T.snap = 1; render(); } }] : [],
+    bind: (root) => {
+      introTimers.forEach(clearTimeout); introTimers.length = 0;
+      const live = document.getElementById("sr-status");
+      if (live) live.textContent = done ? "Coming next. " + nextTitle : cue.who + ". " + quote(cue.text);
+      const stage = root.querySelector(".stage");
+      if (stage && !done) stage.addEventListener("click", (e) => { if (e.target.closest("button, a, input, textarea, select, label")) return; if (tapOk()) advance(); });
+      if (!done && !rm && !T.snap) {
+        const el = root.querySelector("#cue-txt"), text = quote(cue.text);
+        let n = 0;
+        const step = () => {
+          if (!el || !el.isConnected) return;
+          if (T.snap) { el.textContent = text; return; }
+          n += 1; el.textContent = text.slice(0, n);
+          if (n < text.length) introTimers.push(setTimeout(step, 26));
+        };
+        step();
+      }
+    } };
+}
 function trailerScreen(lines, nextTitle, btn, fn, title) {
   return { title: title || "Coming Next", env: "night", letterbox: true, dark: true, kicker: "Post-credit scene",
     html: '<div style="text-align:center">' + lines.map((l, j) => '<p class="trl" style="animation:fadeup 1s ease both;animation-delay:' + (j * 1.1) + 's">' + esc(l) + "</p>").join("") + '<div class="goldline"></div><p style="font-weight:900;letter-spacing:.2em">COMING NEXT</p><h2>' + esc(nextTitle) + '</h2></div>', main: { label: btn, fn } };

@@ -96,7 +96,31 @@
 .notice .link{display:inline;margin:0 0 0 6px;min-height:0;padding:0 4px}
 .stamp-tester{display:inline-block;border:2px dashed #B69A45;color:#7a5f14;font-weight:900;padding:4px 10px;border-radius:8px;transform:rotate(-3deg)}
 
+/* Pre-Game dam teaser: characters and .say bubbles over the existing dam backdrop */
+.card:has(.cut){background:transparent;box-shadow:none}
+.cut-cast img.wait{opacity:0}
+.cut-cast img.walk-l{animation:walkL .85s cubic-bezier(.2,.7,.2,1) both,float 5.2s ease-in-out .85s infinite}
+.cut-cast img.walk-r{animation:walkR .85s cubic-bezier(.2,.7,.2,1) both,float 5.2s ease-in-out .85s infinite}
+.cut-cast img.lexi-in{animation:lexiin .7s cubic-bezier(.2,.7,.2,1) both,float 6s ease-in-out .7s infinite}
+@keyframes walkL{from{opacity:0;transform:translate3d(-36px,14px,0)}to{opacity:1;transform:none}}
+@keyframes walkR{from{opacity:0;transform:translate3d(36px,14px,0)}to{opacity:1;transform:none}}
+@keyframes lexiin{from{opacity:0;transform:translate3d(0,18px,0) scale(.92)}to{opacity:1;transform:none}}
+.cut .pic{padding-top:10px}
+.cut .say{animation:cutfade .35s ease both}
+.cut .say h2.who{font-size:.75rem;line-height:1.3;margin:0 0 4px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.cut .cue-txt{margin:0;overflow-wrap:anywhere}
+.cut .say.cue-lexi{font-size:1.2rem;background:#fffdf6;border-width:3px;box-shadow:0 0 0 4px rgba(182,154,69,.35),0 0 22px rgba(182,154,69,.85)}
+.cut .coming{animation:cutfade .6s ease both;background:#111;color:#fff;border:3px solid #B69A45;border-radius:18px;padding:16px 14px 8px;text-align:center}
+.cut .coming h2{color:#fff;font-size:1.35rem}
+.cut .cn-k{margin:0;font-weight:900;letter-spacing:.2em;color:#B69A45}
+.card:has(.cut) .link{background:#fff;color:#111;border:2px solid #B69A45;border-radius:999px;text-decoration:none;padding:8px 14px}
+body:has(.cut) #bgroot .bgl .bg{animation:camzoom 16s ease-out both}
+@keyframes camzoom{from{transform:scale(1.22)}to{transform:scale(1)}}
+@keyframes cutfade{from{opacity:0}to{opacity:1}}
+
 /* calm, still version */
-@media (prefers-reduced-motion:reduce){.bgl{opacity:1}.ba-cover{display:none}.ghostcard{display:none}}
+@media (prefers-reduced-motion:reduce){.bgl{opacity:1}.ba-cover{display:none}.ghostcard{display:none}
+.cut .say,.cut .coming{animation:cutfade .4s ease both!important}}
 html.rm .bgl{opacity:1}html.rm .ba-cover{display:none}html.rm .ghostcard{display:none}
+html.rm .cut .say,html.rm .cut .coming{animation:cutfade .4s ease both!important}
 [tabindex="-1"]:focus{outline:none}
