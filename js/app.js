@@ -342,7 +342,15 @@ const STUB_STEPS = [
   { id: "recap", h: "The equation", say: "Gross minus deductions equals net. $800 minus $160 equals $640." },
   { id: "find", h: "Find take-home pay", say: "Tap the part that shows your take-home pay. This practice does not change your score." }
 ];
-function money2(n) { return "$" + n.toFixed(2); }
+function money2(n) { return "$" + Number(n).toFixed(2); }
+function dollarsWords(n) {
+  const cents = Math.round(Number(n) * 100), d = Math.floor(Math.abs(cents) / 100), c = Math.abs(cents) % 100;
+  const small = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+  const tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+  const chunk = (x) => x < 20 ? small[x] : x < 100 ? tens[Math.floor(x / 10)] + (x % 10 ? "-" + small[x % 10] : "") : small[Math.floor(x / 100)] + " hundred" + (x % 100 ? " " + chunk(x % 100) : "");
+  const words = chunk(d);
+  return words.charAt(0).toUpperCase() + words.slice(1) + " and " + String(c).padStart(2, "0") + "/100 dollars";
+}
 function stubCell(part, label, value, ytd) {
   return '<div class="ps-part" data-ps="' + part + '" role="region" aria-label="' + esc(label) + '"><span class="ps-badge" aria-hidden="true"></span><span class="ps-lab">' + esc(label) + '</span><b>' + esc(value) + "</b>" + (ytd != null ? "<b>" + esc(ytd) + "</b>" : "") + "</div>";
 }
@@ -352,28 +360,49 @@ function payStubHtml(step, model) {
   const rate = m.rate != null ? m.rate : 20;
   const hours = m.hours != null ? m.hours : 40;
   const gross = m.gross != null ? m.gross : Math.round(rate * hours * 100) / 100;
-  const dedRows = m.dedRows || [["fed", "Federal tax", 64], ["ss", "FICA Social Security tax", 49.6], ["med", "FICA Medicare", 11.6], ["state", "State tax", 34.8]];
+  const dedRows = m.dedRows || [["fed", "Federal tax", 64.8], ["ss", "FICA Social Security", 49.6], ["med", "FICA Medicare", 11.6], ["state", "State tax", 34]];
   const dedSum = Math.round(dedRows.reduce((s, r) => s + Number(r[2]), 0) * 100) / 100;
   const ded = m.ded != null ? m.ded : dedSum;
   const net = m.net != null ? m.net : Math.round((gross - ded) * 100) / 100;
   const spot = on !== "all" && on !== "recap" && on !== "find" && !m.hide;
   const mark = (id) => (spot && id === on ? " is-on" : "");
-  const cell = (id, n) => (m.hide === id || (m.hideTotal && id === "ded") || (m.hide === "net" && id === "net")) ? "?" : money2(n);
-  const row = (id, name, cur, ytd) => '<div class="ps-row' + mark(id) + '" data-ps="' + id + '" role="region" aria-label="' + esc(name) + '"><span>' + esc(name) + "</span><b>" + cell(id, cur) + "</b><b>" + (m.noYtd ? "" : cell(id, ytd)) + "</b></div>";
-  const ytdGross = m.noYtd ? "" : money2(gross), ytdDed = m.hideTotal || m.hide === "ded" ? "?" : money2(ded), ytdNet = m.hide === "net" ? "?" : money2(net);
-  return '<div class="ps-wrap"><article class="ps' + (spot ? " is-spot" : "") + '" aria-label="Design\'s earnings statement">' +
-    '<header class="ps-top">BIG BOX STORE · EARNINGS STATEMENT</header>' +
-    '<div class="ps-emp' + mark("period") + '" data-ps="period" role="region" aria-label="Employee and pay period"><p><b>Employee:</b> Design</p><p>Employee ID: 10421 · Check no. 1007</p><p>Pay period: Mar 1–Mar 14 · Pay date: Mar 20</p><p>SSN: XXX-XX-1234</p></div>' +
-    '<h2 class="ps-sec">Income</h2><div class="ps-cols" aria-hidden="true"><span></span><span>Current</span><span>' + (m.noYtd ? "" : "YTD") + "</span></div>" +
-    (m.noRate ? "" : row("rate", "Rate " + money2(rate) + " · Hours " + Number(hours).toFixed(2), gross, gross)) +
-    row("gross", "Gross income", gross, gross) +
-    '<h2 class="ps-sec">Deductions</h2>' +
-    dedRows.map((r) => row(r[0], r[1], r[2], r[2])).join("") +
-    row("ded", "Total deductions", ded, ded) +
-    '<h2 class="ps-sec">Summary</h2>' +
-    '<div class="ps-sum"><span data-ps="ytd" class="' + mark("ytd").trim() + '" role="region" aria-label="Year-to-date">YTD gross ' + (m.noYtd ? money2(gross) : ytdGross) + "<br>YTD deductions " + ytdDed + "<br>YTD net " + ytdNet + "</span>" +
-    '<span data-ps="net" class="' + mark("net").trim() + '" role="region" aria-label="Net income">Total ' + money2(gross) + "<br>Deductions " + ytdDed + "<br><b>Net income " + ytdNet + "</b></span></div>" +
-    "</article></div>";
+  const hidden = (id) => m.hide === id || ((m.hideTotal || m.hide === "ded") && id === "ded") || (m.hide === "net" && id === "net");
+  const cell = (id, n) => hidden(id) ? "?" : money2(n);
+  const hideCheck = m.hideCheck || m.hide === "net";
+  const netShow = hidden("net") ? "?" : money2(net);
+  const dedShow = hidden("ded") ? "?" : money2(ded);
+  const logo = '<svg class="chk-logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="4" fill="#111"/><path d="M8 22V10h6a6 6 0 010 12H8zM16 16h8" fill="none" stroke="#B69A45" stroke-width="2"/></svg>';
+  const check = hideCheck ? "" : '<section class="chk" aria-label="Paycheck"><header class="chk-brand">' + logo + '<div><b>Big Box Store</b><small>100 Retail Road · Detroit, MI</small></div><div class="chk-no"><span>Check no. 1007</span><span>Date <b>Mar 20, 2026</b></span></div></header><p class="chk-pay">Pay to the order of <b>Design</b><span class="chk-amt" aria-label="Net pay ' + esc(netShow) + '">' + esc(netShow) + '</span></p><p class="chk-words">' + esc(hidden("net") ? "" : dollarsWords(net)) + '</p><p class="chk-sign"><span>Authorized signature</span><svg viewBox="0 0 140 28" aria-hidden="true"><path d="M4 18c12-14 18 10 28-2 6 8 10-12 20-4 8 6 14-10 24-2 6 4 10 2 16-6" fill="none" stroke="#1a3a6b" stroke-width="1.4"/></svg></p><p class="micr" aria-label="Fake bank numbers, not a real account">\u2446 021000021 \u2446 00010421 \u2446 1007</p></section><div class="tear" aria-hidden="true"></div>';
+  const head = '<table class="stmt-head"><caption class="sr">Employee and pay period</caption><thead><tr><th scope="col">Employee</th><th scope="col">Employee ID</th><th scope="col">Check no.</th><th scope="col">Pay period</th><th scope="col">Pay date</th></tr></thead><tbody><tr class="' + mark("period") + '"><th scope="row" data-ps="period">Design</th><td>10421</td><td>1007</td><td>Mar 1–Mar 14</td><td>Mar 20</td></tr></tbody></table>';
+  const incRows = m.noRate ? "" : '<tr class="' + mark("rate") + '"><th scope="row" data-ps="rate">Regular</th><td>' + money2(rate) + "</td><td>" + Number(hours).toFixed(2) + "</td><td>" + money2(gross) + '</td><td class="ytd">' + money2(gross) + "</td></tr>";
+  const income = '<table class="earn"><caption>Income</caption><thead><tr><th scope="col">Earnings</th><th scope="col">Rate</th><th scope="col">Hours</th><th scope="col">Current</th><th scope="col" class="ytd ' + mark("ytd") + '" data-ps="ytd">YTD</th></tr></thead><tbody>' + incRows + '<tr class="' + mark("gross") + '"><th scope="row" data-ps="gross">Gross pay</th><td></td><td></td><td>' + cell("gross", gross) + '</td><td class="ytd">' + cell("gross", gross) + "</td></tr></tbody></table>";
+  const deductions = '<table class="ded"><caption>Deductions</caption><thead><tr><th scope="col">Deduction</th><th scope="col">Current</th><th scope="col" class="ytd">YTD</th></tr></thead><tbody>' + dedRows.map((r) => '<tr class="' + mark(r[0]) + '"><th scope="row" data-ps="' + r[0] + '">' + esc(r[1]) + "</th><td>" + cell(r[0], r[2]) + '</td><td class="ytd">' + cell(r[0], r[2]) + "</td></tr>").join("") + '<tr class="' + mark("ded") + '"><th scope="row" data-ps="ded">Total deductions</th><td>' + dedShow + '</td><td class="ytd">' + dedShow + "</td></tr></tbody></table>";
+  const summary = '<div class="sumbar" role="group" aria-label="Pay summary"><span><small>Gross pay</small><b>' + cell("gross", gross) + '</b></span><span><small>Total deductions</small><b>' + dedShow + '</b></span><span class="' + mark("net") + '"><small>Net pay</small><b data-ps="net">' + netShow + "</b></span></div>";
+  return '<div class="pay-fit"><button type="button" class="pay-zoom" aria-pressed="false">Zoom in</button><div class="pay-view"><article class="paycheck ps' + (spot ? " is-spot" : "") + '" data-spot="' + esc(on) + '" aria-label="Design paycheck and earnings statement">' + check + '<section class="stmt" aria-label="Earnings statement"><h2 class="stmt-title">Earnings statement</h2>' + head + '<div class="stmt-cols">' + income + deductions + "</div>" + summary + "</section></article></div></div>";
+}
+function fitPay(root) {
+  root.querySelectorAll(".pay-fit").forEach((fit) => {
+    const view = fit.querySelector(".pay-view"), card = fit.querySelector(".paycheck"), btn = fit.querySelector(".pay-zoom");
+    if (!view || !card) return;
+    const apply = (zoom) => {
+      card.style.transform = "none";
+      const natural = card.offsetWidth || 720;
+      const scale = zoom ? 1 : Math.min(1, (view.clientWidth || natural) / natural);
+      card.style.transform = "scale(" + scale + ")";
+      view.style.height = Math.ceil((card.scrollHeight || card.offsetHeight) * scale) + "px";
+      view.style.overflow = zoom ? "auto" : "hidden";
+      if (btn) { btn.textContent = zoom ? "Fit to screen" : "Zoom in"; btn.setAttribute("aria-pressed", zoom ? "true" : "false"); }
+      fit.dataset.zoom = zoom ? "1" : "0";
+    };
+    apply(fit.dataset.zoom === "1");
+    if (btn && !btn.dataset.bound) { btn.dataset.bound = "1"; btn.onclick = () => apply(fit.dataset.zoom !== "1"); }
+    if (!view.dataset.pinch) {
+      view.dataset.pinch = "1";
+      let start = 0;
+      view.addEventListener("touchstart", (e) => { if (e.touches.length === 2) start = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }, { passive: true });
+      view.addEventListener("touchend", () => { if (start > 40) apply(true); start = 0; });
+    }
+  });
 }
 function questionStub(it) { return it && it.stub ? it.stub : null; }
 function needsCalc(it) {
@@ -384,7 +413,7 @@ function needsCalc(it) {
 function aidHtml(it) {
   const stub = questionStub(it);
   let h = "";
-  if (stub) h += '<details class="stub-fold" open><summary>See the pay stub</summary>' + payStubHtml({ id: "all" }, stub) + "</details>";
+  if (stub) h += '<details class="stub-fold" open><summary>See the pay stub</summary>' + payStubHtml({ id: "all" }, Object.assign({ hideCheck: true }, stub)) + "</details>";
   if (needsCalc(it)) h += '<button type="button" class="link" id="calcOpen">Calculator</button>' + (T.calc ? '<div class="sheet" role="dialog" aria-modal="true" aria-label="Calculator" tabindex="-1"><button type="button" class="link" id="calcClose">Close</button>' + calcPad() + "</div>" : "");
   return h;
 }
@@ -394,6 +423,7 @@ function bindAids(root) {
   const close = root.querySelector("#calcClose");
   if (close) close.onclick = () => { T.calc = 0; render(); };
   bindPad(root);
+  fitPay(root);
   const sheet = root.querySelector(".sheet");
   if (sheet) {
     sheet.focus();
@@ -444,6 +474,7 @@ function payStubLesson(done) {
           el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hit(); } };
         }
       });
+      fitPay(root);
     } };
 }
 SCREENS.stub = () => payStubLesson(() => back());
@@ -716,10 +747,10 @@ function w4Dial(X) {
   const st = T.cv || (T.cv = { extra: 0, step3: 0 });
   const extra = Math.max(0, Number(st.extra) || 0);
   const per = Math.max(0, Number(st.step3) || 0) / 26;
-  const fed = Math.max(0, Math.round((64 + extra - per) * 100) / 100);
-  const ded = Math.round((fed + 49.6 + 11.6 + 34.8) * 100) / 100;
+  const fed = Math.max(0, Math.round((64.8 + extra - per) * 100) / 100);
+  const ded = Math.round((fed + 49.6 + 11.6 + 34) * 100) / 100;
   const net = Math.round((800 - ded) * 100) / 100;
-  const stub = { dedRows: [["fed", "Federal tax", fed], ["ss", "FICA Social Security tax", 49.6], ["med", "FICA Medicare", 11.6], ["state", "State tax", 34.8]], ded, net };
+  const stub = { dedRows: [["fed", "Federal tax", fed], ["ss", "FICA Social Security", 49.6], ["med", "FICA Medicare", 11.6], ["state", "State tax", 34]], ded, net };
   const note = extra > 0 ? "More tax is held back. The paycheck is smaller. You may get more back later, or owe less." : per > 0 ? "Step 3 credits lower the tax taken out of each paycheck. Too little held back can mean you owe at tax time." : "This is Design's stub with $0 extra withholding and $0 in Step 3.";
   return Object.assign(base, { html: head + "<h2>Try it: Step 4(c) extra withholding</h2><p>Step 4(c) adds dollars to the Federal tax line on every paycheck. Step 3 is optional. A yearly credit is split across 26 paychecks and lowers that line.</p>" + numInput("ci_extra", st.extra, "Step 4(c) extra withholding per paycheck ($)") + numInput("ci_step3", st.step3, "Step 3 credits for the year ($, optional)") + payStubHtml({ id: "fed" }, stub) + say("LEXI", "\"" + esc(note) + "\"") + '<p class="instr">Change a box and watch Federal tax and net pay.</p>',
     main: { label: "Save to my GPS", fn: () => { S.calcs[key] = "Federal $" + fed.toFixed(2) + " · Net $" + net.toFixed(2); save(); next(); } },
