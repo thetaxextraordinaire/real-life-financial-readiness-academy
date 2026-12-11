@@ -76,7 +76,31 @@ function recovery() {
   const h = app.querySelector("h1"); if (h) h.focus();
 }
 const introTimers = [];
+function clearHoistedSheets() {
+  document.querySelectorAll("body > .sheet, body > .sheet-back").forEach((el) => el.remove());
+}
+function hoistSheets() {
+  document.querySelectorAll("#app .sheet-back, #app .sheet").forEach((el) => document.body.appendChild(el));
+}
+function syncSheetLock() {
+  const open = !!document.querySelector(".sheet");
+  const body = document.body;
+  if (open) {
+    if (!body.classList.contains("sheet-lock")) {
+      body.dataset.lockY = String(window.scrollY || 0);
+      body.classList.add("sheet-lock");
+      body.style.top = "-" + body.dataset.lockY + "px";
+    }
+  } else if (body.classList.contains("sheet-lock")) {
+    const y = parseInt(body.dataset.lockY || "0", 10) || 0;
+    body.classList.remove("sheet-lock");
+    body.style.top = "";
+    delete body.dataset.lockY;
+    window.scrollTo(0, y);
+  }
+}
 function renderUnsafe() {
+  clearHoistedSheets();
   document.documentElement.classList.toggle("large", !!S.large);
   document.documentElement.classList.toggle("rm", !!S.rm);
   if (!S.discOK && S.route.v !== "disc" && S.route.v !== "about") S.route = { v: "disc" };
@@ -117,12 +141,16 @@ function renderUnsafe() {
   app.querySelectorAll("[data-link]").forEach((b) => b.onclick = () => { if (tapOk()) sc.links[+b.dataset.link].fn(); });
   if (sc.bind) sc.bind(app);
   if (sc.tools) bindPayTools(app);
-  /* B-13: keep the keyboard and screen-reader place */
-  if (changed) {
+  hoistSheets();
+  fitPay(document);
+  const sheetOpen = !!document.querySelector(".sheet");
+  syncSheetLock();
+  /* B-13: keep the keyboard and screen-reader place. A document sheet keeps its own focus. */
+  if (!sheetOpen && changed) {
     const hd = app.querySelector(".card h1, .card h2, .titlecard h1, .intro .cap, h1");
     if (hd) { if (!hd.hasAttribute("tabindex")) hd.setAttribute("tabindex", "-1"); try { hd.focus({ preventScroll: true }); } catch (e) { hd.focus(); } }
     const st = document.getElementById("sr-status"); if (st) st.textContent = (sc.title || "") + (hd && hd.textContent && hd.textContent !== sc.title ? ". " + hd.textContent.trim().slice(0, 140) : "");
-  } else if (keepFocus) { const el = app.querySelector(keepFocus); if (el) try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+  } else if (!sheetOpen && keepFocus) { const el = app.querySelector(keepFocus); if (el) try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
   MO.afterRender(app, changed, key);
 }
 function opts(list, picked, multi) { return '<div class="opts" role="group">' + list.map((o, i) => '<button class="opt" data-opt="' + i + '" aria-pressed="' + (multi ? (picked || []).includes(i) : picked === i) + '">' + o + "</button>").join("") + "</div>"; }
@@ -388,16 +416,26 @@ function fitPay(root) {
     if (!view || !card) return;
     const apply = (zoom) => {
       card.style.transform = "none";
+      card.style.marginRight = "";
       const natural = card.offsetWidth || 720;
-      const scale = zoom ? 1 : Math.min(1, (view.clientWidth || natural) / natural);
-      card.style.transform = "scale(" + scale + ")";
-      view.style.height = Math.ceil((card.scrollHeight || card.offsetHeight) * scale) + "px";
-      view.style.overflow = zoom ? "auto" : "hidden";
-      if (btn) { btn.textContent = zoom ? "Fit to screen" : "Zoom in"; btn.setAttribute("aria-pressed", zoom ? "true" : "false"); }
+      const avail = view.clientWidth || natural;
+      const scale = zoom ? 1 : Math.min(1, avail / natural);
+      card.style.transformOrigin = "top left";
+      card.style.transform = scale === 1 ? "none" : "scale(" + scale + ")";
+      card.style.marginRight = scale === 1 ? "" : (-(natural * (1 - scale))) + "px";
+      view.style.height = scale === 1 ? "auto" : Math.ceil((card.offsetHeight || card.scrollHeight) * scale) + "px";
+      view.style.overflow = "visible";
+      if (btn) { btn.textContent = zoom ? "Fit to screen" : "Zoom in"; btn.setAttribute("aria-pressed", zoom ? "true" : "false"); btn.setAttribute("aria-label", zoom ? "Fit the document to the screen" : "Zoom the document"); }
       fit.dataset.zoom = zoom ? "1" : "0";
     };
+    fit._apply = apply;
     apply(fit.dataset.zoom === "1");
+    if (!view.clientWidth) requestAnimationFrame(() => apply(fit.dataset.zoom === "1"));
     if (btn && !btn.dataset.bound) { btn.dataset.bound = "1"; btn.onclick = () => apply(fit.dataset.zoom !== "1"); }
+    if (!window.__payRefit) {
+      window.__payRefit = () => document.querySelectorAll(".pay-fit").forEach((el) => { if (el._apply) el._apply(el.dataset.zoom === "1"); });
+      window.addEventListener("resize", window.__payRefit);
+    }
     if (!view.dataset.pinch) {
       view.dataset.pinch = "1";
       let start = 0;
@@ -479,11 +517,11 @@ function payToolsHtml(spec) {
   if (open !== "calc" && open !== "stub") return pills;
   const title = open === "calc" ? "Calculator" : "Pay stub";
   const body = open === "calc" ? calcPad() + '<p class="note">The calculator does not fill in or check your answer.</p>' : payStubHtml({ id: spec.reveal ? ((spec.stub && (spec.stub.spot || spec.stub.hide)) || "all") : "all" }, spec.stub || {});
-  return pills + '<div class="sheet-back" data-tool-close="1"></div><div class="sheet tool-sheet" id="toolSheet" role="dialog" aria-modal="true" aria-labelledby="toolTitle" tabindex="-1"><div class="sheet-bar"><h2 id="toolTitle">' + title + '</h2><button type="button" class="tool" id="toolClose" aria-label="Close the ' + title.toLowerCase() + '">Close</button></div>' + body + "</div>";
+  return pills + '<div class="sheet-back" data-tool-close="1"></div><div class="sheet tool-sheet" id="toolSheet" role="dialog" aria-modal="true" aria-labelledby="toolTitle" tabindex="-1"><div class="sheet-bar"><h2 id="toolTitle">' + title + '</h2><button type="button" class="sheet-close" id="toolClose" aria-label="Close the ' + title.toLowerCase() + '">Close</button></div><div class="sheet-body">' + body + "</div></div>";
 }
 function bindPayTools(root) {
-  const open = (which) => { const y = window.scrollY; T.tool = which; T.toolFrom = which === "calc" ? "toolCalc" : "toolStub"; render(); window.scrollTo(0, y); };
-  const shut = () => { const y = window.scrollY, id = T.toolFrom || "toolCalc"; T.tool = 0; render(); window.scrollTo(0, y); const b = document.getElementById(id); if (b) b.focus(); };
+  const open = (which) => { T.tool = which; T.toolFrom = which === "calc" ? "toolCalc" : "toolStub"; render(); };
+  const shut = () => { const id = T.toolFrom || "toolCalc"; T.tool = 0; render(); const b = document.getElementById(id); if (b) b.focus(); };
   const c = root.querySelector("#toolCalc"), s = root.querySelector("#toolStub");
   if (c) c.onclick = () => open("calc");
   if (s) s.onclick = () => open("stub");
@@ -526,7 +564,7 @@ function aidHtml(it) {
   const stub = questionStub(it);
   let h = "";
   if (stub) h += '<details class="stub-fold" open><summary>See the pay stub</summary>' + qStubHtml(stub, false) + "</details>";
-  if (needsCalc(it) && !payToolsOn) h += '<button type="button" class="link" id="calcOpen">Calculator</button>' + (T.calc ? '<div class="sheet calc-sheet" role="dialog" aria-modal="true" aria-label="Calculator" tabindex="-1"><button type="button" class="link" id="calcClose">Close</button>' + calcPad() + "</div>" : "");
+  if (needsCalc(it) && !payToolsOn) h += '<button type="button" class="link" id="calcOpen">Calculator</button>' + (T.calc ? '<div class="sheet-back" data-calc-close="1"></div><div class="sheet calc-sheet" role="dialog" aria-modal="true" aria-labelledby="calcTitle" tabindex="-1"><div class="sheet-bar"><h2 id="calcTitle">Calculator</h2><button type="button" class="sheet-close" id="calcClose" aria-label="Close the calculator">Close</button></div><div class="sheet-body">' + calcPad() + "</div></div>" : "");
   return h;
 }
 function bindAids(root) {
@@ -534,6 +572,7 @@ function bindAids(root) {
   if (open) open.onclick = () => { T.calc = 1; render(); };
   const close = root.querySelector("#calcClose");
   if (close) close.onclick = () => { T.calc = 0; render(); };
+  root.querySelectorAll("[data-calc-close]").forEach((el) => { el.onclick = () => { T.calc = 0; render(); }; });
   bindPad(root);
   fitPay(root);
   const sheet = root.querySelector(".calc-sheet");
@@ -900,7 +939,7 @@ SCENES.wheel = (sc, ctx, X) => { const { next, base, head } = X; const o = T.ord
   const prev = nextI ? WHEEL[nextI - 1][0] : "";
   const show = [2, 0, 5, 3, 1, 4];
   const msg = T.bad ? (prev ? "Not yet. What comes after " + prev + "?" : "Not yet. What comes first?") : (done ? "The wheel is complete. It can turn again." : "");
-  const look = T.look ? '<div class="sheet-back" data-wclose="1"></div><div class="sheet tool-sheet" id="wheelSheet" role="dialog" aria-modal="true" aria-labelledby="wheelTitle" tabindex="-1"><div class="sheet-bar"><h2 id="wheelTitle">The waterwheel</h2><button type="button" class="tool" id="wclose" aria-label="Close the waterwheel">Close</button></div>' + wheelGuide() + "</div>" : "";
+  const look = T.look ? '<div class="sheet-back" data-wclose="1"></div><div class="sheet tool-sheet" id="wheelSheet" role="dialog" aria-modal="true" aria-labelledby="wheelTitle" tabindex="-1"><div class="sheet-bar"><h2 id="wheelTitle">The waterwheel</h2><button type="button" class="sheet-close" id="wclose" aria-label="Close the waterwheel">Close</button></div><div class="sheet-body">' + wheelGuide() + "</div></div>" : "";
   return Object.assign(base, { html: pic("lexi", "sm") + head + "<h2>" + esc(sc.q) + "</h2>" + wheelHtml(names, hint ? nextI : -1) + (msg ? '<p class="' + (done ? "fb-ok" : "fb-no") + '">' + esc(msg) + "</p>" : "") + '<p class="instr">Tap the next step. A wrong tap is only a hint.</p><div class="opts">' + show.map((j) => '<button class="opt" data-opt="' + j + '" aria-pressed="' + o.includes(j) + '"' + (o.includes(j) ? " disabled" : "") + ">" + (o.includes(j) ? '<span class="n">' + (o.indexOf(j) + 1) + "</span>" : "") + esc(WHEEL[j][0]) + "</button>").join("") + "</div>" + look,
     main: { label: "Keep going", disabled: !done, fn: next },
     links: [{ label: "Show me the wheel again", fn: () => { T.look = 1; render(); } }],

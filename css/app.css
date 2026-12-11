@@ -173,10 +173,10 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 /* v5.3 */
 .titlecard .so{font-size:.95rem;font-style:italic;margin:6px 0 0;opacity:.95}
 /* paycheck: check on top, earnings statement below a tear line */
-.pay-fit{max-width:100%}
-.pay-zoom{display:inline-flex;align-items:center;justify-content:center;margin:0 0 6px;min-height:44px;border:2px solid #111;border-radius:999px;background:#fff;color:#111;font-weight:800;padding:6px 14px;cursor:pointer;white-space:nowrap}
-.pay-view{width:100%;overflow:hidden}
-.paycheck{width:720px;transform-origin:top left;background:#f4efe2;color:#1c1c1c;border:1px solid #d7cdb4;box-shadow:0 10px 28px rgba(0,0,0,.16);font-variant-numeric:tabular-nums;font-size:.78rem}
+.pay-fit{max-width:100%;min-width:0}
+.pay-zoom{display:inline-flex;align-items:center;justify-content:center;margin:0 0 6px;min-height:44px;min-width:44px;border:2px solid #111;border-radius:999px;background:#fff;color:#111;font-weight:800;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.pay-view{width:100%;max-width:100%;min-width:0;overflow:visible}
+.paycheck{width:720px;max-width:none;height:auto;transform-origin:top left;background:#f4efe2;color:#1c1c1c;border:1px solid #d7cdb4;box-shadow:0 10px 28px rgba(0,0,0,.16);font-variant-numeric:tabular-nums;font-size:.78rem}
 .chk{padding:14px 16px 8px}
 .chk-brand{display:flex;gap:10px;align-items:center}
 .chk-logo{width:36px;height:36px;flex:none}
@@ -227,7 +227,8 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 .gcard{min-height:120px}
 .gcard b{display:block;font-size:1.05rem;margin-top:4px}
 .gico{width:36px;height:36px;background:#111;border-radius:10px;display:block}
-.gcard.open{grid-column:1 / -1;border-color:#B69A45;background:#111;color:#fff}
+.gcard,.gweek{max-width:100%;overflow-wrap:anywhere}
+.gcard.open{grid-column:1 / -1;border-color:#B69A45;background:#111;color:#fff;max-width:100%}
 .gcard.open .gback{display:block;margin-top:8px;font-weight:500}
 .gcard .ex{display:block;margin-top:6px;color:#B69A45}
 @media (prefers-reduced-motion:reduce){.ps-pulse{animation:none}}
@@ -244,18 +245,22 @@ html.rm .ps-pulse{animation:none}
 .tool{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:8px 14px;border-radius:999px;border:2px solid #111;background:#B69A45;color:#111;font:inherit;font-weight:800;cursor:pointer}
 .tool svg{width:20px;height:20px;flex:none}
 .tool:focus-visible{outline:3px solid #111;outline-offset:2px}
-.sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:39}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#111;color:#fff;padding:12px 12px 18px;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.4);max-height:70vh;overflow:auto}
-.tool-sheet{max-height:86vh}
-.tool-sheet .sheet-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.tool-sheet h2{margin:0;color:#fff;font-size:1.15rem}
+.sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:49}
+.sheet{position:fixed;z-index:50;left:max(8px, env(safe-area-inset-left));right:max(8px, env(safe-area-inset-right));top:max(8px, env(safe-area-inset-top));bottom:max(8px, env(safe-area-inset-bottom));box-sizing:border-box;width:auto;max-width:100vw;height:auto;max-height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#111;color:#fff;padding:10px 12px 12px;border-radius:16px}
+.sheet-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:2;background:#111;padding-bottom:8px}
+.sheet-bar h2{margin:0;color:#fff;font-size:1.15rem;min-width:0}
+.sheet-close{flex:none;min-width:44px;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #B69A45;background:#B69A45;color:#111;font-weight:800;cursor:pointer}
+.sheet-close:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.sheet-body{flex:1 1 auto;min-height:0;min-width:0;max-width:100%;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.tool-sheet h2,.calc-sheet h2{margin:0;color:#fff;font-size:1.15rem}
 .tool-sheet .note{color:#f4efe2}
+body.sheet-lock{overflow:hidden;position:fixed;width:100%;max-width:100vw;left:0;right:0}
 .sheet .calcbox{background:#fff;color:#111}
 .sheet .calcpad button{min-height:52px;font-size:1.25rem}
 .exlab{font-size:.85rem;font-weight:800;color:#7A5F14;margin:8px 0 4px}
 .exfield{border:2px solid #111}
 .exfield:focus{outline:3px solid #B69A45;background:#fffdf6}
-.docsheet{width:720px;background:#fff;color:#111;border:1px solid #111;transform-origin:top left;font-size:.78rem}
+.docsheet{width:720px;max-width:none;height:auto;background:#fff;color:#111;border:1px solid #111;transform-origin:top left;font-size:.78rem}
 .f1040,.creport,.mort{padding:12px 14px 16px}
 .fhead,.crtop{display:flex;justify-content:space-between;gap:8px;border-bottom:3px solid #111;padding-bottom:6px;margin-bottom:8px}
 .fhead small,.crtop small{display:block;color:#444}
@@ -273,8 +278,9 @@ html.rm .ps-pulse{animation:none}
 .gridbig,.srcard,.paper{margin-top:8px}
 .srcard,.gridbig{border:2px solid #111;background:#fff;padding:8px}
 .paper{background:#fffdf4}
-.w4-wrap{overflow-x:auto}
-.w4{min-width:320px;background:#fff;color:#111;border:2px solid #111;padding:8px;font-size:.72rem}
+.w4-wrap{overflow-x:auto;max-width:100%;min-width:0}
+.w4{min-width:320px;max-width:100%;background:#fff;color:#111;border:2px solid #111;padding:8px;font-size:.72rem}
+.srcard,.paper,.doc,.form1040,.report{max-width:100%;min-width:0}
 .w4-top{display:flex;justify-content:space-between;gap:8px;border-bottom:3px solid #111;padding-bottom:4px}
 .w4-top b{display:block;white-space:nowrap}
 .w4-top small{display:block;font-weight:500}
