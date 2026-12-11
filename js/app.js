@@ -1,4 +1,4 @@
-/* RLRA tryout engine. Static, no server, no accounts. Progress saved on this device (localStorage). */
+/* RLRA engine. The adult signs in with a magic link. Progress is saved per learner and kept on this device too. */
 (function () {
 "use strict";
 const R = window.RLRA, C = R.config, $m = R.money;
@@ -6,7 +6,7 @@ const app = document.getElementById("app");
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ST = R.store, SC = R.score, MO = R.motion, today = ST.today, log = R.log;
 const loaded = ST.load(); let S = loaded.state; let NOTICE = loaded.notice, noticeKey = "", SYNCED = [];
-const save = () => ST.save(S);
+const save = () => { ST.save(S); if (R.account) R.account.onSave(S); };
 let T = {}; let curKey = "";
 const group = () => R.groups.find((g) => g.ages.includes(S.age)) || R.groups[0];
 const ageL = (a) => esc(R.ageLabel(a) || "");
@@ -80,11 +80,12 @@ function renderUnsafe() {
   document.documentElement.classList.toggle("large", !!S.large);
   document.documentElement.classList.toggle("rm", !!S.rm);
   if (!S.discOK && S.route.v !== "disc" && S.route.v !== "about") S.route = { v: "disc" };
-  const key = JSON.stringify(S.route), changed = key !== curKey;
+  const gate = (S.discOK && R.account && !window.RLRA_GUEST) ? R.account.screen() : null;
+  const key = gate ? ("account:" + (gate.kicker || "") + ":" + (gate.title || "")) : JSON.stringify(S.route), changed = key !== curKey;
   const keepFocus = changed ? null : focusSel(document.activeElement);
   if (changed) { T = {}; introTimers.forEach(clearTimeout); introTimers.length = 0; if (curKey) MO.leave(app); curKey = key; }
   const fn = SCREENS[S.route.v] || SCREENS.home;
-  SCR = fn(S.route) || SCREENS.home({});
+  SCR = gate || fn(S.route) || SCREENS.home({});
   const sc = SCR;
   document.title = (sc.title ? sc.title + " | " : "") + "Real Life Readiness Academy";
   let h = header(sc.title);
@@ -691,18 +692,18 @@ SCREENS.home = () => {
   const bon = R.bonuses.map((b) => { const o = S.unlockAll || !!(S.weeks[b.after] && S.weeks[b.after].done); return '<button class="stop' + (S.bonus[b.id] ? " done" : "") + (o ? "" : " lock") + '"' + (o ? " data-go='" + JSON.stringify({ v: "bonus", id: b.id, i: 0 }) + "'" : " disabled") + '><span class="dot">B</span><span><b>' + esc(b.num + " · " + b.title) + "</b><small>" + esc(b.topic) + " · " + (o ? esc(b.deliverable) : "Opens after Week " + b.after) + '</small><small class="val">Included with the Academy · $46 if bought alone ($' + b.value + " value)</small></span></button>"; }).join("");
   return { title: "Home · Your river map", env: "river", kicker: "Home", html: pic("lexi", "sm") + "<h1>" + (S.name ? "Welcome back, " + esc(S.name) + "!" : "Welcome, Captain!") + "</h1>" + (S.age ? "<p>Ages " + ageL(S.age) + " · " + esc(R.stageTitles[S.age]) + "<br><span class=\"note\">Stories tuned for ages " + g16[0] + "–" + (g16[0] === 88 ? "93+" : g16[1]) + ": " + esc(g16[2]) + "</span></p>" : "") +
     '<div class="res"><b>Your next step:</b> ' + esc(ns.label) + "</div>", main: { label: "Continue my journey", fn: () => go(ns.r) },
-    links: [{ label: "My Yearbook", fn: () => go({ v: "yb" }) }, { label: "My Records and Documentation Playbook", fn: () => go({ v: "rec", n: 0 }) }, { label: "Glossary", fn: () => go({ v: "gloss" }) }, { label: "Give Feedback (opens a new tab)", fn: () => openFb() }, { label: "Quick rating in the app", fn: () => go({ v: "fb", ctx: "Home" }) }, { label: "About and disclaimer", fn: () => go({ v: "about" }) }, { label: "Settings", fn: () => go({ v: "settings" }) }],
+    links: [{ label: "My Yearbook", fn: () => go({ v: "yb" }) }, { label: "My Records and Documentation Playbook", fn: () => go({ v: "rec", n: 0 }) }, { label: "Glossary", fn: () => go({ v: "gloss" }) }, { label: "Give Feedback (opens a new tab)", fn: () => openFb() }, { label: "Quick rating in the app", fn: () => go({ v: "fb", ctx: "Home" }) }, { label: "About and disclaimer", fn: () => go({ v: "about" }) }, { label: "Settings", fn: () => go({ v: "settings" }) }].concat(R.account ? R.account.homeLinks() : []),
     bind: (root) => { const c = root.querySelector(".card"); c.insertAdjacentHTML("beforeend", "<h2 style=\"margin-top:18px\">Your river map</h2>" + stops + "<h2>Daily 10-minute lessons</h2>" + days + "<h2>Bonuses</h2>" + bon + (S.choices.length ? "<h2>My decisions</h2><p class=\"note\">" + S.choices.slice(-6).map((c) => esc(c.label)).join("<br>") + "</p>" : "")); c.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => go(JSON.parse(b.dataset.go))); } };
 };
 SCREENS.yb = () => ({ title: "My Personal Legacy Yearbook", env: "bridge", kicker: "You vs. You", html: '<div class="flip"><h1>My Personal Legacy Yearbook</h1>' + '<table class="t"><tr><th>Chapter</th><th>Deliverable</th><th>Status</th></tr>' + YB.map((c) => "<tr><td>" + esc(c[1]) + "</td><td>" + esc(c[2]) + "</td><td>" + (S.yb[c[0]] ? "Added " + esc(S.yb[c[0]]) : "Not finished yet") + "</td></tr>").join("") + "</table>" +
   (Object.keys(S.notes || {}).length ? "<h2>My saved answers</h2><p class=\"small\">" + Object.entries(S.notes).slice(0, 30).map(([k, v]) => "<b>" + esc(k) + ":</b> " + esc(Array.isArray(v) ? v.join(", ") : v)).join("<br>") + "</p>" : "") + '<p class="note">Built only from what you entered. Nothing is made up.</p></div><p class="instr">Every finished episode adds a chapter.</p>', main: { label: "Back to Home", fn: () => go({ v: "home" }) }, links: [{ label: "Open My Records and Documentation Playbook", fn: () => go({ v: "rec", n: 0 }) }] });
 SCREENS.settings = () => {
   const tg = (k, label) => '<button class="opt" data-tg="' + k + '" aria-pressed="' + !!S[k] + '">' + label + ": <b>" + (S[k] ? "On" : "Off") + "</b></button>";
-  return { title: "Settings", env: "nav", kicker: "Settings", html: "<h1>Settings</h1>" + '<div class="opts">' + tg("large", "Bigger Text") + tg("sound", "Sound") + tg("rm", "Reduce motion") + "</div>" + '<p class="note">' + esc(C.version) + ". Progress is saved on this device only.</p>" + (T.wipe ? '<p class="fb-no">Tap "Start over" again to erase everything on this device.</p>' : "") + '<p class="instr">Tap a setting to turn it on or off.</p>',
+  return { title: "Settings", env: "nav", kicker: "Settings", html: "<h1>Settings</h1>" + '<div class="opts">' + tg("large", "Bigger Text") + tg("sound", "Sound") + tg("rm", "Reduce motion") + "</div>" + '<p class="note">' + esc(C.version) + ". Progress is saved in your account and kept on this device too.</p>" + (T.wipe ? '<p class="fb-no">Tap "Start over" again to erase everything on this device.</p>' : "") + '<p class="instr">Tap a setting to turn it on or off.</p>',
     main: { label: "Done", fn: () => go({ v: "home" }) }, links: [{ label: T.wipe ? "Yes, start over" : "Start over on this device", fn: () => { if (!T.wipe) { T.wipe = 1; render(); } else { ST.clear(); try { localStorage.removeItem("rlra_lexi_ok_v1"); } catch (e) {} S = ST.fresh(); location.reload(); } } }],
     bind: (root) => root.querySelectorAll("[data-tg]").forEach((b) => b.onclick = () => { const k = b.dataset.tg; if (k === "sound") return toggleSound(); S[k] = !S[k]; save(); render(); }) };
 };
-SCREENS.help = () => ({ title: "Ask LEXI", env: "river", kicker: "LEXI help", html: pic("lexi", "sm") + "<h1>What's tricky?</h1>" + opts(R.help.map((h) => esc(h.q)), T.h) + (T.h != null ? say("LEXI", esc(R.help[T.h].a)) : "") + '<p class="instr">Tap a question.</p>', main: { label: "Back to where I was", fn: () => back() }, links: [{ label: "Contact the Team", fn: () => RLRA_LEXI.openContact() }], bind: (root) => onOpt(root, (j) => { T.h = j; render(); }) });
+SCREENS.help = () => ({ title: "Ask LEXI", env: "river", kicker: "LEXI help", html: pic("lexi", "sm") + "<h1>What's tricky?</h1>" + opts(R.help.map((h) => esc(h.q)), T.h) + (T.h != null ? say("LEXI", esc(R.help[T.h].a)) : "") + '<p class="instr">Tap a question.</p>', main: { label: "Back to where I was", fn: () => back() }, links: [{ label: "Contact the Team", fn: () => RLRA_LEXI.openContact() }].concat(R.account && R.account.homeLinks().some((l) => l.label === "Sign out") ? [{ label: "Sign out", fn: () => R.account.signOut() }] : []), bind: (root) => onOpt(root, (j) => { T.h = j; render(); }) });
 SCREENS.resume = () => ({ title: "Welcome back", env: "river", html: '<h1 class="sr">Real Life Readiness Academy</h1>' + pic("lexi", "sm") + say("LEXI", esc(R.lexi.welcomeBack.replace("{name}", S.name || "Captain").replace("{step}", "your last scene"))) + '<p class="instr">Pick up where you left off.</p>', main: { label: "Keep going", fn: () => { const r = S.resumeTo; S.resumeTo = null; go(r || { v: "home" }); } }, links: [{ label: "Go to Home", fn: () => go({ v: "home" }) }] });
 
 /* ---------- scene engine (weeks and bonuses) ---------- */
@@ -1262,5 +1263,8 @@ const wake = () => { if (S.sound && !R.audio.isOn()) R.audio.start(); };
 document.addEventListener("click", wake); document.addEventListener("keydown", wake);
 if (S.route && !["intro", "home", "resume", "disc"].includes(S.route.v) && S.name) { S.resumeTo = S.route; S.route = { v: "resume" }; }
 R._T = () => T; R._buildWeek = buildWeek; R._expandList = expandList; R._certGaps = certGaps; /* test hooks (read-only; see CODE_REVIEW M-13) */
+window.RLRA_render = () => render();
+window.RLRA_applyState = (state) => { S = ST.normalize(state); save(); curKey = ""; render(); };
+if (window.RLRA_ACCOUNT_PENDING && window.RLRA_ACCOUNT_PENDING !== true) window.RLRA_applyState(window.RLRA_ACCOUNT_PENDING);
 render();
 })();

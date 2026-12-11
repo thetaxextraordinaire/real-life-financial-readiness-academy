@@ -8,6 +8,7 @@ const out = { age: AGE, errors: [], screens: 0, issues: [], dropdowns: 0, hscrol
 const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 const RM = process.env.RM === "1"; out.reducedMotion = RM;
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: RM ? "reduce" : "no-preference" });
+await page.addInitScript(() => { window.RLRA_GUEST = true; });
 page.on("console", (m) => { if (m.type() === "error") out.errors.push(m.text()); });
 page.on("pageerror", (e) => out.errors.push("pageerror: " + e.message));
 await page.goto(BASE); await page.evaluate(() => localStorage.clear()); await page.goto(BASE);
