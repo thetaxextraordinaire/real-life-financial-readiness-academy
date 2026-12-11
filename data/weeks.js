@@ -15,7 +15,12 @@ RLRA.weeks.push(
   daily: ["Where money comes from", "Why we pay taxes", "Gross pay vs. net pay", "Find Social Security", "What the hours mean", "Hours times rate", "Which line a W-4 changes"],
   snips: [
     { no: 1, title: "Payday on the river", t: "opening" },
-    { no: 2, title: "The money at the dam", t: "teach", env: "dam", who: "lexi", lines: ["Design and Legacy earn $20 an hour for 40 hours: $800 gross.", "Taxes and other deductions take $160 (a pretend amount).", "Net pay, what reaches them, is $640."] },
+    { no: 2, title: "The money at the dam", t: "teach", env: "dam", who: "lexi", doc: "stub", lines: ["Design and Legacy earn $20 an hour for 40 hours: $800 gross.", "Taxes and other deductions take $160 (a pretend amount).", "Net pay, what reaches them, is $640."],
+      asks: [
+        { line: "gross", q: "Tap what Design and Legacy earned before anything came out.", ok: "Yes. That is what they earned first.", hint: "Not that line. Look for the pay they earned first." },
+        { line: "ded", q: "Tap the money held at the dam.", ok: "Yes. That money was held back.", hint: "Not that line. Look for the total that was taken out." },
+        { line: "net", q: "Which number reaches Design and Legacy? Tap it.", ok: "Yes. That is the money that reaches them.", hint: "Not that line. Look for what is left for them." }
+      ] },
     { no: 3, sub: true, title: "How to read a pay stub", t: "stub" },
     { no: 3, title: "What do you know?", t: "kc", results: true, items: [
       { q: "Tap your gross pay.", type: "tap", ans: "gross", why: "Gross pay is what you earned before anything is taken out.", stub: { hide: "" } },
@@ -26,7 +31,10 @@ RLRA.weeks.push(
       { q: "This net pay does not match the other lines. Tap the line that is wrong.", type: "tap", ans: "net", why: "Net pay must equal gross pay minus every deduction.", stub: { net: 660 } },
       { q: "You earn $600. Taxes are $90 and other deductions are $30. What is your net pay?", type: "num", ans: 480, why: "600 − 90 − 30 = 480.", stub: { noRate: true, gross: 600, dedRows: [["fed", "Taxes", 90], ["oth", "Other deductions", 30]], hide: "net" } },
       { q: "On this stub, hours times rate equals gross pay. What is 40 × $20?", type: "num", ans: 800, why: "40 × $20 = $800.", stub: { hide: "gross" } } ] },
-    { no: 4, title: "Where money comes from", t: "teach", env: "river", who: "lexi", lines: ["Money can come from a job (wages), a business, or investments.", "Taxes pay for roads, schools and safety.", "Your W-4 tells your job how much tax to hold back."] },
+    { no: 4, title: "Where money comes from", t: "teach", env: "river", who: "lexi", doc: "w4", lines: ["Money can come from a job (wages), a business, or investments.", "Taxes pay for roads, schools and safety.", "Your W-4 tells your job how much tax to hold back."],
+      asks: [
+        { line: "s4c", q: "Tap the step for extra tax held back from each paycheck.", ok: "Yes. That step is extra tax held back.", hint: "Not that step. Look for extra tax held back from each paycheck." }
+      ] },
     { no: 5, title: "The missing hours", t: "leak", text: "Design's pay stub says 35 hours at $20. He worked 40. How much gross pay is missing?", stub: { rate: 20, hours: 35, gross: 700, dedRows: [["fed", "Federal tax", 56.7], ["ss", "FICA Social Security", 43.4], ["med", "FICA Medicare", 10.15], ["state", "State tax", 29.75]], hide: "" }, opts: [{ t: "$35", ok: false, why: "That's hours, not dollars." }, { t: "$100", ok: true, why: "5 hours × $20 = $100." }, { t: "$800", ok: false, why: "That's the whole week." }] },
     { no: 6, sub: true, title: "Find the pay period", t: "find", q: "Tap the pay period dates.", line: "period", why: "The pay period is the days this paycheck covers.", stub: {} },
     { no: 6, title: "Find take-home pay", t: "find", q: "Tap your take-home pay.", line: "net", why: "Take-home pay is net pay.", stub: {} },

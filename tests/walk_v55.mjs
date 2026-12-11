@@ -90,6 +90,12 @@ while (guard++ < 4000) {
     await clickMain(); continue;
   }
   if (rv.v === "wk" || rv.v === "bonus") {
+    const need = await page.$("#mainBtn[data-need]");
+    if (need && !(await mainEnabled())) {
+      const line = await need.getAttribute("data-need");
+      const tap = page.locator('[data-line="' + line + '"]').first();
+      if (await tap.count()) { await tap.click({ force: true }); await page.waitForTimeout(265); continue; }
+    }
     const sc = await ev((rv) => { const T = RLRA._T(); const s = rv.v === "wk" ? RLRA._buildWeek(rv.n)[rv.i] : RLRA._expandList(RLRA.bonuses.find((b) => b.id === rv.id).scenes)[rv.i]; return { s, T: JSON.parse(JSON.stringify(T)) }; }, rv);
     const s = sc.s, T = sc.T;
     if (!s) { await clickMain(); continue; }

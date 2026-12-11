@@ -119,7 +119,7 @@ function renderUnsafe() {
     if (sc.titlecard) h += sc.titlecard;
     if (sc.html != null) {
       h += '<section class="card' + (changed ? " enter" : "") + '">' + (sc.kicker ? '<span class="kicker">' + esc(sc.kicker) + "</span>" : "") + (sc.tools ? payToolsHtml(sc.tools) : "") + sc.html;
-      if (sc.main) h += '<button id="mainBtn" class="main' + (sc.main.gold ? " gold" : "") + '"' + (sc.main.disabled ? " disabled" : "") + ">" + esc(sc.main.label) + "</button>";
+      if (sc.main) h += '<button id="mainBtn" class="main' + (sc.main.gold ? " gold" : "") + '"' + (sc.main.disabled ? " disabled" : "") + (sc.main.need ? ' data-need="' + esc(sc.main.need) + '"' : "") + ">" + esc(sc.main.label) + "</button>";
       (sc.links || []).forEach((l, i) => { h += '<button class="link" data-link="' + i + '">' + esc(l.label) + "</button>"; });
       h += "</section>";
     }
@@ -595,37 +595,28 @@ function bindAids(root) {
 }
 function payStubLesson(done) {
   const i = Math.min(T.ps || 0, STUB_STEPS.length - 1), step = STUB_STEPS[i], last = i === STUB_STEPS.length - 1;
-  const rm = S.rm || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const badges = { period: 1, gross: 2, ytd: 3, net: 4, fed: 5, ss: 6, med: 7, state: 8 };
+  const want = step.id === "find" ? "net" : (step.id === "all" || step.id === "recap" ? "" : step.id);
+  const got = !want || T.psHit === want;
   let html = pic("lexi", "sm") + "<h1>" + esc(step.h) + "</h1>";
-  if (step.id !== "recap") html += payStubHtml(step);
+  if (step.id !== "recap") html += phoneStubHtml();
   else html += '<div class="ps-eq" role="group" aria-label="800 dollars minus 160 dollars equals 640 dollars"><span>Gross<br><b>$800</b></span><span aria-hidden="true">−</span><span>Deductions<br><b>$160</b></span><span aria-hidden="true">=</span><span>Net<br><b>$640</b></span></div>';
-  html += say("LEXI", "\"" + esc(T.psMsg || step.say) + "\"");
-  if (step.id !== "all" && badges[step.id]) html += '<p class="ps-num" aria-hidden="true">' + badges[step.id] + "</p>";
-  const go = () => { T.psMsg = ""; if (last) done(); else { T.ps = i + 1; render(); } };
+  html += say("LEXI", "\"" + esc(step.say) + "\"");
+  if (T.psMsg) html += say("LEXI", "\"" + esc(T.psMsg) + "\"");
+  if (want) html += '<p class="instr">Tap that line.</p>';
+  const go = () => { if (want && T.psHit !== want) return; T.psMsg = ""; T.psHit = ""; if (last) done(); else { T.ps = i + 1; render(); } };
   return { title: "How to read a pay stub", env: "dam", kicker: "Pay stub", html,
-    main: { label: last ? "Continue" : "Next", fn: go },
+    main: { label: last ? "Continue" : "Next", disabled: !got, need: got ? "" : want, fn: go },
     links: [{ label: "Pay stub words", fn: () => go({ v: "gloss", w: 1 }) }],
     bind: (root) => {
       const live = document.getElementById("sr-status");
-      if (live) live.textContent = step.h + ". " + (T.psMsg || step.say);
-      root.querySelectorAll("[data-ps]").forEach((el) => {
-        const id = el.getAttribute("data-ps");
-        if (badges[id] && (step.id === "all" || step.id === id || step.id === "find")) {
-          let b = el.querySelector(".ps-badge");
-          if (!b) { b = document.createElement("span"); b.className = "ps-badge"; b.setAttribute("aria-hidden", "true"); el.prepend(b); }
-          b.textContent = badges[id];
-          if (step.id === id && !rm) b.classList.add("ps-pulse");
-        }
-        if (step.id === "find") {
-          el.setAttribute("tabindex", "0");
-          el.setAttribute("role", "button");
-          const hit = () => { T.psMsg = id === "net" ? "Yes. Net income is the money you take home." : "Not that part. Take-home pay is net income."; render(); };
-          el.onclick = hit;
-          el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hit(); } };
-        }
+      if (live) live.textContent = step.h + ". " + step.say;
+      if (want && got) root.querySelectorAll('[data-line="' + want + '"]').forEach((el) => el.classList.add("found"));
+      if (!want) return;
+      bindDocTap(root, null, (id) => {
+        if (id === want) { T.psHit = id; T.psMsg = step.id === "find" ? "Yes. That is the money you take home." : "Yes. That is the line."; }
+        else { T.psHit = ""; T.psMsg = "Not that line. Look again."; }
+        render();
       });
-      fitPay(root);
     } };
 }
 SCREENS.stub = () => payStubLesson(() => back());
@@ -806,25 +797,38 @@ const W4_STEPS = [
 function w4FormHtml(step) {
   const spot = step.spot || "";
   const on = (id) => (spot === id ? " is-on" : "");
-  const box = (id, label, val) => '<div class="w4box' + on(id) + '" data-w4="' + id + '"><span>' + esc(label) + '</span><b>' + esc(val) + "</b></div>";
+  const box = (id, label, val) => '<div class="w4box' + on(id) + '" data-w4="' + id + '" data-line="' + id + '" role="button" tabindex="0"><span>' + esc(label) + '</span><b>' + esc(val) + "</b></div>";
   return '<div class="w4-wrap"><article class="w4' + (spot ? " is-spot" : "") + '" aria-label="A simplified Form W-4 for Design">' +
     '<header class="w4-top"><div><b>Form W-4</b><small>Department of the Treasury<br>Internal Revenue Service</small></div><div class="w4-title"><b>Employee\'s Withholding Certificate</b><small>2026 · Training copy · Not for filing</small></div></header>' +
     '<p class="w4-purpose">Complete Form W-4 so your employer can withhold the correct federal income tax from your pay.</p>' +
     '<div class="w4-body"><div class="w4-steps">' +
-    '<section class="w4step' + on("s1") + '" data-w4="s1"><h2>Step 1: Enter Personal Information</h2><p><b>(a)</b> Design</p><p><b>(b)</b> Social security number: XXX-XX-XXXX</p><p>Address: 100 River Road, Detroit, MI 48201</p><p class="w4chk"><span class="tick" aria-hidden="true">✓</span> Single or Married filing separately</p><p class="w4chk">Married filing jointly or Qualifying surviving spouse</p><p class="w4chk">Head of household</p></section>' +
-    '<section class="w4step' + on("s2") + '" data-w4="s2"><h2>Step 2: Multiple Jobs or Spouse Works</h2><p>Complete this step if you hold more than one job, or you are married filing jointly and your spouse also works. Design has one job, so this step is blank.</p></section>' +
-    '<section class="w4step' + on("s3") + '" data-w4="s3"><h2>Step 3: Claim Dependent and Other Credits</h2><p>If your income will be $200,000 or less ($400,000 or less if married filing jointly), add up credits for qualifying children under 17, other dependents, and other credits. Enter the total in the box.</p></section>' +
+    '<section class="w4step' + on("s1") + '" data-w4="s1" data-line="s1"><h2>Step 1: Enter Personal Information</h2><p><b>(a)</b> Design</p><p><b>(b)</b> Social security number: XXX-XX-XXXX</p><p>Address: 100 River Road, Detroit, MI 48201</p><p class="w4chk"><span class="tick" aria-hidden="true">✓</span> Single or Married filing separately</p><p class="w4chk">Married filing jointly or Qualifying surviving spouse</p><p class="w4chk">Head of household</p></section>' +
+    '<section class="w4step' + on("s2") + '" data-w4="s2" data-line="s2"><h2>Step 2: Multiple Jobs or Spouse Works</h2><p>Complete this step if you hold more than one job, or you are married filing jointly and your spouse also works. Design has one job, so this step is blank.</p></section>' +
+    '<section class="w4step' + on("s3") + '" data-w4="s3" data-line="s3"><h2>Step 3: Claim Dependent and Other Credits</h2><p>If your income will be $200,000 or less ($400,000 or less if married filing jointly), add up credits for qualifying children under 17, other dependents, and other credits. Enter the total in the box.</p></section>' +
     '<section class="w4step' + (spot.indexOf("s4") === 0 ? " is-on" : "") + '" data-w4="s4"><h2>Step 4: Other Adjustments</h2><p><b>4(a)</b> Other income (not from jobs).</p><p><b>4(b)</b> Deductions.</p><p><b>4(c)</b> Extra withholding. Enter any additional tax you want withheld each pay period.</p></section>' +
-    '<section class="w4step' + on("s5") + '" data-w4="s5"><h2>Step 5: Sign Here</h2><p>Employee\'s signature: Design</p><p>Date: March 1, 2026</p><p>This form is not valid unless you sign it.</p></section>' +
+    '<section class="w4step' + on("s5") + '" data-w4="s5" data-line="s5"><h2>Step 5: Sign Here</h2><p>Employee\'s signature: Design</p><p>Date: March 1, 2026</p><p>This form is not valid unless you sign it.</p></section>' +
     '</div><aside class="w4-amts" aria-label="Dollar amount boxes">' +
     box("s3", "3", "$0") + box("s4a", "4(a)", "") + box("s4b", "4(b)", "") + box("s4c", "4(c)", "$0") +
     "</aside></div></article></div>";
 }
 function w4Lesson(done) {
   const i = Math.min(T.w4 || 0, W4_STEPS.length - 1), step = W4_STEPS[i], last = i === W4_STEPS.length - 1;
-  const html = pic("lexi", "sm") + "<h1>" + esc(step.h) + "</h1>" + (step.id === "link" ? payStubHtml({ id: "fed" }) : w4FormHtml(step)) + say("LEXI", "\"" + esc(step.say) + "\"");
-  return { title: "What is a W-4?", env: "dam", kicker: "W-4", html, main: { label: last ? "Continue" : "Next", fn: () => { if (last) done(); else { T.w4 = i + 1; render(); } } },
-    bind: (root) => { const live = document.getElementById("sr-status"); if (live) live.textContent = step.h + ". " + step.say; } };
+  const want = step.id === "all" ? "" : (step.id === "link" ? "fed" : step.id);
+  const got = !want || T.w4Hit === want;
+  const shown = Object.assign({}, step, { spot: got ? step.spot : "" });
+  const html = pic("lexi", "sm") + "<h1>" + esc(step.h) + "</h1>" + (step.id === "link" ? phoneStubHtml() : w4FormHtml(shown)) + say("LEXI", "\"" + esc(step.say) + "\"") + (T.w4Msg ? say("LEXI", "\"" + esc(T.w4Msg) + "\"") : "") + (want ? '<p class="instr">Tap that part.</p>' : "");
+  const go = () => { if (want && T.w4Hit !== want) return; T.w4Msg = ""; T.w4Hit = ""; if (last) done(); else { T.w4 = i + 1; render(); } };
+  return { title: "What is a W-4?", env: "dam", kicker: "W-4", html, main: { label: last ? "Continue" : "Next", disabled: !got, need: got ? "" : want, fn: go },
+    bind: (root) => {
+      const live = document.getElementById("sr-status"); if (live) live.textContent = step.h + ". " + step.say;
+      if (want && got) root.querySelectorAll('[data-line="' + want + '"]').forEach((el) => el.classList.add("found"));
+      if (!want) return;
+      bindDocTap(root, null, (id) => {
+        if (id === want) { T.w4Hit = id; T.w4Msg = "Yes. That is the part."; }
+        else { T.w4Hit = ""; T.w4Msg = "Not that part. Look again."; }
+        render();
+      });
+    } };
 }
 SCREENS.w4 = () => w4Lesson(() => back());
 function toolPrep(id) {
@@ -882,7 +886,52 @@ SCENES.recap = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, 
       return { env: "night", letterbox: true, dark: true, kicker: "Previously on…", html: "<h1>Previously on…</h1><p class=\"note\">" + esc(p.ep + ": " + p.title) + "</p>" + dialogue(p.cliff) + (ch ? '<div class="res">You chose: ' + esc(ch.label) + "</div>" : ""), main: { label: "Continue", fn: next } }; };
 SCENES.power = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { kicker: ep + " · Pause", env: w.env, html: '<h1>Power question</h1><p style="font-size:1.2rem;font-weight:800">' + esc(w.power) + "</p><p><b>One belief:</b> " + esc(w.belief) + "</p><p><b>The river:</b> " + esc(w.analogy) + "</p>" + (w.problem ? "<p><b>One problem:</b> " + esc(w.problem) + "</p>" : "") + (w.world ? '<table class="t"><tr><th>In the river world</th><th>Means</th></tr>' + w.world.map((x) => "<tr><td>" + esc(x[0]) + "</td><td>" + esc(x[1]) + "</td></tr>").join("") + "</table>" : "") + '<table class="t"><tr><th>Before</th><th>After</th></tr>' + w.before.map((b) => "<tr><td>" + esc(b[0]) + "</td><td>" + esc(b[1]) + "</td></tr>").join("") + "</table><p class=\"note\">Lanes: " + esc(w.lanes) + '</p><p class="instr">Picture your After.</p>', main: { label: "Let's go", fn: next } }); };
 SCENES.opening = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const lines = w.opening || [], i = Math.min(T.dlg || 0, Math.max(lines.length - 1, 0)); const go = () => { if ((T.dlg || 0) < lines.length - 1) { T.dlg = (T.dlg || 0) + 1; render(); } else next(); }; return Object.assign(base, { env: w.env, html: pic("lexi", "sm") + head + (lines[i] ? say("LEXI", "\"" + esc(lines[i][1]) + "\"") : "") + '<p class="instr">Tap Next.</p>', main: { label: "Next", fn: go } }); };
-SCENES.teach = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { html: pic("lexi", "sm") + head + "<ul>" + sc.lines.map((l) => "<li><p>" + esc(l) + "</p></li>").join("") + '</ul>' + cliffH + '<p class="instr">Read the three lines.</p>', main: { label: "Next", fn: next } }); };
+function phoneStubHtml() {
+  const row = (id, label, value) => '<button type="button" class="phone-line" data-line="' + id + '"><span>' + esc(label) + "</span><b>" + esc(value) + "</b></button>";
+  return '<article class="phone-doc" aria-label="Design paycheck and earnings statement"><header class="phone-doc-h"><b>Big Box Store</b><span>Design · Mar 1–Mar 14 · Pay date Mar 20, 2026</span></header>' +
+    row("rate", "Hourly rate", "$20.00") + row("hours", "Hours", "40.00") + row("gross", "Gross pay", "$800.00") +
+    row("fed", "Federal tax", "$64.80") + row("ss", "Social Security", "$49.60") + row("med", "Medicare", "$11.60") + row("state", "State tax", "$34.00") +
+    row("ded", "Total deductions", "$160.00") + row("net", "Net pay", "$640.00") +
+    '<p class="phone-note">Training copy. Pretend dollars only.</p></article>';
+}
+function phoneW4Html() {
+  const row = (id, label, value) => '<button type="button" class="phone-line" data-line="' + id + '"><span>' + esc(label) + "</span><b>" + esc(value) + "</b></button>";
+  return '<article class="phone-doc" aria-label="A simple Form W-4 for Design"><header class="phone-doc-h"><b>Form W-4</b><span>Training copy · Design · Not for filing</span></header>' +
+    row("s1", "Step 1 · Name and Single", "Design") + row("s2", "Step 2 · More than one job", "Blank") +
+    row("s3", "Step 3 · Dependents", "$0") + row("s4c", "Step 4(c) · Extra tax held back", "$0") +
+    row("s5", "Step 5 · Sign and date", "Signed") +
+    '<p class="phone-note">Training copy. Not a real form.</p></article>';
+}
+function bindDocTap(root, ask, onHit) {
+  root.querySelectorAll("[data-line]").forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); onHit(b.getAttribute("data-line")); };
+    b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); onHit(b.getAttribute("data-line")); } };
+  });
+}
+SCENES.teach = (sc, ctx, X) => {
+  const { next, base, head, cliffH } = X;
+  if (sc.asks && sc.asks.length && (sc.doc === "stub" || sc.doc === "w4")) {
+    const step = T.ask || 0, done = step >= sc.asks.length, ask = sc.asks[Math.min(step, sc.asks.length - 1)];
+    const doc = sc.doc === "w4" ? phoneW4Html() : phoneStubHtml();
+    const lead = say("LEXI", "\"" + esc(sc.lines.join(" ")) + "\"");
+    const q = done ? "" : say("LEXI", "\"" + esc(ask.q) + "\"");
+    const fb = T.bad ? say("LEXI", "\"" + esc(T.bad) + "\"") : (step > 0 ? say("LEXI", "\"" + esc(sc.asks[Math.min(step, sc.asks.length) - 1].ok) + "\"") : "");
+    return Object.assign(base, {
+      html: pic("lexi", "sm") + head + (sc.doc === "stub" ? "" : lead) + q + doc + fb + cliffH + '<p class="instr">' + (done ? "Tap Next." : "Tap a line.") + "</p>",
+      main: { label: "Next", disabled: !done, need: done ? "" : ask.line, fn: () => { if ((T.ask || 0) < sc.asks.length) return; next(); } },
+      bind: (root) => {
+        sc.asks.slice(0, step).forEach((a) => root.querySelectorAll('[data-line="' + a.line + '"]').forEach((el) => el.classList.add("found")));
+        if (done) return;
+        bindDocTap(root, ask, (id) => {
+          if (id === ask.line) { T.ask = step + 1; T.bad = ""; }
+          else T.bad = ask.hint;
+          render();
+        });
+      }
+    });
+  }
+  return Object.assign(base, { html: pic("lexi", "sm") + head + "<ul>" + sc.lines.map((l) => "<li><p>" + esc(l) + "</p></li>").join("") + '</ul>' + cliffH + '<p class="instr">Read the three lines.</p>', main: { label: "Next", fn: next } });
+};
 SCENES.quote = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { html: pic("lexi", "sm") + head + quoteHtml(sc.q) + '<p class="instr">Read the words from your co-author.</p>', main: { label: "Next", fn: next } }); };
 SCENES.calm = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { env: "river", html: head + '<div class="calm" aria-hidden="true"></div><p>Breathe in as the circle grows. Breathe out as it shrinks. Three slow breaths.</p><p class="instr">Rest for a moment.</p>', main: { label: "I'm ready", fn: next }, links: [{ label: "Skip the break", fn: next }] }); };
 SCENES.find = (sc, ctx, X) => {

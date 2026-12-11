@@ -218,6 +218,16 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 .ps-eq{display:flex;justify-content:space-between;gap:6px;background:#111;color:#fff;border-radius:14px;padding:12px;text-align:center}
 .ps-eq b{color:#B69A45;font-size:1.25rem}
 .ps-num{display:none}
+/* Phone document: full width, at least 14px type, 44px taps. No sideways scroll. */
+.phone-doc{width:100%;max-width:100%;min-width:0;background:#f4efe2;color:#111;border:1px solid #d7cdb4;border-radius:12px;overflow:hidden;margin:8px 0}
+.phone-doc-h{display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:#111;color:#fff}
+.phone-doc-h b{font-size:15px}
+.phone-doc-h span{font-size:14px;color:#f4efe2}
+.phone-line{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;border:0;border-top:1px solid #d7cdb4;background:transparent;color:#111;font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
+.phone-line span{min-width:0}
+.phone-line b{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.phone-line.found{background:#fffdf4;box-shadow:inset 4px 0 0 #B69A45}
+.phone-note{margin:0;padding:8px 12px;font-size:14px;color:#444}
 /* glossary */
 .gweeks,.ggrid{display:grid;gap:8px;margin-top:10px}
 .gweek,.gcard{text-align:left;border:2px solid #111;border-radius:16px;background:#fff;color:#111;padding:12px;min-height:64px;cursor:pointer;width:100%}
@@ -278,8 +288,11 @@ body.sheet-lock{overflow:hidden;position:fixed;width:100%;max-width:100vw;left:0
 .gridbig,.srcard,.paper{margin-top:8px}
 .srcard,.gridbig{border:2px solid #111;background:#fff;padding:8px}
 .paper{background:#fffdf4}
-.w4-wrap{overflow-x:auto;max-width:100%;min-width:0}
-.w4{min-width:320px;max-width:100%;background:#fff;color:#111;border:2px solid #111;padding:8px;font-size:.72rem}
+.w4-wrap{overflow-x:hidden;max-width:100%;min-width:0}
+.w4{min-width:0;width:100%;max-width:100%;background:#fff;color:#111;border:2px solid #111;padding:8px;font-size:14px}
+.w4step,.w4box{min-height:44px}
+.w4-body{grid-template-columns:1fr}
+.w4-top b{white-space:normal}
 .srcard,.paper,.doc,.form1040,.report{max-width:100%;min-width:0}
 .w4-top{display:flex;justify-content:space-between;gap:8px;border-bottom:3px solid #111;padding-bottom:4px}
 .w4-top b{display:block;white-space:nowrap}
