@@ -34,7 +34,7 @@ const clickOpt = async (j) => { await page.click('[data-opt="' + j + '"]', { for
 let guard = 0, lastRoute = "", same = 0;
 while (guard++ < 4000) {
   const c = await check(); const rv = c.rv; if (process.env.TRACE) console.error(c.route, c.kicker.slice(0,60)); out.visited[rv.v] = (out.visited[rv.v] || 0) + 1;
-  if (c.route === lastRoute) { same++; if (same > 40) { out.issues.push("stuck at " + c.route + " :: " + c.kicker); break; } } else { same = 0; lastRoute = c.route; }
+  if (c.route === lastRoute) { same++; if (same > 80) { out.issues.push("stuck at " + c.route + " :: " + c.kicker); break; } } else { same = 0; lastRoute = c.route; }
   const key = rv.v + (rv.n ? rv.n : "") + (rv.i != null ? "_" + rv.i : "");
   if (want.has(key)) { await shot(key); want.delete(key); }
   if (rv.v === "disc") { await shot("v53_01_disclaimer"); await clickMain(); continue; }
@@ -99,6 +99,12 @@ while (guard++ < 4000) {
     const sc = await ev((rv) => { const T = RLRA._T(); const s = rv.v === "wk" ? RLRA._buildWeek(rv.n)[rv.i] : RLRA._expandList(RLRA.bonuses.find((b) => b.id === rv.id).scenes)[rv.i]; return { s, T: JSON.parse(JSON.stringify(T)) }; }, rv);
     const s = sc.s, T = sc.T;
     if (!s) { await clickMain(); continue; }
+    if (s.t === "grm" || s.t === "mastery") {
+      const act = await ev((s) => RLRA.grand.walk(s.t === "mastery" ? "mastery" : s.id, RLRA._T()), s);
+      if (act && act.sel) { await page.click(act.sel, { force: true }); await page.waitForTimeout(265); continue; }
+      if (act && act.fill) { await page.fill(act.fill, act.value); await page.waitForTimeout(120); continue; }
+      await clickMain(); continue;
+    }
     const tag = rv.v + (rv.n || rv.id) + "_" + s.t;
     if (rv.v === "wk") {
       if (s.t === "titlecard" && rv.n === 1) await shot("05_week_title_card");

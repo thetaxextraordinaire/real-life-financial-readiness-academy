@@ -226,7 +226,14 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 .phone-line{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;border:0;border-top:1px solid #d7cdb4;background:transparent;color:#111;font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
 .phone-line span{min-width:0}
 .phone-line b{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
-.phone-line.found{background:#fffdf4;box-shadow:inset 4px 0 0 #B69A45}
+.phone-line.found,.phone-line.hot,.phone-line.seen{background:#fffdf4;box-shadow:inset 4px 0 0 #B69A45}
+.phone-zoom{min-height:44px;min-width:44px;margin:8px 0;border-radius:999px;border:2px solid #111;background:#fff;color:#111;font-weight:800;padding:8px 14px}
+.phone-doc.big .phone-line{font-size:18px}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+.stepper button{min-width:48px;min-height:48px;border-radius:14px;border:2px solid #111;background:#B69A45;color:#111;font-weight:900;font-size:1.4rem}
+.cmp{display:grid;gap:8px;margin:8px 0}
+.cmp p{margin:0;border:2px solid #111;border-radius:14px;padding:10px;background:#fff}
+.quote-ad{color:#7A5F14;font-weight:800;margin-bottom:0}
 .phone-note{margin:0;padding:8px 12px;font-size:14px;color:#444}
 /* glossary */
 .gweeks,.ggrid{display:grid;gap:8px;margin-top:10px}

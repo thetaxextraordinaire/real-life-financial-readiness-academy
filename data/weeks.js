@@ -7,65 +7,16 @@
    Guided practice (kc), independent mastery (Captain's Challenge, snippet 17) and completion are recorded separately. */
 RLRA.weeks = [];
 RLRA.weeks.push(
-{ n: 1, ep: "Episode 001", title: "The River Begins With You", so: "So You Don't Have to Compare Yourself to Anyone Else Again", topic: "Your First Paycheck", env: "dam", deliverable: "Money and Paycheck Playbook", drafted: true,
-  power: "Where does your money go before it ever reaches you?", belief: "It's not just what you earn. It's what you take home.",
-  analogy: "Your paycheck is water heading down the river. Some is held at the dam (taxes). What is left is take-home pay. Read every line.",
+{ n: 1, ep: "Episode 001", title: "The River Begins With You", so: "So You Don't Have to Compare Yourself to Anyone Else Again", topic: "Your First Paycheck", env: "dam", deliverable: "My First Paycheck Plan", drafted: true,
+  power: "Where did my money come from, where did it go, and what should I do with what remains?", belief: "Direct your paycheck before your paycheck disappears.",
+  analogy: "Grand River and Avon, Detroit. People travel these streets to earn money. Earning money and understanding money are two different things.",
   lanes: "Money · Tax · Systems", before: [["Looks only at the deposit", "Reads every line of a pay stub"], ["Mixes up gross and take-home", "Can name gross, each deduction, and net"], ["Can't tell if the stub is wrong", "Can check that gross minus deductions equals net"]],
-  opening: [["LEXI", "What up doe, Captain! Design's first paycheck says $800."], ["LEXI", "Legacy's says $640. Where did the rest go?"], ["LEXI", "What you earn and what you take home are two different numbers. Let's follow the money down the river."]],
-  daily: ["Where money comes from", "Why we pay taxes", "Gross pay vs. net pay", "Find Social Security", "What the hours mean", "Hours times rate", "Which line a W-4 changes"],
-  snips: [
-    { no: 1, title: "Payday on the river", t: "opening" },
-    { no: 2, title: "The money at the dam", t: "teach", env: "dam", who: "lexi", doc: "stub", lines: ["Design and Legacy earn $20 an hour for 40 hours: $800 gross.", "Taxes and other deductions take $160 (a pretend amount).", "Net pay, what reaches them, is $640."],
-      asks: [
-        { line: "gross", q: "Tap what Design and Legacy earned before anything came out.", ok: "Yes. That is what they earned first.", hint: "Not that line. Look for the pay they earned first." },
-        { line: "ded", q: "Tap the money held at the dam.", ok: "Yes. That money was held back.", hint: "Not that line. Look for the total that was taken out." },
-        { line: "net", q: "Which number reaches Design and Legacy? Tap it.", ok: "Yes. That is the money that reaches them.", hint: "Not that line. Look for what is left for them." }
-      ] },
-    { no: 3, sub: true, title: "How to read a pay stub", t: "stub" },
-    { no: 3, title: "What do you know?", t: "kc", results: true, items: [
-      { q: "Tap your gross pay.", type: "tap", ans: "gross", why: "Gross pay is what you earned before anything is taken out.", stub: { hide: "" } },
-      { q: "Tap your take-home pay.", type: "tap", ans: "net", why: "Net pay is the money you take home.", stub: { hide: "" } },
-      { q: "Gross pay is…", type: "one", opts: ["What you earned before anything is taken out", "The money you take home", "Only the tax"], ans: 0, why: "Gross pay comes before deductions.", stub: { spot: "gross" } },
-      { q: "Why is net pay smaller than gross pay?", type: "one", opts: ["Taxes and other deductions come out", "The bank keeps a tip", "The hours were added twice"], ans: 0, why: "Deductions come out of gross pay. What is left is net pay.", stub: { spot: "net" } },
-      { q: "Social Security and Medicare are called FICA. What are they for?", type: "one", opts: ["Retirement, and health care later in life", "Only your state's roads", "A fee for the paper check"], ans: 0, why: "FICA is Social Security and Medicare.", stub: { hide: "" } },
-      { q: "This net pay does not match the other lines. Tap the line that is wrong.", type: "tap", ans: "net", why: "Net pay must equal gross pay minus every deduction.", stub: { net: 660 } },
-      { q: "You earn $600. Taxes are $90 and other deductions are $30. What is your net pay?", type: "num", ans: 480, why: "600 − 90 − 30 = 480.", stub: { noRate: true, gross: 600, dedRows: [["fed", "Taxes", 90], ["oth", "Other deductions", 30]], hide: "net" } },
-      { q: "On this stub, hours times rate equals gross pay. What is 40 × $20?", type: "num", ans: 800, why: "40 × $20 = $800.", stub: { hide: "gross" } } ] },
-    { no: 4, title: "Where money comes from", t: "teach", env: "river", who: "lexi", doc: "w4", lines: ["Money can come from a job (wages), a business, or investments.", "Taxes pay for roads, schools and safety.", "Your W-4 tells your job how much tax to hold back."],
-      asks: [
-        { line: "s4c", q: "Tap the step for extra tax held back from each paycheck.", ok: "Yes. That step is extra tax held back.", hint: "Not that step. Look for extra tax held back from each paycheck." }
-      ] },
-    { no: 5, title: "The missing hours", t: "leak", text: "Design's pay stub says 35 hours at $20. He worked 40. How much gross pay is missing?", stub: { rate: 20, hours: 35, gross: 700, dedRows: [["fed", "Federal tax", 56.7], ["ss", "FICA Social Security", 43.4], ["med", "FICA Medicare", 10.15], ["state", "State tax", 29.75]], hide: "" }, opts: [{ t: "$35", ok: false, why: "That's hours, not dollars." }, { t: "$100", ok: true, why: "5 hours × $20 = $100." }, { t: "$800", ok: false, why: "That's the whole week." }] },
-    { no: 6, sub: true, title: "Find the pay period", t: "find", q: "Tap the pay period dates.", line: "period", why: "The pay period is the days this paycheck covers.", stub: {} },
-    { no: 6, title: "Find take-home pay", t: "find", q: "Tap your take-home pay.", line: "net", why: "Take-home pay is net pay.", stub: {} },
-    { no: 7, title: "Speak up or stay quiet?", t: "choice", id: "w1b", env: "channels", who: "lexi", setup: "The stub is short $100. What should Design do?", opts: [
-      { t: "Say nothing", res: "The $100 is gone.", tag: "costly", lexi: "You earned it. Speaking up politely is part of being ready." },
-      { t: "Show payroll his timesheet, politely", res: "The next check adds the missing $100.", tag: "strong", lexi: "Proof plus politeness works. Keep your own record of hours." },
-      { t: "Post about it online", res: "Not fixed, and his manager is upset.", tag: "costly", lexi: "The fix is with payroll, not the internet." } ] },
-    { no: 8, title: "Calm Waters", t: "calm" },
-    { no: 9, title: "Read the pay stub", t: "calc", id: "netpay" },
-    { no: 10, title: "Find Social Security", t: "find", q: "Tap the line that pays for Social Security.", line: "ss", why: "That line is the Social Security part of FICA.", stub: {} },
-    { no: 10, sub: true, title: "Which line is Michigan?", t: "find", q: "Which deduction goes to Michigan? Tap it.", line: "state", why: "State tax on this stub goes to Michigan.", stub: {} },
-    { no: 11, sub: true, title: "What is a W-4?", t: "w4form" },
-    { no: 11, title: "Try it: Step 4(c) extra withholding", t: "calc", id: "w4" },
-    { no: 12, title: "Which line is left?", t: "find", q: "Gross pay minus all the deductions equals which line? Tap it.", line: "net", why: "What is left is net pay.", stub: {} },
-    { no: 12, sub: true, title: "If the hours go up", t: "leak", text: "If Design works more hours, which lines go up?", stub: {}, opts: [{ t: "Gross pay and net pay", ok: true, why: "More hours means more gross pay. Net pay goes up too." }, { t: "Only the hourly rate", ok: false, why: "The hourly rate stays the same. The hours change." }, { t: "Only the pay period dates", ok: false, why: "The dates do not change just because the hours do." }] },
-    { no: 13, title: "Spot the wrong hours", t: "find", q: "Design worked 40 hours at $18. One line on this stub is wrong. Tap that line.", line: "rate", why: "The hours on that line do not match the hours he worked.", stub: { rate: 18, hours: 38, gross: 720, dedRows: [["fed", "Federal tax", 58.32], ["ss", "FICA Social Security", 44.64], ["med", "FICA Medicare", 10.44], ["state", "State tax", 30.6]] } },
-    { no: 14, title: "Check the AI", t: "aavd", ai: "\"$800 gross minus $160 = $660 take-home.\"", ask: "What's wrong with this AI answer?", opts: [{ t: "The math: it should be $640", ok: true }, { t: "Nothing, it's right", ok: false }] },
-    { no: 15, title: "From the book", t: "quote", q: "preparation" },
-    { no: 16, title: "What I see on the stub", t: "reflect", q: "Which line on Design's pay stub was new to you, and what does that money pay for?", ex: "The Social Security line was new to me. It is money saved for when people retire or can't work." },
-    { no: 17, title: "Captain's Challenge", t: "challenge", items: [
-      { skill: "Find the hourly rate", q: "Tap your hourly rate.", type: "tap", ans: "rate", stub: { hide: "" } },
-      { skill: "Find Social Security", q: "Tap the line that pays for Social Security.", type: "tap", ans: "ss", stub: { hide: "" } },
-      { skill: "Read YTD", q: "What does YTD mean?", type: "one", opts: ["Your totals since January 1", "The tax you owe in April", "Your hourly rate"], ans: 0, stub: { spot: "ytd" } },
-      { skill: "Spot the wrong hours", q: "You worked 40 hours at $20. One line on this stub is wrong. Tap that line.", type: "tap", ans: "rate", stub: { hours: 35, gross: 800 } },
-      { skill: "Read a pay stub", q: "$15 an hour × 30 hours, with $54 in deductions. What is net pay?", type: "num", ans: 396, stub: { rate: 15, hours: 30, gross: 450, dedRows: [["ded", "Taxes and deductions", 54]], hide: "net" } },
-      { skill: "Catch a pay error", q: "You worked 30 hours. The stub shows 28 at $15. How much gross pay is missing?", type: "num", ans: 30, stub: { rate: 15, hours: 28, gross: 420, dedRows: [["fed", "Federal tax", 34.02], ["ss", "FICA Social Security", 26.04], ["med", "FICA Medicare", 6.09], ["state", "State tax", 17.85]], hide: "" } },
-      { skill: "Read the whole stub", q: "Here is Design's new pay stub. Find his gross pay, add up the deductions, and enter his net pay.", type: "num", ans: 358.6, stub: { rate: 12, hours: 36, gross: 432, dedRows: [["fed", "Federal tax", 22], ["ss", "FICA Social Security", 26.78], ["med", "FICA Medicare", 6.26], ["state", "State tax", 18.36]], hide: "net", hideTotal: true } },
-      { skill: "Explain the W-4", q: "What does changing your W-4 change?", type: "one", opts: ["How much tax you owe", "How much is held back from each check", "Your hourly pay"], ans: 1, stub: { spot: "fed" } } ] },
-    { no: 18, title: "The card in the mail", t: "finale" } ],
-  cliff: [["LEXI", "A shiny envelope arrives: \"$1,000 to spend today!\"."], ["LEXI", "Design thinks that money is free."], ["LEXI", "Is it free? Or is it a current that pulls you backward?"]],
-  trailer: ["Next time…", "The engine is running. But the boat is moving backward.", "They are working harder, but they are not getting anywhere!", "Something underneath the water is pulling us."] },
+  opening: [["LEXI", "What up doe, Captain! Design just got a job at Grand River Market in Detroit."], ["LEXI", "He will earn $15 an hour. The paycheck will not all stay."], ["LEXI", "Direct your paycheck before your paycheck disappears."]],
+  daily: ["Know Your Worth", "Follow the Money", "The Detroit Difference", "Trust but Verify", "Give Every Dollar a Job", "Think Like a Builder", "You vs You"],
+  /* Scenes are filled by data/grandriver.js (The Grand River Method). */
+  snips: [],
+  cliff: [["LEXI", "On Grand River Avenue, a tech item costs $600."], ["LEXI", "The salesperson says, \"You only need $60 a month.\""], ["LEXI", "Legacy asks, \"Sixty dollars a month for how long?\""]],
+  trailer: ["Next time…", "A $600 tech item on Grand River Avenue.", "\"You only need $60 a month.\"", "Legacy asks, \"Sixty dollars a month for how long?\""] },
 
 { n: 2, ep: "Episode 002", title: "The Current That Pulls You Backward", so: "So Borrowed Money Never Quietly Takes Away Your Freedom", topic: "Credit and Debt", env: "storm", deliverable: "Credit and Debt Playbook",
   /* Source: Adriane's Week 2 Cinematic Production Bible (t243). FAFSA/student-aid pieces (S07, S11, S12, D11, D12, M07.01–06, Playbook 04–05) moved to the bonus "the FAFSA Bonus" per Adriane's 11:51 PM decision; freed slots hold credit content. */

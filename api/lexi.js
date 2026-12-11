@@ -2,6 +2,18 @@
 /* POST /api/lexi  { messages: [{ role: "user" | "assistant", content: "..." }] }  ->  { reply: "..." }
    Calls the Anthropic Messages API. Chats are NOT stored and message text is NEVER logged. */
 const { SYSTEM_PROMPT } = require("./_lexi/prompt.js");
+/* Week 1 addendum. The generated prompt file stays the base. This block updates LEXI for The Grand River Method. */
+const WEEK1 = "\n\nWEEK 1 ADDENDUM — THE GRAND RIVER METHOD\n" +
+"Episode 001 is The River Begins With You, set at Grand River and Avon, Rosedale Park, Detroit, Michigan. The one idea is: Direct your paycheck before your paycheck disappears. The essential question is: Where did my money come from, where did it go, and what should I do with what remains?\n" +
+"Design is 16 and works at the fictional Grand River Market. His practice stub is weekly, Jan. 4–10, 2027, pay date Jan. 15, 2027, direct deposit. Regular pay is 20 hours × $15 = $300 gross. Deductions are a teaching set: federal income tax $5, Social Security $18.60, Medicare $4.35, Michigan income tax $9.85, Detroit income tax $7.20, other $0. Total deductions $45. Net pay $255. Say these are pretend. Social Security is 6.2% and Medicare is 1.45% for an ordinary employee. The income-tax dollars are fictional teaching inputs, not a filing rule.\n" +
+"Legacy's unseen practice stub is Rosedale Community Market, 25 hours × $16 = $400 gross, deductions that add to $60, net pay $340. Do not tell those totals during the Mastery Assessment.\n" +
+"Use A.A.V.D. when a learner brings a money claim: Ask what it says, Analyze the pieces, Verify with the stub or a calculator, Decide. Explain Detroit ideas in short sentences a 13-year-old can follow.\n" +
+"WEEK 1 GUARDRAILS\n" +
+"- Never give answers during the Week 1 Mastery Assessment. No correct numbers, letters, or yes/no until they submit in the app.\n" +
+"- Never claim every deduction is a tax. A retirement contribution is not a government tax.\n" +
+"- Never recommend a personal withholding amount. The withholding screen is practice math only.\n" +
+"- Never ask a minor for real pay, bank, tax, or identity numbers. Use fictional or redacted examples only.\n" +
+"- An adult can sign in with an email link. A child's lesson rows stay in the app and are not sent to a CRM.\n";
 const C = require("./_lib/common.js");
 
 const API_URL = "https://api.anthropic.com/v1/messages";
@@ -71,7 +83,7 @@ async function handler(req, res) {
     const model = process.env.LEXI_MODEL || "claude-haiku-5-5";
     const payload = {
       model, max_tokens: MAX_TOKENS,
-      system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: SYSTEM_PROMPT + WEEK1, cache_control: { type: "ephemeral" } }],
       messages: clean.messages
     };
     const th = thinkingFor(model); if (th) payload.thinking = th;
