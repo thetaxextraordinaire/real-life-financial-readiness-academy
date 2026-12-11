@@ -233,7 +233,16 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 html.rm .ps-pulse{animation:none}
 .stub-fold{margin:8px 0}
 .stub-fold summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tool{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:8px 14px;border-radius:999px;border:2px solid #111;background:#B69A45;color:#111;font:inherit;font-weight:800;cursor:pointer}
+.tool svg{width:20px;height:20px;flex:none}
+.tool:focus-visible{outline:3px solid #111;outline-offset:2px}
+.sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:39}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#111;color:#fff;padding:12px 12px 18px;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.4);max-height:70vh;overflow:auto}
+.tool-sheet{max-height:86vh}
+.tool-sheet .sheet-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.tool-sheet h2{margin:0;color:#fff;font-size:1.15rem}
+.tool-sheet .note{color:#f4efe2}
 .sheet .calcbox{background:#fff;color:#111}
 .sheet .calcpad button{min-height:52px;font-size:1.25rem}
 .exlab{font-size:.85rem;font-weight:800;color:#7A5F14;margin:8px 0 4px}

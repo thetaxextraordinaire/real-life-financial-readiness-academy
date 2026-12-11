@@ -93,7 +93,7 @@ function renderUnsafe() {
     h += '<main class="stage' + (sc.letterbox ? " letterbox" : "") + (sc.dark ? " dark" : "") + '" data-env="' + esc(sc.env || "river") + '">' + noticeHtml(key);
     if (sc.titlecard) h += sc.titlecard;
     if (sc.html != null) {
-      h += '<section class="card' + (changed ? " enter" : "") + '">' + (sc.kicker ? '<span class="kicker">' + esc(sc.kicker) + "</span>" : "") + sc.html;
+      h += '<section class="card' + (changed ? " enter" : "") + '">' + (sc.kicker ? '<span class="kicker">' + esc(sc.kicker) + "</span>" : "") + (sc.tools ? payToolsHtml(sc.tools) : "") + sc.html;
       if (sc.main) h += '<button id="mainBtn" class="main' + (sc.main.gold ? " gold" : "") + '"' + (sc.main.disabled ? " disabled" : "") + ">" + esc(sc.main.label) + "</button>";
       (sc.links || []).forEach((l, i) => { h += '<button class="link" data-link="' + i + '">' + esc(l.label) + "</button>"; });
       h += "</section>";
@@ -115,6 +115,7 @@ function renderUnsafe() {
   const mb = document.getElementById("mainBtn"); if (mb && sc.main) mb.onclick = () => { if (tapOk()) sc.main.fn(); };
   app.querySelectorAll("[data-link]").forEach((b) => b.onclick = () => { if (tapOk()) sc.links[+b.dataset.link].fn(); });
   if (sc.bind) sc.bind(app);
+  if (sc.tools) bindPayTools(app);
   /* B-13: keep the keyboard and screen-reader place */
   if (changed) {
     const hd = app.querySelector(".card h1, .card h2, .titlecard h1, .intro .cap, h1");
@@ -440,11 +441,91 @@ function needsCalc(it) {
   if (it.type === "num") return true;
   return /\$|\d/.test((it.q || "") + " " + (it.text || ""));
 }
+const ICON_CALC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const ICON_STUB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 2v6h6M8 13h8M8 17h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function specFromScene(sc) {
+  const blank = { stub: {}, reveal: false };
+  if (!sc) return blank;
+  const itemSpec = (it) => {
+    if (!it) return blank;
+    const stub = it.stub || {};
+    if (it.type === "tap") return { stub: stub, reveal: false };
+    return { stub: stub, reveal: !!(stub.hide || stub.spot) };
+  };
+  if (sc.t === "find") return { stub: sc.stub || {}, reveal: false };
+  if (sc.t === "kc" || sc.t === "challenge" || sc.t === "quiz" || sc.t === "baseline") {
+    const items = sc.items || [];
+    const k = (sc.t === "challenge" || sc.t === "quiz") ? (T.k == null ? -1 : T.k) : (T.k || 0);
+    if (k < 0 || k >= items.length) return blank;
+    return itemSpec(items[k]);
+  }
+  if (sc.t === "calc" && sc.id === "w4") return { stub: { spot: "fed" }, reveal: true };
+  if (sc.t === "w4form") return { stub: { spot: "fed" }, reveal: true };
+  if (sc.stub) return { stub: sc.stub, reveal: !!(sc.stub.hide || sc.stub.spot) };
+  return blank;
+}
+function payMathSpec(sc) {
+  if (!sc) return null;
+  if (sc.t === "stub" || sc.t === "w4form" || sc.t === "find") return specFromScene(sc);
+  if (sc.t === "calc" && (sc.id === "netpay" || sc.id === "w4")) return specFromScene(sc);
+  if (sc.stub) return specFromScene(sc);
+  if ((sc.t === "kc" || sc.t === "quiz" || sc.t === "challenge" || sc.t === "baseline") && (sc.items || []).some((it) => it.stub)) return specFromScene(sc);
+  return null;
+}
+function payToolsHtml(spec) {
+  const open = T.tool;
+  const pills = '<div class="tools" role="toolbar" aria-label="Helpers"><button type="button" class="tool" id="toolCalc" aria-haspopup="dialog" aria-expanded="' + (open === "calc" ? "true" : "false") + '" aria-controls="toolSheet">' + ICON_CALC + "<span>Calculator</span></button><button type=\"button\" class=\"tool\" id=\"toolStub\" aria-haspopup=\"dialog\" aria-expanded=\"" + (open === "stub" ? "true" : "false") + '" aria-controls="toolSheet">' + ICON_STUB + "<span>Pay stub</span></button></div>";
+  if (open !== "calc" && open !== "stub") return pills;
+  const title = open === "calc" ? "Calculator" : "Pay stub";
+  const body = open === "calc" ? calcPad() + '<p class="note">The calculator does not fill in or check your answer.</p>' : payStubHtml({ id: spec.reveal ? ((spec.stub && (spec.stub.spot || spec.stub.hide)) || "all") : "all" }, spec.stub || {});
+  return pills + '<div class="sheet-back" data-tool-close="1"></div><div class="sheet tool-sheet" id="toolSheet" role="dialog" aria-modal="true" aria-labelledby="toolTitle" tabindex="-1"><div class="sheet-bar"><h2 id="toolTitle">' + title + '</h2><button type="button" class="tool" id="toolClose" aria-label="Close the ' + title.toLowerCase() + '">Close</button></div>' + body + "</div>";
+}
+function bindPayTools(root) {
+  const open = (which) => { const y = window.scrollY; T.tool = which; T.toolFrom = which === "calc" ? "toolCalc" : "toolStub"; render(); window.scrollTo(0, y); };
+  const shut = () => { const y = window.scrollY, id = T.toolFrom || "toolCalc"; T.tool = 0; render(); window.scrollTo(0, y); const b = document.getElementById(id); if (b) b.focus(); };
+  const c = root.querySelector("#toolCalc"), s = root.querySelector("#toolStub");
+  if (c) c.onclick = () => open("calc");
+  if (s) s.onclick = () => open("stub");
+  root.querySelectorAll("[data-tool-close]").forEach((el) => { el.onclick = shut; });
+  const closeBtn = root.querySelector("#toolClose");
+  if (closeBtn) closeBtn.onclick = shut;
+  const sheet = root.querySelector("#toolSheet");
+  if (window.__toolEsc) document.removeEventListener("keydown", window.__toolEsc);
+  window.__toolEsc = (e) => { if (T.tool && e.key === "Escape") { e.preventDefault(); shut(); } };
+  document.addEventListener("keydown", window.__toolEsc);
+  if (!sheet) return;
+  const focusables = () => [...sheet.querySelectorAll("button, [href], input, [tabindex]")].filter((el) => !el.disabled && el.tabIndex >= 0);
+  sheet.focus();
+  setTimeout(() => { const live = document.getElementById("toolSheet"); if (live && T.tool) live.focus(); }, 40);
+  fitPay(root);
+  if (T.tool === "calc") bindPad(root);
+  sheet.onkeydown = (e) => {
+    if (e.key === "Escape") { e.preventDefault(); shut(); return; }
+    if (e.key === "Tab") {
+      const list = focusables();
+      if (!list.length) { e.preventDefault(); return; }
+      const first = list[0], last = list[list.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (document.activeElement === last || !sheet.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+      return;
+    }
+    if (T.tool !== "calc") return;
+    const map = { "*": "×", "/": "÷", "-": "−", Enter: "=", "=": "=", c: "C", C: "C", Backspace: "bs" };
+    const k = map[e.key] || ((/^[0-9.]$/.test(e.key)) ? e.key : "");
+    if (!k || e.target !== sheet) return;
+    e.preventDefault();
+    if (k === "bs") T.cexp = String(T.cexp || "").slice(0, -1);
+    else if (k === "C") T.cexp = "";
+    else if (k === "=") { const v = calcEval(T.cexp || ""); T.cexp = v == null ? "" : String(Math.round(v * 100) / 100); }
+    else T.cexp = (T.cexp || "") + k;
+    const d = root.querySelector("#cdisp"); if (d) d.textContent = T.cexp || "0";
+  };
+}
 function aidHtml(it) {
   const stub = questionStub(it);
   let h = "";
   if (stub) h += '<details class="stub-fold" open><summary>See the pay stub</summary>' + qStubHtml(stub, false) + "</details>";
-  if (needsCalc(it)) h += '<button type="button" class="link" id="calcOpen">Calculator</button>' + (T.calc ? '<div class="sheet" role="dialog" aria-modal="true" aria-label="Calculator" tabindex="-1"><button type="button" class="link" id="calcClose">Close</button>' + calcPad() + "</div>" : "");
+  if (needsCalc(it)) h += '<button type="button" class="link" id="calcOpen">Calculator</button>' + (T.calc ? '<div class="sheet calc-sheet" role="dialog" aria-modal="true" aria-label="Calculator" tabindex="-1"><button type="button" class="link" id="calcClose">Close</button>' + calcPad() + "</div>" : "");
   return h;
 }
 function bindAids(root) {
@@ -454,7 +535,7 @@ function bindAids(root) {
   if (close) close.onclick = () => { T.calc = 0; render(); };
   bindPad(root);
   fitPay(root);
-  const sheet = root.querySelector(".sheet");
+  const sheet = root.querySelector(".calc-sheet");
   if (sheet) {
     sheet.focus();
     sheet.onkeydown = (e) => {
@@ -878,7 +959,9 @@ SCREENS.wk = (r) => {
   const w = R.weeks[r.n - 1], list = buildWeek(r.n), i = Math.min(r.i || 0, list.length - 1), sc = list[i];
   const key = "w" + r.n + "s" + i;
   const out = scene(sc, { w, ep: w.ep, key, before: w.before, next: () => { markDone(key, sc); go(i + 1 < list.length ? { v: "wk", n: r.n, i: i + 1 } : { v: "home" }); } });
-  out.title = w.ep + " · " + w.title; return out;
+  out.title = w.ep + " · " + w.title;
+  out.tools = r.n === 1 ? specFromScene(sc) : payMathSpec(sc);
+  return out;
 };
 SCREENS.bonus = (r) => {
   const b = R.bonuses.find((x) => x.id === r.id), scenes = expandList(b.scenes), i = r.i || 0, n = scenes.length, nx = () => go({ v: "bonus", id: b.id, i: i + 1 }), ttl = b.num + " · " + b.title;
@@ -944,16 +1027,19 @@ SCREENS.day = (r) => {
   const kick = "Day " + d + " · " + w.ep + " · Daily lesson " + (li + 1) + " of 7", ttl = "Day " + d + ": " + title, nx = () => go({ v: "day", d, i: i + 1 });
   if (i === 0) return { title: ttl, env: w.env, kicker: kick + " · Snippet A: The Adventure (5 min)", html: pic("lexi", "sm") + "<h1>" + esc(title) + "</h1><p>" + esc(L.adv) + '</p>' + (L.power ? '<p><b>Power question:</b> ' + esc(L.power) + '</p>' : '') + '<div class="res"><b>At ages ' + ageL(S.age || 18) + ":</b> " + esc(R.groupHooks[group().id]) + '<br><span class="note">This week, people your age often face: ' + esc(g16[2]) + "</span></div>" + say("LEXI", d <= 30 ? "Today's project step: <b>" + esc(R.daily.matrix[d - 1][0]) + "</b>. Every small step moves the boat." : "Every small step moves the boat.") + (L.tap ? "<h2>" + linkTerms(L.tap.q) + "</h2>" + qStubHtml(L.tap.stub, true) + (T.pick && T.pick !== L.tap.line ? '<p class="fb-no">Not that line. Look again.</p>' : T.pick === L.tap.line ? '<p class="fb-ok">You found it.</p>' : "") : "") + (L.check ? "<h2>" + esc(L.check.q) + "</h2>" + opts(L.check.opts.map(esc), T.pick) + (T.pick != null ? '<p class="' + (T.pick === L.check.ans ? "fb-ok" : "fb-no") + '">' + (T.pick === L.check.ans ? "You got it. " : "Not yet. ") + esc(L.check.why) + "</p>" : "") : "") + '<p class="instr">Read today\'s story' + (L.tap ? ", then tap the line." : L.check ? ", then answer." : ".") + "</p>", main: { label: "Your Turn", disabled: (!!L.check && T.pick !== L.check.ans) || (!!L.tap && T.pick !== L.tap.line), fn: nx },
     links: L.link === "credit" ? [{ label: "Open the credit report walk-through (Snippet 09)", fn: () => go({ v: "wk", n: 2, i: buildWeek(2).findIndex((s) => s.t === "credit") }) }] : [],
+    tools: d <= 7 ? (L.tap ? { stub: L.tap.stub || {}, reveal: false } : { stub: {}, reveal: false }) : null,
     bind: (root) => { if (L.check) onOpt(root, (j) => { T.pick = j; render(); }); if (L.tap) { markPicked(root, T.pick); bindTapStub(root, (id) => { T.pick = id; render(); }); } } };
   if (i === 1) { const cell = d <= 30 && S.lane ? R.daily.matrix[d - 1][R.daily.lanesOrder.indexOf(S.lane) + 1] : null;
     return { title: ttl, env: "river", kicker: kick + " · Snippet B: Your Turn (5 min)", html: "<h1>Your Turn</h1><p><b>" + esc(L.turn) + '</b></p><label class="sr" for="dt">Your answer</label><textarea class="txt" id="dt" rows="3" maxlength="240">' + esc(D.turn) + "</textarea>" +
       (cell ? '<div class="res"><b>' + esc(lane().project) + " · today's piece:</b> " + esc(cell) + '</div><input class="txt" id="dp" maxlength="120" aria-label="One line for your project" placeholder="Add one line to your project" value="' + esc(D.proj) + '">' : d > 30 ? '<p class="note">Days 31–56: strengthen your ' + esc(lane().project) + ". " + esc(R.daily.weekFit[w.n] || "") + "</p>" : "") +
       (d === 33 || d === 40 ? '<div class="res"><b>Grow It:</b> ' + (d === 33 ? "$100 a month for 30 years is " + $m(100 * 360) + " put in. A pretend 6% growth could make it about " + $m(Math.round(100 * (Math.pow(1.005, 360) - 1) / 0.005)) + ", but a storm year can drop it 15%. Nothing is guaranteed." : "Red flag check: \"guaranteed\" big returns, pressure to act today, and unregistered sellers. Check investor.gov.") + "</div>" : "") +
       (L.sheet ? '<p class="note">Worksheet: ' + esc(L.sheet) + (L.from ? ' · Builds on Episode ' + esc(L.from) : '') + "</p>" : "") + '<p class="instr">Write a short answer. Pretend details only.</p>', main: { label: "Open my Captain's Log", fn: nx },
+      tools: d <= 7 ? { stub: {}, reveal: false } : null,
       bind: (root) => { const t = root.querySelector("#dt"); t.oninput = () => { D.turn = t.value.slice(0, 240); save(); }; const p = root.querySelector("#dp"); if (p) p.oninput = () => { D.proj = p.value.slice(0, 120); save(); }; } }; }
   if (i === 2) { const n = D.log.filter((x) => x && x.trim()).length;
     return { title: ttl, env: "nav", kicker: kick + " · My Daily Captain's Log", html: "<h1>My Daily Captain's Log</h1><p class=\"note\">Real-Life Readiness Academy · reusable learner worksheet · Day " + d + ": " + esc(title) + "</p>" + LOG.map(([a, q], j) => '<label class="f" for="lg' + j + '"><span class="kicker" style="margin:0 6px 0 0">' + a + "</span>" + (j + 1) + ". " + esc(q) + '</label><input class="txt" id="lg' + j + '" maxlength="160" value="' + esc(D.log[j] || "") + '">').join("") + '<p id="lgc"><b>' + n + " of 10 reflections completed</b></p>" + (T.cp === 1 ? '<p class="fb-ok">Copied.</p>' : T.cp === 2 ? '<p class="fb-no">Couldn\'t copy on this device.</p>' : "") + '<p class="instr">Answer what you can, then finish.</p>',
       main: { label: "Finish today", fn: () => { S.days[d] = today(); save(); go({ v: "home" }); } }, links: [{ label: "Copy my responses", fn: () => { const txt = "Captain's Log · Day " + d + ": " + title + "\n" + LOG.map(([, q], j) => (j + 1) + ". " + q + " " + (D.log[j] || "")).join("\n"); copyText(txt).then((ok) => { T.cp = ok ? 1 : 2; render(); }); } }],
+      tools: d <= 7 ? { stub: {}, reveal: false } : null,
       bind: (root) => LOG.forEach((_, j) => { const el = root.querySelector("#lg" + j); el.oninput = () => { D.log[j] = el.value.slice(0, 160); save(); root.querySelector("#lgc").innerHTML = "<b>" + D.log.filter((x) => x && x.trim()).length + " of 10 reflections completed</b>"; }; }) }; }
   return SCREENS.home({});
 };
