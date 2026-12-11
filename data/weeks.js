@@ -17,7 +17,7 @@ RLRA.weeks.push(
     { no: 1, title: "Payday on the river", t: "opening" },
     { no: 2, title: "The money at the dam", t: "teach", env: "dam", who: "lexi", lines: ["Design and Legacy earn $20 an hour for 40 hours: $800 gross.", "Taxes and other deductions take $160 (a pretend amount).", "Net pay, what reaches them, is $640."] },
     { no: 3, sub: true, title: "How to read a pay stub", t: "stub" },
-    { no: 3, title: "What do you know?", t: "kc", items: [
+    { no: 3, title: "What do you know?", t: "kc", results: true, items: [
       { q: "Tap your gross pay.", type: "tap", ans: "gross", why: "Gross pay is what you earned before anything is taken out.", stub: { hide: "" } },
       { q: "Tap your take-home pay.", type: "tap", ans: "net", why: "Net pay is the money you take home.", stub: { hide: "" } },
       { q: "Gross pay is…", type: "one", opts: ["What you earned before anything is taken out", "The money you take home", "Only the tax"], ans: 0, why: "Gross pay comes before deductions.", stub: { spot: "gross" } },
@@ -245,7 +245,9 @@ RLRA.weeks.push(
       { q: "Which is a strong interview question?", type: "one", opts: ["\"Wouldn't you love my product?\"", "\"What's your biggest challenge with this problem?\""], ans: 1, why: "Ask about their problem, not your product." },
       { q: "Ten people say \"Cool idea!\" One person pre-orders. Which is stronger evidence?", type: "one", opts: ["The ten compliments", "The one purchase"], ans: 1, why: "Buying behavior is stronger evidence than positive comments." } ] },
     { no: 13, sub: true, title: "Your validation questions", t: "lexi", prompt: "LEXI, help me plan a low-cost test of one income idea. Ask me one question at a time.", asks: ["What is the biggest challenge your customer has with this problem?", "How do they handle it right now?", "What would a better solution need to do?"] },
-    { no: 14, title: "Build the Business Waterwheel", t: "order", env: "engine", d: [["LEXI", "A system is a repeatable way to complete a task."]], q: "Tap the six steps in order.", steps: ["Attract", "Communicate", "Agree", "Deliver", "Record", "Improve"] },
+    { no: 14, sub: true, title: "Why a waterwheel", t: "wheelwhy", env: "engine" },
+    { no: 14, sub: true, title: "How the wheel turns", t: "wheelhow", env: "engine" },
+    { no: 14, title: "Build the Business Waterwheel", t: "wheel", env: "engine", q: "Tap the six steps in order.", steps: ["Attract", "Communicate", "Agree", "Deliver", "Record", "Improve"] },
     { no: 15, title: "Protect What You Build", t: "teach", env: "dam", who: "lexi", d: [["LEXI", "Design started making sales. Is there anything else Design needs to do?"], ["LEXI", "Businesses may have responsibilities involving taxes, records, licenses, insurance, customer agreements and intellectual property. The requirements depend on what you do and where you operate."]],
       lines: ["Keep a record of every sale, including cash.", "Week 7 goes deeper on taxes. The Starting My Business bonus covers forming a business.", "Check official sources, such as SBA.gov and IRS.gov, or a qualified professional."] },
     { no: 15, sub: true, title: "Cash counts too", t: "leak", text: "Design gets paid $40 in cash for a clinic. Does it need to be recorded?", opts: [{ t: "No, cash never counts", ok: false, why: "Cash income still has to be recorded." }, { t: "Yes, record it like every other sale", ok: true, why: "Records protect you at tax time." }] },

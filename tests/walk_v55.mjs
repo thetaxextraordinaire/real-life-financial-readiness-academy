@@ -113,7 +113,7 @@ while (guard++ < 4000) {
     if (s.t === "choice") { if (T.pick == null) { await clickOpt(0); if (rv.n === 1 && s.id === "w1a") await shot("08_choice_consequence"); await clickLink(0); await clickOpt(1); } await clickMain(); continue; }
     if (s.t === "stage") { if (!(await mainEnabled())) await clickOpt(1); if (rv.n === 5) await shot("15_life_stage_age" + AGE); await clickMain(); continue; }
     if (s.t === "rules") { if (!(await mainEnabled())) { const n = s.key === "plan" ? 3 : (s.min || 1); for (let j = 0; j < n; j++) { const chips = await page.$$("[data-chip]"); await chips[j].click(); await page.waitForTimeout(20); } } await clickMain(); continue; }
-    if (s.t === "order") { for (let j = 0; j < s.steps.length; j++) await clickOpt(j); await clickMain(); continue; }
+    if (s.t === "order" || s.t === "wheel") { for (let j = 0; j < (s.steps || []).length; j++) await clickOpt(j); await clickMain(); continue; }
     if (s.t === "reflect") { await fill("#rf", "Pretend reflection"); await clickMain(); continue; }
     if (s.t === "lexi") { await fill("#lx0", "Pretend answer"); await clickMain(); continue; }
     if (s.t === "baseline") { const k = T.k || 0; if (k < s.items.length) { const it = s.items[k]; if (it.type === "num") await fill("#bn", "1000"); else await clickOpt(0); } await clickMain(); continue; }
