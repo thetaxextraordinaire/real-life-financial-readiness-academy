@@ -525,7 +525,7 @@ function aidHtml(it) {
   const stub = questionStub(it);
   let h = "";
   if (stub) h += '<details class="stub-fold" open><summary>See the pay stub</summary>' + qStubHtml(stub, false) + "</details>";
-  if (needsCalc(it)) h += '<button type="button" class="link" id="calcOpen">Calculator</button>' + (T.calc ? '<div class="sheet calc-sheet" role="dialog" aria-modal="true" aria-label="Calculator" tabindex="-1"><button type="button" class="link" id="calcClose">Close</button>' + calcPad() + "</div>" : "");
+  if (needsCalc(it) && !payToolsOn) h += '<button type="button" class="link" id="calcOpen">Calculator</button>' + (T.calc ? '<div class="sheet calc-sheet" role="dialog" aria-modal="true" aria-label="Calculator" tabindex="-1"><button type="button" class="link" id="calcClose">Close</button>' + calcPad() + "</div>" : "");
   return h;
 }
 function bindAids(root) {
@@ -933,6 +933,7 @@ SCENES.fb = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, hea
 SCENES.credit = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return creditScene(base, head, next); };
 SCENES.f1040 = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return labScene(base, head, next); };
 SCENES.builder = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return builderScene(base, head, next); };
+let payToolsOn = false;
 function scene(sc, ctx) {
   const lines = Array.isArray(sc.d) ? sc.d : null;
   const rawNext = ctx.next;
@@ -958,9 +959,11 @@ function markDone(key, sc) {
 SCREENS.wk = (r) => {
   const w = R.weeks[r.n - 1], list = buildWeek(r.n), i = Math.min(r.i || 0, list.length - 1), sc = list[i];
   const key = "w" + r.n + "s" + i;
+  payToolsOn = r.n === 1 || !!payMathSpec(sc);
   const out = scene(sc, { w, ep: w.ep, key, before: w.before, next: () => { markDone(key, sc); go(i + 1 < list.length ? { v: "wk", n: r.n, i: i + 1 } : { v: "home" }); } });
   out.title = w.ep + " · " + w.title;
-  out.tools = r.n === 1 ? specFromScene(sc) : payMathSpec(sc);
+  out.tools = payToolsOn ? (r.n === 1 ? specFromScene(sc) : payMathSpec(sc)) : null;
+  if (out.tools && out.links) out.links = out.links.filter((l) => l.label !== "See the pay stub");
   return out;
 };
 SCREENS.bonus = (r) => {
@@ -971,6 +974,7 @@ SCREENS.bonus = (r) => {
   if (sc.t === "bpower") return { title: ttl, env: b.env, kicker: kick + " · Pause", html: '<h1>Power question</h1><p style="font-size:1.2rem;font-weight:800">' + esc(b.power) + "</p><p><b>One belief:</b> " + esc(b.belief) + "</p><p><b>One problem:</b> " + esc(b.problem) + '</p><table class="t"><tr><th>Before</th><th>After</th></tr>' + b.before.map((x) => "<tr><td>" + esc(x[0]) + "</td><td>" + esc(x[1]) + "</td></tr>").join("") + '</table><p class="instr">Picture your After.</p>', main: { label: "Let's go", fn: nx } };
   if (sc.t === "share") return { title: ttl, env: "gold", envOpts: { gold: true }, kicker: kick, html: pic("lexi", "sm") + "<h1>Share your challenge results</h1><p>Tell Adriane and Enyka how your challenge went and what you think of this bonus. The form opens in a new tab.</p>" + '<p class="note">Share only what you choose. Never include personal details, account numbers or passwords.</p><p class="instr">Tap Share My Results.</p>', main: { label: "Share My Results", gold: true, fn: () => { openFb(); S.shared[b.id] = 1; save(); nx(); } }, links: [{ label: "Skip for now", fn: nx }] };
   if (sc.t === "bdeliv") { const done = b.scenes.slice(0, i).filter((x) => x.k && /Daily|Snippet|Knowledge|Challenge/.test(x.k)).length; return { title: ttl, env: "night", kicker: kick, html: '<div class="flip">' + keySvg() + "<h1>" + esc(b.deliverable) + '</h1><p>Added to your Personal Legacy Yearbook, Volume II.</p></div><h2>' + esc(sc.title) + "</h2>" + dialogue(sc.d) + '<table class="t"><tr><th>#</th><th>Section</th></tr>' + b.sections.map((x, j) => "<tr><td>" + pad(j + 1) + "</td><td>" + esc(x) + "</td></tr>").join("") + '</table><p class="note">' + esc(b.sectionNote) + " Built only from what you entered (" + done + " steps finished).</p>", main: { label: "Finish the bonus", gold: true, fn: nx } }; }
+  payToolsOn = false;
   const out = scene(sc, { w: null, ep: b.num, key: "b" + b.id + i, before: b.before, next: nx });
   out.title = ttl; out.kicker = kick + (out.kicker && / mode$/.test(out.kicker) ? " · " + out.kicker.split(" · ").pop() : ""); if (!sc.env) out.env = out.env && out.env !== "river" ? out.env : b.env; return out;
 };

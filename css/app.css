@@ -173,7 +173,7 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 .titlecard .so{font-size:.95rem;font-style:italic;margin:6px 0 0;opacity:.95}
 /* paycheck: check on top, earnings statement below a tear line */
 .pay-fit{max-width:100%}
-.pay-zoom{margin:0 0 6px;min-height:44px;border:2px solid #111;border-radius:999px;background:#fff;font-weight:800;padding:6px 14px;cursor:pointer}
+.pay-zoom{display:inline-flex;align-items:center;justify-content:center;margin:0 0 6px;min-height:44px;border:2px solid #111;border-radius:999px;background:#fff;color:#111;font-weight:800;padding:6px 14px;cursor:pointer;white-space:nowrap}
 .pay-view{width:100%;overflow:hidden}
 .paycheck{width:720px;transform-origin:top left;background:#f4efe2;color:#1c1c1c;border:1px solid #d7cdb4;box-shadow:0 10px 28px rgba(0,0,0,.16);font-variant-numeric:tabular-nums;font-size:.78rem}
 .chk{padding:14px 16px 8px}
