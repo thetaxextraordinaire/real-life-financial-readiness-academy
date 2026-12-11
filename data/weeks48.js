@@ -74,6 +74,12 @@
       { no: 9, sub: true, title: "Myth or fact?", t: "kc", items: [
         { q: "Renting is always throwing money away.", type: "one", opts: TF, ans: 1, why: "Rent buys a place to live and flexibility. The right choice depends on your situation." },
         { q: "Which one may build equity?", type: "one", opts: ["Paying rent", "Paying down a home loan"], ans: 1, why: "Equity can grow as you pay down the loan, but home values can also fall." } ] },
+      { no: 10, sub: true, title: "What a lender looks at", t: "morttour" },
+      { no: 10, sub: true, title: "Which one is this?", t: "leak", text: "A bank statement shows which part?", opts: [
+        { t: "Income", ok: false, why: "Income is pay stubs and W-2s." },
+        { t: "Property", ok: false, why: "Property is the home and what it is worth." },
+        { t: "Assets", ok: true, why: "A bank statement shows money you already have. That part is assets." },
+        { t: "Credit", ok: false, why: "Credit is the report of how you have paid." } ] },
       { no: 10, title: "What's Inside a Mortgage Payment?", t: "kc", env: "nav", d: [["LEXI", "Why does Design's payment include more than the money Design borrowed?"], ["LEXI", "A mortgage payment may include principal, interest, property taxes and insurance. We call these four parts PITI. Other costs can apply too."]],
         note: "Principal $400 · interest $800 · taxes $250 · insurance $150.", items: [
         { q: "What is the total PITI payment? ($)", type: "num", ans: 1600, why: "$400 + $800 + $250 + $150 = $1,600." },
@@ -382,6 +388,7 @@
       { no: 16, title: "Meet Your AI Tax Readiness Wingman", t: "lexi", env: "engine", d: [["LEXI", "Can AI just do Design's taxes and tell Design exactly what Design owe?"], ["LEXI", "No. AI can help you organize and explain. You check with official sources or a qualified professional."]],
         prompt: "LEXI, help me get a fictional tax year ready. Ask me one question at a time. Don't tell me what I owe.",
         asks: ["Where does your income come from?", "Which forms do you expect?", "Is tax held back from your pay?", "Do you have contractor income?", "What expenses do you track?", "Do you keep a tax reserve?", "Where are your records kept (status only)?", "Which deductions or credits would you ask about?", "How do you protect your tax identity?", "What questions would you ask a tax professional?"] },
+      { no: 16, sub: true, title: "How to read a Form 1040", t: "f1040tour" },
       Object.assign({}, w7lab, { no: 16, sub: true, title: "Practice: the 2025 Form 1040 lab" }),
       ...w7kc,
       { no: 18, title: "You Can Build a Better System", t: "finale" } ],

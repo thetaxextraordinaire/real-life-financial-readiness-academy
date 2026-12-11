@@ -383,7 +383,7 @@ function payStubHtml(step, model) {
 }
 function fitPay(root) {
   root.querySelectorAll(".pay-fit").forEach((fit) => {
-    const view = fit.querySelector(".pay-view"), card = fit.querySelector(".paycheck"), btn = fit.querySelector(".pay-zoom");
+    const view = fit.querySelector(".pay-view"), card = fit.querySelector(".paycheck, .docsheet"), btn = fit.querySelector(".pay-zoom");
     if (!view || !card) return;
     const apply = (zoom) => {
       card.style.transform = "none";
@@ -406,7 +406,7 @@ function fitPay(root) {
   });
 }
 function linkTerms(s) {
-  const words = [["take-home pay", "net"], ["Social Security", "ss"], ["hourly rate", "rate"], ["gross pay", "gross"], ["net pay", "net"], ["Federal tax", "fed"], ["State tax", "state"], ["pay period", "period"], ["deductions", "deduction"], ["deduction", "deduction"], ["Medicare", "med"], ["withholding", "withhold"], ["FICA", "ss"], ["YTD", "ytd"], ["W-4", "w4"]];
+  const words = [["take-home pay", "net"], ["Social Security", "ss"], ["adjusted gross income", "agi"], ["standard deduction", "standard"], ["debt-to-income", "dti"], ["loan-to-value", "ltv"], ["down payment", "down"], ["credit report", "report"], ["Form 1040", "form1040"], ["hourly rate", "rate"], ["gross pay", "gross"], ["net pay", "net"], ["Federal tax", "fed"], ["State tax", "state"], ["pay period", "period"], ["deductions", "deduction"], ["deduction", "deduction"], ["Medicare", "med"], ["withholding", "withhold"], ["utilization", "utilization"], ["tradeline", "tradeline"], ["appraisal", "appraisal"], ["collection", "collection"], ["reserves", "reserves"], ["inquiry", "inquiry"], ["FICA", "ss"], ["YTD", "ytd"], ["W-2", "w2"], ["1099", "form1099"], ["W-4", "w4"]];
   const map = {};
   words.forEach(([w, id]) => { map[w.toLowerCase()] = id; });
   const re = new RegExp("\\b(" + words.map(([w]) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\\b", "gi");
@@ -1010,6 +1010,124 @@ SCREENS.bonus = (r) => {
   out.title = ttl; out.kicker = kick + (out.kicker && / mode$/.test(out.kicker) ? " · " + out.kicker.split(" · ").pop() : ""); if (!sc.env) out.env = out.env && out.env !== "river" ? out.env : b.env; return out;
 };
 
+/* ---------- Real-document tours: Form 1040, credit report, mortgage ---------- */
+function docFit(inner, label) {
+  return '<div class="pay-fit"><button type="button" class="pay-zoom" aria-pressed="false">Zoom in</button><div class="pay-view"><article class="docsheet" aria-label="' + esc(label) + '">' + inner + "</article></div></div>";
+}
+function docTour(key, steps, draw) {
+  return (sc, ctx, X) => {
+    const { next, base } = X, i = Math.min(T[key] || 0, steps.length - 1), step = steps[i], last = i === steps.length - 1;
+    return Object.assign(base, { html: pic("lexi", "sm") + "<h1>" + esc(step.h) + "</h1>" + draw(step) + (step.extra || "") + say("LEXI", "\"" + linkTerms(step.say) + "\"") + '<p class="instr">Part ' + (i + 1) + " of " + steps.length + ".</p>",
+      main: { label: last ? "Continue" : "Next", fn: () => { if (last) { T[key] = 0; next(); } else { T[key] = i + 1; render(); } } },
+      bind: (root) => { fitPay(root); bindGloss(root); } });
+  };
+}
+function f1040Draw(step) {
+  const p = R.lab1040.profiles.design, V = labValues(p), money = (n) => "$" + Number(n).toLocaleString("en-US");
+  const row = (id, label, val) => '<div class="frow' + (step.spot === id ? " is-on" : "") + '" data-line="' + id + '"><span>' + label + "</span><b>" + val + "</b></div>";
+  const block = (id, inner) => '<div class="fblock' + (step.spot === id ? " is-on" : "") + '">' + inner + "</div>";
+  const form = '<div class="f1040' + (step.spot ? " is-spot" : "") + '"><header class="fhead"><b>Form 1040</b><div><b>U.S. Individual Income Tax Return</b><small>2025 · SAMPLE · Training only · Do not file</small></div><b>Department of the Treasury<br>Internal Revenue Service</b></header>' +
+    block("who", "<p><b>Your first name</b> Design<br><b>Home address</b> 100 River Road, Detroit, MI 48201<br><b>Social security number</b> XXX-XX-XXXX</p>") +
+    block("status", "<p><b>Filing status</b></p><p><span class=\"tick\">✓</span> Single</p><p>Married filing jointly</p><p>Head of household</p>") +
+    block("dep", "<p><b>Dependents</b> None on this practice return.</p>") +
+    "<h3>Income</h3>" +
+    row("1a", "1a Wages, salaries, tips. W-2, box 1", money(V.wages)) +
+    row("2b", "2b Taxable interest. 1099-INT, box 1", money(V.interest)) +
+    row("9", "9 Total income", money(V.agi)) +
+    row("11", "11 Adjusted gross income", money(V.agi)) +
+    row("12", "12 Standard deduction (single, 2025)", money(V.std)) +
+    row("15", "15 Taxable income", money(V.taxable)) +
+    "<h3>Tax and payments</h3>" +
+    row("16", "16 Tax. 2025 Tax Table, Single", money(V.tax)) +
+    row("24", "24 Total tax", money(V.tax)) +
+    row("25a", "25a Federal income tax withheld. W-2, box 2", money(V.withheld)) +
+    row("33", "33 Total payments", money(V.withheld)) +
+    row("34", "34 Refund", money(V.refund)) +
+    row("37", "37 Amount you owe", "$0") +
+    block("sign", "<p><b>Sign here</b> Design · <b>Date</b> April 10, 2026</p><p>Your return is not complete until you sign it. This copy is practice. Do not send it.</p>") +
+    "</div>";
+  const src = step.src === "w2" ? '<div class="srcard"><b>W-2 · Riverside Bike Shop (fictional)</b><p>Box 1 Wages ' + money(V.wages) + "</p><p>Box 2 Federal income tax withheld " + money(V.withheld) + "</p></div>" : step.src === "int" ? '<div class="srcard"><b>1099-INT · River Bank (fictional)</b><p>Box 1 Interest income ' + money(V.interest) + "</p></div>" : "";
+  return docFit(form, "Sample 2025 Form 1040 for Design") + src;
+}
+const F1040_STEPS = [
+  { h: "What is a Form 1040?", say: "Form 1040 is the paper where a person reports income and figures the tax for the year. This is Design's practice copy. It is not filed." },
+  { h: "Name, address, and SSN", spot: "who", say: "The top is who the return is about. The Social Security number is masked. Never type a real one here." },
+  { h: "Filing status", spot: "status", say: "Filing status is the box that matches how you file. Design checks Single. That choice helps pick the standard deduction." },
+  { h: "Dependents", spot: "dep", say: "Dependents are people you support, such as a child. Design has none on this practice return, so that area stays empty." },
+  { h: "Line 1a, wages", spot: "1a", src: "w2", say: "Line 1a is wages. It comes from box 1 of the W-2. Design's box 1 is $48,000." },
+  { h: "Line 2b, interest", spot: "2b", src: "int", say: "Line 2b is taxable interest. It comes from box 1 of the 1099-INT. Design's bank paid $120." },
+  { h: "Total income", spot: "9", say: "Line 9 adds the income lines. $48,000 plus $120 is $48,120. Nothing else is subtracted yet, so line 11, adjusted gross income, is the same." },
+  { h: "Standard deduction", spot: "12", say: "Line 12 is the standard deduction. For a single filer in 2025, that set amount is $15,750. It lowers the income that tax is figured on." },
+  { h: "Taxable income", spot: "15", say: "Line 15 is taxable income. $48,120 minus $15,750 is $32,370." },
+  { h: "The tax", spot: "16", say: "Line 16 is the tax. You match line 15 to the 2025 Tax Table, Single column. This row shows $3,647. There are no other taxes here, so line 24, total tax, is also $3,647." },
+  { h: "Tax already paid", spot: "25a", src: "w2", say: "Line 25a is federal income tax already held back. It comes from box 2 of the W-2. Design's box 2 is $4,200. That is also his total payments." },
+  { h: "Refund or amount owed", spot: "34", say: "If payments are bigger than the tax, line 34 is the refund. $4,200 minus $3,647 is $553. Line 37, the amount you owe, is $0." },
+  { h: "Sign and date", spot: "sign", say: "The last step is your signature and the date. A real return is not finished until you sign it. This one stays in the practice lab." }
+];
+SCENES.f1040tour = docTour("f1040i", F1040_STEPS, f1040Draw);
+function histGrid(markAt) {
+  let cells = "";
+  for (let m = 0; m < 24; m++) { const late = m === markAt; cells += '<i class="ph ' + (late ? "late" : "ok") + '">' + (late ? "30" : "OK") + "</i>"; }
+  return '<div class="phist" aria-label="24 months of payments">' + cells + "</div>";
+}
+function creditDraw(step) {
+  const on = (id) => step.spot === id ? " is-on" : "";
+  const card = (id, title, body) => '<section class="crsec' + on(id) + '"><h3>' + title + "</h3>" + body + "</section>";
+  const report = '<div class="creport' + (step.spot ? " is-spot" : "") + '"><header class="crtop"><b>SAMPLE</b><div><b>Consumer credit report</b><small>North Credit Bureau · fictional · not a real bureau</small></div><span>March 20, 2026</span></header><p class="crnote">Modeled on a free report from AnnualCreditReport.com. Every name and number is made up.</p>' +
+    card("date", "Report date and bureau", "<p>Prepared March 20, 2026 by North Credit Bureau. A free report can also come from the other nationwide bureaus. Order yours only at AnnualCreditReport.com.</p>") +
+    card("who", "Personal information", "<p><b>Name</b> Design Owl</p><p><b>Also shown</b> D. Owl</p><p><b>Addresses</b> 14 Riverbend Ct, Detroit, MI · 902 Palm Way, Tampa, FL</p><p><b>Employer</b> Riverside Bike Shop</p>") +
+    card("sum", "Summary", "<p>Open accounts: 3 · Closed accounts: 1</p><p>Open balances: card $700 · auto loan $6,200</p>") +
+    card("card", "Account · River Bank card ****4291", "<p>Open · Revolving · Limit $1,000 · Balance $700 · Status: open</p><p>Utilization on this card: $700 ÷ $1,000 = 70%.</p>" + histGrid(8) + "<p class=\"crkey\">OK = on time · 30 = 30 days late · 60 = 60 days late</p>") +
+    card("auto", "Account · Cardinal Auto Loan ****8820", "<p>Open · Installment · Borrowed $8,000 · Balance $6,200 · On time</p>" + histGrid(-1)) +
+    card("closed", "Account · Campus Bookstore card ****1104", "<p>Closed · Paid · Balance $0 · Closed in 2024</p>" + histGrid(-1)) +
+    card("inq", "Inquiries", "<p><b>Hard</b> River Bank, January 2025, card application</p><p><b>Hard</b> QuickCash Loans, March 2025</p><p><b>Soft</b> Design checked his own report</p><p>A hard inquiry happens when you apply. A soft inquiry, such as checking your own report, does not change a score.</p>") +
+    card("col", "Collections and public records", "<p>Collection · Galaxy Gym · $240 · Unpaid</p><p>No public records on this sample.</p>") +
+    card("stmt", "Consumer statement", "<p>\"I am reviewing this report for mistakes.\"</p><p>A consumer statement is a short note you can ask the bureau to add.</p>") +
+    card("score", "Score and disputes", "<p>This free report does not include a credit score. A score is a separate number made from a report.</p><p>If a line is wrong, dispute it with the credit bureau and with the company that reported it. Keep your proof.</p>") +
+    "</div>";
+  const big = step.spot === "card" ? '<div class="gridbig"><p><b>24-month payment history</b></p>' + histGrid(8) + '<p class="note">OK means on time. 30 means 30 days late. 60 means 60 days late.</p></div>' : "";
+  return docFit(report, "Sample credit report for Design") + big;
+}
+const CREDIT_STEPS = [
+  { h: "A credit report", say: "A credit report is a file about how you have borrowed and paid. This sample uses made-up names. It is not a real person." },
+  { h: "Date and bureau", spot: "date", say: "The top tells you the date and which company made the report. Read the date. An old report can miss a new account." },
+  { h: "Personal information", spot: "who", say: "This block is names, addresses, and jobs. Check that each line is really you. A strange address is worth a second look." },
+  { h: "The summary", spot: "sum", say: "The summary counts open and closed accounts and shows the balances. Open means you still have the account." },
+  { h: "A credit card", spot: "card", say: "Each account is a tradeline. This card shows the limit, the balance, and 24 months of payments. OK means on time. 30 means 30 days late." },
+  { h: "A loan", spot: "auto", say: "An auto loan is a different tradeline. It shows what was borrowed, what is left, and whether the payments were on time." },
+  { h: "A closed account", spot: "closed", say: "A closed account can stay on the report. Closed and paid is not the same as an open balance." },
+  { h: "Inquiries", spot: "inq", say: "An inquiry means someone looked. A hard inquiry usually comes from an application. A soft inquiry, like reading your own report, does not hurt." },
+  { h: "Collections", spot: "col", say: "A collection is a debt a collector says you owe. Public records are a separate list. This sample has one collection and no public records." },
+  { h: "Your statement", spot: "stmt", say: "A consumer statement is a short note you can add. It does not erase a line. It tells the next reader your side." },
+  { h: "No score on the free report", spot: "score", say: "The free report does not include a credit score. A score is a separate number. If a line is wrong, dispute it with the bureau and the company, and keep your proof." },
+  { h: "Back to this week's ideas", say: "Utilization is the balance divided by the limit. A late mark is a month that was not on time. You will use both ideas in the practice that comes next. The practice does not show you the answers first." }
+];
+SCENES.credittour = docTour("cri", CREDIT_STEPS, creditDraw);
+function mortDraw(step) {
+  const on = (id) => step.spot === id ? " is-on" : "";
+  const box = (id, title, body) => '<section class="mfour' + on(id) + '"><h3>' + title + "</h3>" + body + "</section>";
+  const page = '<div class="mort' + (step.spot && step.spot !== "all" ? " is-spot" : "") + '"><header class="crtop"><b>SAMPLE</b><div><b>What a lender reads</b><small>Fictional papers for Design · not a real loan file</small></div></header>' +
+    box("income", "1 · Income", "<p class=\"paper\"><b>Pay stubs and W-2s</b><br>Usually 2 years of history.<br>Gross monthly income $4,000<br>Monthly debt payments $1,200<br><b>Debt-to-income $1,200 ÷ $4,000 = 30%</b></p>") +
+    box("property", "2 · Property", "<p class=\"paper\"><b>Appraisal</b><br>Single-family home<br>Appraised value $200,000<br>Loan amount $180,000<br><b>Loan-to-value $180,000 ÷ $200,000 = 90%</b></p>") +
+    box("assets", "3 · Assets", "<p class=\"paper\"><b>Bank statement</b><br>Balance $30,000<br>Down payment $20,000<br>Closing costs about $6,000<br><b>Reserves left $4,000</b></p>") +
+    box("credit", "4 · Credit", "<p class=\"paper\"><b>Credit report and score</b><br>On-time payments, balances, and a score.<br>The free report in Week 2 does not include the score.<br>Payment history is the long grid of OK and late months.</p>") +
+    "</div>";
+  return docFit(page, "Four things a lender looks at");
+}
+const MORT_STEPS = [
+  { h: "Four things a lender reads", spot: "all", say: "A lender looks at four things before a home loan: income, the property, assets, and credit. Each one has a paper you can read." },
+  { h: "Income", spot: "income", say: "Income is shown on pay stubs and W-2s, often for about two years. Debt-to-income is monthly debts divided by monthly income. $1,200 ÷ $4,000 = 30%." },
+  { h: "Property", spot: "property", say: "The property paper is an appraisal. It estimates value and names the type of home. Loan-to-value is the loan divided by that value. $180,000 ÷ $200,000 = 90%." },
+  { h: "Assets", spot: "assets", say: "Assets are money you already have, shown on bank statements. A down payment and closing costs come out first. Money left over is called reserves. Here, $4,000 is left." },
+  { h: "Credit", spot: "credit", say: "Credit is the credit report and, separately, a score. The lender reads payment history. The free report you toured in Week 2 does not include the score." },
+  { h: "All four together", spot: "all", say: "Income, property, assets, and credit. A strong loan file can show all four. Next you will name which paper matches which part." }
+];
+SCENES.morttour = (sc, ctx, X) => {
+  const screen = docTour("morti", MORT_STEPS, mortDraw)(sc, ctx, X);
+  const i = Math.min(T.morti || 0, MORT_STEPS.length - 1);
+  if (MORT_STEPS[i].spot === "credit") screen.links = [{ label: "Open the Week 2 credit report tour", fn: () => go({ v: "wk", n: 2, i: buildWeek(2).findIndex((s) => s.t === "credittour") }) }];
+  return screen;
+};
 /* ---------- Week 2: tap-through fictional credit report ---------- */
 function creditScene(base, head, next) {
   const CR = R.creditReport, k = T.sec || 0, o = T.pick;

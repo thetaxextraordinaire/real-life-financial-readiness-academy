@@ -118,6 +118,7 @@ RLRA.weeks.push(
     { no: 8, sub: true, title: "Captain's Log", t: "reflect", d: [["LEXI", "We've discovered the problem. Now let's build the knowledge we need to make better decisions."]], q: "Three leaks so far: the small-payment trap, the growing balance and the card in your hand. Which one surprised you most, and why?" },
     { no: 9, title: "Your Credit Reputation", t: "teach", env: "bridge", who: "lexi", d: [["LEXI", "The boat reaches the credit gate."], ["LEXI", "Is Design's credit score a report card for Design's entire life?"], ["LEXI", "No. A credit report contains information about your credit history. A credit score uses information from credit reports to estimate borrowing behavior. It does not measure your value as a person."]],
       lines: ["Big idea 1: Credit is your money reputation, and it's access. It shows how you've handled borrowed money, not how rich you are.", "It can affect loans, interest rates, renting an apartment, some insurance prices, and sometimes background checks for jobs.", "Design's fictional report has some surprises on it. Let's open it."] },
+    { no: 9, sub: true, title: "How to read a credit report", t: "credittour" },
     { no: 9, sub: true, title: "Read the report", t: "credit" },
     { no: 9, sub: true, title: "Helps or risks?", t: "kc", note: "No one can guarantee a credit score increase. These are practices, not promises.", items: [
       { q: "Paying every bill on time", type: "one", opts: ["Responsible practice", "Risk"], ans: 0, why: "Payment history matters." },
