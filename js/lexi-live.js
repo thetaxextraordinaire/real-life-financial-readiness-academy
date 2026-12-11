@@ -81,7 +81,7 @@ function blocked() {
   var k = document.querySelector("#app .kicker");
   return !!(k && BLOCK_KICKER.test(k.textContent || ""));
 }
-function syncFab() { if (!fab) return; var hide = S.open || blocked(); fab.hidden = hide; document.body.classList.toggle("lx-has-fab", !hide); }
+function syncFab() { if (!fab) return; var hide = S.open || blocked() || !!document.querySelector(".tool-sheet, .calc-sheet"); fab.hidden = hide; document.body.classList.toggle("lx-has-fab", !hide); }
 
 /* ---------- shell ---------- */
 function mount() {
