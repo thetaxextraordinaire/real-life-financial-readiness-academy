@@ -356,9 +356,12 @@ function docs(api) {
       docArticle("Form 1040", "2025 · Two pages", "Total income $54,200. AGI $53,762. Taxable income $36,860. Income tax from the table $4,187. Total tax $5,063. Payments $4,500. Balance due $563. An IRS digital-asset question is not the same as this Academy's digital product.") +
       docArticle("Form 1040-ES", "Pay as you go", "Estimated payments in this story are $1,000. A $1,000 illustration is not your personal required payment.") +
       docArticle("Michigan MI-1040 and Detroit Form 5118", "Practice rates", "4.25% of $40,000 is $1,700 for Michigan. A Detroit resident at 2.4% is $960. A nonresident at 1.2% is $480. Check the live forms before a real return."),
-    later: docArticle("Coming in the last episode", "Not unlocked as a working build yet", "Week 8 turns the tool into something you can test with a real user in the story: a product, a class, or a license.")
+    w8: docArticle("Functional digital asset", "Paycheck Translator version 0.2", "Gross pay keeps the cents. 10 hours at $15.50 is $155. 20 hours at $15 minus $45 is $255. A picture of the tool is not the tool.") +
+      docArticle("Quality assurance report", "Retest after the fix", "An unrun test is not a pass. A failed decimal test stays failed until the result matches and the test is run again.") +
+      docArticle("Revenue blueprint", "A plan, not cash received", "20 × $19 + 8 × $49 + 1 × $249 = $1,021 gross. Costs $275.63. Pre-tax profit $745.37. A 25% reserve leaves $559.03. Graduation does not require a real sale.") +
+      docArticle("Personal Legacy Yearbook and graduation portfolio", "Eight chapters", "The yearbook holds the plans from each episode. A Certificate of Completion follows the records. It is not a claim that a public launch is ready.")
   };
-  const order = [["w1", "Week 1 · Employee"], ["w2", "Week 2 · Borrower"], ["w3", "Week 3 · Business owner"], ["w4", "Week 4 · Owner and resident"], ["w5", "Week 5 · Protection"], ["w6", "Week 6 · The offer"], ["w7", "Week 7 · Taxes"], ["later", "Week 8 · Coming next"]];
+  const order = [["w1", "Week 1 · Employee"], ["w2", "Week 2 · Borrower"], ["w3", "Week 3 · Business owner"], ["w4", "Week 4 · Owner and resident"], ["w5", "Week 5 · Protection"], ["w6", "Week 6 · The offer"], ["w7", "Week 7 · Taxes"], ["w8", "Week 8 · The build"]];
   const open = api.T.doc || "w3";
   const body = order.map(function (c) {
     return '<button type="button" class="opt" data-doc="' + c[0] + '" aria-pressed="' + (open === c[0]) + '"><b>' + c[1] + "</b></button>" + (open === c[0] ? cards[c[0]] : "");

@@ -69,6 +69,7 @@ while (guard++ < 4000) {
     await clickMain(); continue;
   }
   if (rv.v === "docs") {
+    if (out.w8docs === 1) { await page.click("[data-doc='w8']"); await page.waitForTimeout(200); out.w8docs = 2; await clickMain(); continue; }
     if (out.w7docs === 1) { await page.click("[data-doc='w7']"); await page.waitForTimeout(200); out.w7docs = 2; await clickMain(); continue; }
     if (out.w6docs === 1) { await page.click("[data-doc='w6']"); await page.waitForTimeout(200); out.w6docs = 2; await clickMain(); continue; }
     if (out.w5docs === 1) { await page.click("[data-doc='w5']"); await page.waitForTimeout(200); out.w5docs = 2; await clickMain(); continue; }
@@ -122,9 +123,10 @@ while (guard++ < 4000) {
     if (s.t === "trailer" && rv.n === 5 && !out.w5docs) { out.w5docs = 1; await ev(() => RLRA._go({ v: "docs" })); continue; }
     if (s.t === "trailer" && rv.n === 6 && !out.w6docs) { out.w6docs = 1; await ev(() => RLRA._go({ v: "docs" })); continue; }
     if (s.t === "trailer" && rv.n === 7 && !out.w7docs) { out.w7docs = 1; await ev(() => RLRA._go({ v: "docs" })); continue; }
-    if (s.t === "grm" || s.t === "cur" || s.t === "stm" || s.t === "dep" || s.t === "lev" || s.t === "brg" || s.t === "dam" || s.t === "mastery") {
+    if (s.t === "trailer" && rv.n === 8 && !out.w8docs) { out.w8docs = 1; await ev(() => RLRA._go({ v: "docs" })); continue; }
+    if (s.t === "grm" || s.t === "cur" || s.t === "stm" || s.t === "dep" || s.t === "lev" || s.t === "brg" || s.t === "dam" || s.t === "arc" || s.t === "mastery") {
       const act = await ev((p) => {
-        const lib = p.n === 7 ? RLRA.dam : p.n === 6 ? RLRA.bridge : p.n === 5 ? RLRA.levee : p.n === 4 ? RLRA.depth : p.n === 3 ? RLRA.streams : p.n === 2 ? RLRA.current : RLRA.grand;
+        const lib = p.n === 8 ? RLRA.architect : p.n === 7 ? RLRA.dam : p.n === 6 ? RLRA.bridge : p.n === 5 ? RLRA.levee : p.n === 4 ? RLRA.depth : p.n === 3 ? RLRA.streams : p.n === 2 ? RLRA.current : RLRA.grand;
         return lib.walk(p.t === "mastery" ? "mastery" : p.id, RLRA._T());
       }, { n: rv.n, t: s.t, id: s.id });
       if (act && act.sel) { await page.click(act.sel, { force: true }); await page.waitForTimeout(265); continue; }
