@@ -68,7 +68,10 @@ while (guard++ < 4000) {
     if (rv.i === 8) { await clickLink(0); continue; } // skip feedback
     await clickMain(); continue;
   }
-  if (rv.v === "docs") { const b = await page.$("[data-doc]"); if (b) await b.click(); await page.waitForTimeout(200); await ev(() => RLRA._go({ v: "sim" })); continue; }
+  if (rv.v === "docs") {
+    if (out.w4docs === 1) { await page.click("[data-doc='w4']"); await page.waitForTimeout(200); out.w4docs = 2; await clickMain(); continue; }
+    const b = await page.$("[data-doc]"); if (b) await b.click(); await page.waitForTimeout(200); await ev(() => RLRA._go({ v: "sim" })); continue;
+  }
   if (rv.v === "sim") { await ev(() => RLRA._go({ v: "own" })); continue; }
   if (rv.v === "own") {
     const qs = await ev(() => RLRA.streams.challenge);
@@ -112,9 +115,10 @@ while (guard++ < 4000) {
     const s = sc.s, T = sc.T;
     if (!s) { await clickMain(); continue; }
     if (s.t === "trailer" && rv.n === 3 && !out.tools) { out.tools = 1; await ev(() => RLRA._go({ v: "docs" })); continue; }
-    if (s.t === "grm" || s.t === "cur" || s.t === "stm" || s.t === "mastery") {
+    if (s.t === "trailer" && rv.n === 4 && !out.w4docs) { out.w4docs = 1; await ev(() => RLRA._go({ v: "docs" })); continue; }
+    if (s.t === "grm" || s.t === "cur" || s.t === "stm" || s.t === "dep" || s.t === "mastery") {
       const act = await ev((p) => {
-        const lib = p.n === 3 ? RLRA.streams : p.n === 2 ? RLRA.current : RLRA.grand;
+        const lib = p.n === 4 ? RLRA.depth : p.n === 3 ? RLRA.streams : p.n === 2 ? RLRA.current : RLRA.grand;
         return lib.walk(p.t === "mastery" ? "mastery" : p.id, RLRA._T());
       }, { n: rv.n, t: s.t, id: s.id });
       if (act && act.sel) { await page.click(act.sel, { force: true }); await page.waitForTimeout(265); continue; }

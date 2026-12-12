@@ -323,9 +323,15 @@ function docs(api) {
       docArticle("Balance sheet", "January 31, 2027", "Assets " + money(b.assets) + " = Liabilities $0.00 + Equity " + money(b.equity) + ".") +
       docArticle("Ledger", "Practice", "Cash in and cash out. An owner contribution is not a sale.") +
       docArticle("Product requirements", "Grand River Paycheck Translator", "Problem, audience, features, inputs, outputs, a test case, privacy, and a monetization idea. Not a promise of sales."),
-    later: docArticle("Coming in later episodes", "Not unlocked as working files yet", "Loan Estimate · Insurance declarations · Contract · Form 1040 · Digital asset record. You will meet these documents in Weeks 4 through 8.")
+    w4: docArticle("Personal net worth", "Adult Design · Fictional", "Cash $22,000 + vehicle $12,000 + home $0 = assets $34,000. Auto loan $7,000 + other debt $2,000 = liabilities $9,000. Net worth $25,000. Vehicle equity $5,000. Home equity $0.") +
+      docArticle("Residential lease", "Grand River Apartments · Fictional", "12 months · rent $900 due on the 1st · deposit $900. Utilities and renters insurance are extra. Read every section before signing. Not a real lease.") +
+      docArticle("Mortgage Loan Estimate", "Page 1–3 · Educational reconstruction", "Sale price $160,000 · loan $150,000 · 5.50% fixed · 30 years · principal and interest $851.68 · estimated total monthly payment $1,281.68 · estimated cash to close $14,000.") +
+      docArticle("Closing Disclosure", "Awareness", "The Closing Disclosure shows the final loan and cash figures. It is not the same paper as the Loan Estimate or the monthly mortgage statement.") +
+      docArticle("Property tax statement", "Michigan practice", "Taxable value $80,000 × 37.5 mills = $3,000 a year, or $250 a month. A qualifying transfer can change the taxable value. The seller's bill is not automatically yours.") +
+      docArticle("Vehicle financing disclosure", "Fictional", "Payment $299 is 43.6% of the $686 monthly ownership cost. A $10,000 loan on an $8,000 vehicle is $2,000 of negative equity."),
+    later: docArticle("Coming in later episodes", "Not unlocked as working files yet", "Insurance declarations · Contract · Form 1040 · Digital asset record. You will meet these documents in Weeks 5 through 8.")
   };
-  const order = [["w1", "Week 1 · Employee"], ["w2", "Week 2 · Borrower"], ["w3", "Week 3 · Business owner"], ["later", "Weeks 4–8 · Coming next"]];
+  const order = [["w1", "Week 1 · Employee"], ["w2", "Week 2 · Borrower"], ["w3", "Week 3 · Business owner"], ["w4", "Week 4 · Owner and resident"], ["later", "Weeks 5–8 · Coming next"]];
   const open = api.T.doc || "w3";
   const body = order.map(function (c) {
     return '<button type="button" class="opt" data-doc="' + c[0] + '" aria-pressed="' + (open === c[0]) + '"><b>' + c[1] + "</b></button>" + (open === c[0] ? cards[c[0]] : "");

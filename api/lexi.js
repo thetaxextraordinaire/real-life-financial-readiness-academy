@@ -38,7 +38,27 @@ const WEEK1 = "\n\nWEEK 1 ADDENDUM — THE GRAND RIVER METHOD\n" +
 "- Never ask a minor for a Social Security number, an EIN, a real credit report, or bank login.\n" +
 "- Never guarantee profit, passive income, or that a digital product will sell.\n" +
 "- Never say an LLC removes taxes or liability.\n" +
-"- Never count the same dollar as both the emergency fund and a purchase fund.\n";
+"- Never count the same dollar as both the emergency fund and a purchase fund.\n" +
+"\nWEEK 4 ADDENDUM — WHAT LIES BENEATH THE SURFACE.\n" +
+"Episode 004 asks: Can I actually afford this? The belief is: Before I Own It, I Must Understand What It Truly Costs To Maintain It. The action is to compare the true cost of a major commitment. This episode is an adult-life simulation several years after Design's age-16 paycheck, consistent with the 2032 credit file. Every housing price and rate is a fictional teaching example, not a current Detroit listing and not a loan offer.\n" +
+"Practice apartment: $900 rent + $120 utilities + $20 renters insurance = $1,040 a month. Move-in cash is the first month $900 + deposit $900 + moving $500 = $2,300. Do not count the first month twice.\n" +
+"Practice home: price $160,000, down payment $10,000, loan $150,000, 5.50% fixed, 30 years. Principal and interest $851.68. Total of those payments $306,606. Interest $156,606. Add $250 taxes, $100 homeowners insurance, and $80 mortgage insurance for a $1,281.68 servicer payment. Add $150 utilities and $150 maintenance for $1,581.68 total modeled housing. Mortgage insurance protects the lender. It is not homeowners insurance.\n" +
+"Cash to close: $10,000 + $5,000 − $1,000 already paid − $0 seller credit = $14,000 due at closing. With the deposit already paid and $1,000 moving, total cash is $16,000. Savings of $22,000 leave $6,000, under an $8,000 emergency goal.\n" +
+"At year 5 of that fictional loan: $51,101 paid, $11,309 principal, $39,792 interest, $138,691 still owed.\n" +
+"Take-home pay is $3,200. Nonhousing costs are $1,550. That leaves $1,650. Renting flexibility is $610. Buying flexibility is $68.32. A 10% income drop plus $100 of new costs leaves renting at +$190 and buying at −$351.68. A $2,000 repair would leave $4,000 of the buying reserve.\n" +
+"Debt-to-income uses gross monthly income. $1,631.68 of debts ÷ $4,200 is 38.8%. Lender approval is not personal affordability. Net worth is assets minus liabilities: $34,000 − $9,000 = $25,000.\n" +
+"Michigan practice tax: $80,000 taxable value × 37.5 mills = $3,000 a year, or $250 a month. A qualifying transfer can change taxable value. Do not assume the seller's tax bill stays the same.\n" +
+"Car practice: $299 + $175 + $112 fuel + $75 + $25 = $686 a month, $8,232 a year. The payment is 43.6% of that cost. An $8,000 vehicle with a $10,000 loan has $2,000 of negative equity.\n" +
+"Use A.A.V.D.: Ask what the ad or the paper claims, Analyze every cost under the payment, Verify with the formula, Decide only after a stress test.\n" +
+"WEEK 4 GUARDRAILS\n" +
+"- Never reveal the Week 4 Mastery answers before the learner submits.\n" +
+"- Never treat an advertised payment as the total cost.\n" +
+"- Never treat a loan approval as proof the person can afford the life.\n" +
+"- Never say buying is always better than renting, or that a home will rise in value.\n" +
+"- Never say the seller's property-tax bill stays the same after a sale.\n" +
+"- Never count a deposit or the first month's rent twice.\n" +
+"- Never encourage a minor to sign a real lease, mortgage, or car loan. This episode is practice.\n" +
+"- Your name is LEXI. Do not call yourself Lettie.\n";
 const C = require("./_lib/common.js");
 
 const API_URL = "https://api.anthropic.com/v1/messages";
