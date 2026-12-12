@@ -750,7 +750,7 @@ function buildWeek(n) {
   const w = R.weeks[n - 1], out = [{ t: "titlecard" }];
   if (n > 1) out.push({ t: "recap" });
   out.push({ t: "power" });
-  w.snips.forEach((s, j) => { expandTools(s).forEach((sc) => out.push(sc)); const nx = w.snips[j + 1]; if (w.n > 5 && s.no === 13 && !(nx && nx.no === 13)) out.push({ t: "stage", no: 13, title: "Your life stage" }); });
+  w.snips.forEach((s, j) => { expandTools(s).forEach((sc) => out.push(sc)); const nx = w.snips[j + 1]; if (w.n > 6 && s.no === 13 && !(nx && nx.no === 13)) out.push({ t: "stage", no: 13, title: "Your life stage" }); });
   out.push({ t: "trailer" }, { t: "fb" });
   return out;
 }
@@ -1053,10 +1053,11 @@ SCENES.cur = (sc, ctx, X) => Object.assign(X.base, R.currentView(sc.id, grmApi(X
 SCENES.stm = (sc, ctx, X) => Object.assign(X.base, R.streamsView(sc.id, grmApi(X, 3)));
 SCENES.dep = (sc, ctx, X) => Object.assign(X.base, R.depthView(sc.id, grmApi(X, 4)));
 SCENES.lev = (sc, ctx, X) => Object.assign(X.base, R.leveeView(sc.id, grmApi(X, 5)));
+SCENES.brg = (sc, ctx, X) => Object.assign(X.base, R.bridgeView(sc.id, grmApi(X, 6)));
 SCENES.mastery = (sc, ctx, X) => {
   const n = X.w && X.w.n;
   const api = grmApi(X, n || 1);
-  const view = n === 5 ? R.leveeView("mastery", api) : n === 4 ? R.depthView("mastery", api) : n === 3 ? R.streamsView("mastery", api) : n === 2 ? R.currentView("mastery", api) : R.grmView("mastery", api);
+  const view = n === 6 ? R.bridgeView("mastery", api) : n === 5 ? R.leveeView("mastery", api) : n === 4 ? R.depthView("mastery", api) : n === 3 ? R.streamsView("mastery", api) : n === 2 ? R.currentView("mastery", api) : R.grmView("mastery", api);
   return Object.assign(X.base, view);
 };
 function grmApi(X, week) {

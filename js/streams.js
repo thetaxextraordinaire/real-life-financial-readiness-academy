@@ -339,9 +339,17 @@ function docs(api) {
       docArticle("Patient advocate designation", "Michigan health care", "Names who can speak about care if you cannot. It is not a financial power of attorney.") +
       docArticle("Will and trust awareness", "Not a filed document", "A will gives instructions. A trust is a different container. An inventory is not an enforceable will. The full lesson is the Estate Planning bonus.") +
       docArticle("Digital asset inventory", "Practice checklist", "Multifactor authentication and a backup you can recover. One device with no backup is not a plan."),
-    later: docArticle("Coming in later episodes", "Not unlocked as working files yet", "Contract · Form 1040 · The rest of the digital build. You will meet these in Weeks 6 through 8.")
+    w6: docArticle("Technology agreement", "NOT FOR SIGNATURE", "Grand River Solutions LLC. Maximum $10,000: $1,000 at signing, $4,000 at acceptance, $5,000 after 12 months. Ownership can move at signing. Revisions are unlimited. Exclusivity is 24 months.") +
+      docArticle("Employment offer", "Grand River Engineering · Fictional", "$52,000 a year, paid biweekly, up to $5,000 bonus, 15 PTO days, Detroit, an IP clause, and a 5-day deadline. Up to is not a promise.") +
+      docArticle("Employee or contractor", "Awareness", "Employee example: $25 × 40 × 52 = $52,000. Contractor example: $57,600 revenue − $10,000 costs = $47,600, about $24.79 an hour. No 1099 does not erase reportable income.") +
+      docArticle("NIL and sponsorship", "Fictional student-athlete", "$5,000 gross − $500 agent − $600 costs = $3,900 before a reserve. No school logos. No pay tied to points. Disclose a paid post. Check MHSAA and NCAA before a real deal.") +
+      docArticle("IP assignment and license", "Teaching labels", "An assignment transfers rights. An exclusive license blocks others for a time. A nonexclusive license can leave ownership with the maker.") +
+      docArticle("Confidentiality", "Clause 19", "Private information stays private. A hallway promise may not change the written deal.") +
+      docArticle("Opportunity decision", "Practice report", "Profit is pay minus costs. $10,000 − $3,800 = $6,200, or $31 an hour at 200 hours. Cash can be short before the big payment.") +
+      docArticle("Digital asset QA", "Training build", "10 × $15.50 should be $155. A build that shows $150 failed. An unrun test is not a pass."),
+    later: docArticle("Coming in later episodes", "Not unlocked as working files yet", "Form 1040 and the rest of the tax story, then the larger digital build. You will meet these in Weeks 7 and 8.")
   };
-  const order = [["w1", "Week 1 · Employee"], ["w2", "Week 2 · Borrower"], ["w3", "Week 3 · Business owner"], ["w4", "Week 4 · Owner and resident"], ["w5", "Week 5 · Protection"], ["later", "Weeks 6–8 · Coming next"]];
+  const order = [["w1", "Week 1 · Employee"], ["w2", "Week 2 · Borrower"], ["w3", "Week 3 · Business owner"], ["w4", "Week 4 · Owner and resident"], ["w5", "Week 5 · Protection"], ["w6", "Week 6 · The offer"], ["later", "Weeks 7–8 · Coming next"]];
   const open = api.T.doc || "w3";
   const body = order.map(function (c) {
     return '<button type="button" class="opt" data-doc="' + c[0] + '" aria-pressed="' + (open === c[0]) + '"><b>' + c[1] + "</b></button>" + (open === c[0] ? cards[c[0]] : "");
