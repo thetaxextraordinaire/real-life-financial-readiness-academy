@@ -750,7 +750,7 @@ function buildWeek(n) {
   const w = R.weeks[n - 1], out = [{ t: "titlecard" }];
   if (n > 1) out.push({ t: "recap" });
   out.push({ t: "power" });
-  w.snips.forEach((s, j) => { expandTools(s).forEach((sc) => out.push(sc)); const nx = w.snips[j + 1]; if (w.n !== 1 && s.no === 13 && !(nx && nx.no === 13)) out.push({ t: "stage", no: 13, title: "Your life stage" }); });
+  w.snips.forEach((s, j) => { expandTools(s).forEach((sc) => out.push(sc)); const nx = w.snips[j + 1]; if (w.n > 2 && s.no === 13 && !(nx && nx.no === 13)) out.push({ t: "stage", no: 13, title: "Your life stage" }); });
   out.push({ t: "trailer" }, { t: "fb" });
   return out;
 }
@@ -1048,15 +1048,13 @@ SCENES.challenge = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, ba
 SCENES.stage = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const g = group(), g16 = R.ageGroupOf(S.age || 18), ss = R.stageScenes[w.n][g.id], o = T.pick;
       return Object.assign(base, { env: "bridge", kicker: ep + " · Build the Legacy · Your life stage", html: "<h1>Ages " + ageL(S.age || 18) + ": " + esc(R.stageTitles[S.age || 18]) + '</h1><p class="note">Ages ' + g16[0] + "–" + (g16[0] === 88 ? "93+" : g16[1]) + " focus: " + esc(g16[2]) + "</p>" + (R.week16 && R.week16[w.n] ? '<p class="note"><b>Week ' + w.n + " at your stage:</b> " + esc(R.week16[w.n][R.ageGroups16.indexOf(g16)] || "") + "</p>" : "") + "<p>" + esc(R.groupHooks[g.id]) + "</p><p>" + fill(esc(ss.story)) + "</p>" + opts(ss.choices.map((c) => esc(c.t)), o) + (o != null ? '<div class="res">' + tagHtml(ss.choices[o].tag) + "<p>" + esc(ss.choices[o].r) + "</p></div>" : "") + '<p class="instr">Make the call at your life stage.</p>', main: { label: "Next", disabled: o == null, fn: () => { S.life[w.n] = o; save(); next(); } }, links: o != null ? [{ label: "Try the other choice", fn: () => { T.pick = 1 - o; render(); } }] : [], bind: (root) => onOpt(root, (j) => { T.pick = j; render(); }) }); };
 SCENES.finale = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { env: "night", kicker: ep + " · Proceed · Snippet 18", html: '<div class="flip">' + keySvg() + "<h1>" + esc(w.deliverable) + '</h1><p>Added to your Personal Legacy Yearbook, Week ' + w.n + ' chapter.</p></div>' + playbookHtml(w) + "<h2>" + esc(sc.title) + "</h2>" + dialogue(w.cliff) + '<p class="tbc">To be continued…</p>', main: { label: "Coming Next", fn: () => { addYb("w" + w.n); next(); } } }); };
-SCENES.grm = (sc, ctx, X) => {
-  const api = grmApi(X);
-  const view = R.grmView(sc.id, api);
-  return Object.assign(X.base, view);
-};
-SCENES.mastery = (sc, ctx, X) => Object.assign(X.base, R.grmView("mastery", grmApi(X)));
-function grmApi(X) {
+SCENES.grm = (sc, ctx, X) => Object.assign(X.base, R.grmView(sc.id, grmApi(X)));
+SCENES.cur = (sc, ctx, X) => Object.assign(X.base, R.currentView(sc.id, grmApi(X, 2)));
+SCENES.mastery = (sc, ctx, X) => Object.assign(X.base, (X.w && X.w.n === 2 ? R.currentView("mastery", grmApi(X, 2)) : R.grmView("mastery", grmApi(X))));
+function grmApi(X, week) {
+  const n = week || (X.w && X.w.n) || 1;
   return { T: T, S: S, save: save, render: render, esc: esc, say: say, pic: pic, next: X.next, key: X.key, today: today, addYb: addYb, enableMain: enableMain,
-    goChapter: (id) => { const list = buildWeek(1), i = list.findIndex((s) => s.id === id); if (i >= 0) go({ v: "wk", n: 1, i: i }); } };
+    goChapter: (id, wk) => { const w = wk || n; const list = buildWeek(w), i = list.findIndex((s) => s.id === id); if (i >= 0) go({ v: "wk", n: w, i: i }); } };
 }
 SCENES.trailer = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const nt = w.n < 8 ? R.weeks[w.n].ep + ": " + R.weeks[w.n].title : "Graduation: Ownership and Legacy — The End Is Only the Beginning"; return trailerScreen(w.trailer, nt, "Finish the episode", () => { wkW(w.n).done = true; save(); next(); }); };
 SCENES.fb = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return feedbackScreen(ep, () => go({ v: "home" })); };

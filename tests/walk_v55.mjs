@@ -99,8 +99,11 @@ while (guard++ < 4000) {
     const sc = await ev((rv) => { const T = RLRA._T(); const s = rv.v === "wk" ? RLRA._buildWeek(rv.n)[rv.i] : RLRA._expandList(RLRA.bonuses.find((b) => b.id === rv.id).scenes)[rv.i]; return { s, T: JSON.parse(JSON.stringify(T)) }; }, rv);
     const s = sc.s, T = sc.T;
     if (!s) { await clickMain(); continue; }
-    if (s.t === "grm" || s.t === "mastery") {
-      const act = await ev((s) => RLRA.grand.walk(s.t === "mastery" ? "mastery" : s.id, RLRA._T()), s);
+    if (s.t === "grm" || s.t === "cur" || s.t === "mastery") {
+      const act = await ev((p) => {
+        const lib = p.n === 2 ? RLRA.current : RLRA.grand;
+        return lib.walk(p.t === "mastery" ? "mastery" : p.id, RLRA._T());
+      }, { n: rv.n, t: s.t, id: s.id });
       if (act && act.sel) { await page.click(act.sel, { force: true }); await page.waitForTimeout(265); continue; }
       if (act && act.fill) { await page.fill(act.fill, act.value); await page.waitForTimeout(120); continue; }
       await clickMain(); continue;
