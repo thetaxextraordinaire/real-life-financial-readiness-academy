@@ -347,9 +347,18 @@ function docs(api) {
       docArticle("Confidentiality", "Clause 19", "Private information stays private. A hallway promise may not change the written deal.") +
       docArticle("Opportunity decision", "Practice report", "Profit is pay minus costs. $10,000 − $3,800 = $6,200, or $31 an hour at 200 hours. Cash can be short before the big payment.") +
       docArticle("Digital asset QA", "Training build", "10 × $15.50 should be $155. A build that shows $150 failed. An unrun test is not a pass."),
-    later: docArticle("Coming in later episodes", "Not unlocked as working files yet", "Form 1040 and the rest of the tax story, then the larger digital build. You will meet these in Weeks 7 and 8.")
+    w7: docArticle("Form W-2", "2025 teaching copy", "Box 1 wages $48,000. Box 2 federal withholding $3,500. Social Security tax $2,976. Medicare tax $696. Michigan $1,900. Detroit $1,100.") +
+      docArticle("Form W-4", "Practice steps", "Steps 1 through 5 tell an employer about withholding. Extra withholding of $25 on 26 paychecks is $650 for the year. This is not advice about what you should claim.") +
+      docArticle("Form W-9, 1099-NEC, and 1099-K", "Do not double-count", "A W-9 gives a payer the details they ask for. A 1099-NEC and a 1099-K can mention the same $10,000. Count that payment once.") +
+      docArticle("Schedule C", "Grand River Digital Solutions", "Gross receipts $10,000. Expenses $3,800. Line 31 net profit $6,200.") +
+      docArticle("Schedule SE", "2025 regular method", "92.35% of $6,200 is $5,725.70. Social Security $709.99. Medicare $166.05. Self-employment tax $876.03. Half is $438.02. The Form 1040 in this lesson uses whole dollars: $876 and $438.") +
+      docArticle("Schedules 1, 2, and A, and Form 8995", "Awareness", "Schedule 1 can carry the business profit and the half of self-employment tax. Schedule 2 can carry the self-employment tax. Schedule A is itemized deductions. Form 8995 is one place a qualified business income deduction can show up. This lesson uses the standard deduction, not Schedule A.") +
+      docArticle("Form 1040", "2025 · Two pages", "Total income $54,200. AGI $53,762. Taxable income $36,860. Income tax from the table $4,187. Total tax $5,063. Payments $4,500. Balance due $563. An IRS digital-asset question is not the same as this Academy's digital product.") +
+      docArticle("Form 1040-ES", "Pay as you go", "Estimated payments in this story are $1,000. A $1,000 illustration is not your personal required payment.") +
+      docArticle("Michigan MI-1040 and Detroit Form 5118", "Practice rates", "4.25% of $40,000 is $1,700 for Michigan. A Detroit resident at 2.4% is $960. A nonresident at 1.2% is $480. Check the live forms before a real return."),
+    later: docArticle("Coming in the last episode", "Not unlocked as a working build yet", "Week 8 turns the tool into something you can test with a real user in the story: a product, a class, or a license.")
   };
-  const order = [["w1", "Week 1 · Employee"], ["w2", "Week 2 · Borrower"], ["w3", "Week 3 · Business owner"], ["w4", "Week 4 · Owner and resident"], ["w5", "Week 5 · Protection"], ["w6", "Week 6 · The offer"], ["later", "Weeks 7–8 · Coming next"]];
+  const order = [["w1", "Week 1 · Employee"], ["w2", "Week 2 · Borrower"], ["w3", "Week 3 · Business owner"], ["w4", "Week 4 · Owner and resident"], ["w5", "Week 5 · Protection"], ["w6", "Week 6 · The offer"], ["w7", "Week 7 · Taxes"], ["later", "Week 8 · Coming next"]];
   const open = api.T.doc || "w3";
   const body = order.map(function (c) {
     return '<button type="button" class="opt" data-doc="' + c[0] + '" aria-pressed="' + (open === c[0]) + '"><b>' + c[1] + "</b></button>" + (open === c[0] ? cards[c[0]] : "");
