@@ -1,4 +1,4 @@
-/* RLRA tryout engine. Static, no server, no accounts. Progress saved on this device (localStorage). */
+/* RLRA engine. The adult signs in with a magic link. Progress is saved per learner and kept on this device too. */
 (function () {
 "use strict";
 const R = window.RLRA, C = R.config, $m = R.money;
@@ -6,7 +6,7 @@ const app = document.getElementById("app");
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ST = R.store, SC = R.score, MO = R.motion, today = ST.today, log = R.log;
 const loaded = ST.load(); let S = loaded.state; let NOTICE = loaded.notice, noticeKey = "", SYNCED = [];
-const save = () => ST.save(S);
+const save = () => { ST.save(S); if (R.account) R.account.onSave(S); };
 let T = {}; let curKey = "";
 const group = () => R.groups.find((g) => g.ages.includes(S.age)) || R.groups[0];
 const ageL = (a) => esc(R.ageLabel(a) || "");
@@ -38,7 +38,7 @@ function toggleSound() { S.sound = !S.sound; save(); if (S.sound) R.audio.start(
 const SND_ON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9.5h4l5-4v13l-5-4H3z" fill="currentColor"/><path class="sw" d="M15.5 9c1.2 1.2 1.2 4.8 0 6M18 6.5c2.6 2.8 2.6 8.2 0 11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 const SND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9.5h4l5-4v13l-5-4H3z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 function header(title) {
-  return '<header class="top"><button class="nav" data-top="back" aria-label="Back">← Back</button><button class="nav" data-top="home" aria-label="Home">⌂ Home</button><div class="ttl">' + esc(title || "Real Life Readiness Academy") + '</div>' +
+  return '<header class="top"><button class="nav" data-top="back" aria-label="Back">← Back</button><button class="nav" data-top="home" aria-label="Home">⌂ Home</button><button class="nav" data-top="docs" aria-label="Financial Document Library">Docs</button><div class="ttl">' + esc(title || "Real Life Readiness Academy") + '</div>' +
     '<button class="icon snd" data-top="sound" aria-pressed="' + !!S.sound + '" aria-label="' + (S.sound ? "Sound is on. Turn it off" : "Sound is off. Turn it on") + '" title="Sound">' + (S.sound ? SND_ON : SND_OFF) + '</button>' +
     '<button class="icon" data-top="large" aria-pressed="' + !!S.large + '" aria-label="Bigger Text">Aa</button><button class="icon" data-top="help" aria-label="Ask LEXI for help">?</button></header>';
 }
@@ -76,15 +76,40 @@ function recovery() {
   const h = app.querySelector("h1"); if (h) h.focus();
 }
 const introTimers = [];
+function clearHoistedSheets() {
+  document.querySelectorAll("body > .sheet, body > .sheet-back").forEach((el) => el.remove());
+}
+function hoistSheets() {
+  document.querySelectorAll("#app .sheet-back, #app .sheet").forEach((el) => document.body.appendChild(el));
+}
+function syncSheetLock() {
+  const open = !!document.querySelector(".sheet");
+  const body = document.body;
+  if (open) {
+    if (!body.classList.contains("sheet-lock")) {
+      body.dataset.lockY = String(window.scrollY || 0);
+      body.classList.add("sheet-lock");
+      body.style.top = "-" + body.dataset.lockY + "px";
+    }
+  } else if (body.classList.contains("sheet-lock")) {
+    const y = parseInt(body.dataset.lockY || "0", 10) || 0;
+    body.classList.remove("sheet-lock");
+    body.style.top = "";
+    delete body.dataset.lockY;
+    window.scrollTo(0, y);
+  }
+}
 function renderUnsafe() {
+  clearHoistedSheets();
   document.documentElement.classList.toggle("large", !!S.large);
   document.documentElement.classList.toggle("rm", !!S.rm);
   if (!S.discOK && S.route.v !== "disc" && S.route.v !== "about") S.route = { v: "disc" };
-  const key = JSON.stringify(S.route), changed = key !== curKey;
+  const gate = (S.discOK && R.account && !window.RLRA_GUEST) ? R.account.screen() : null;
+  const key = gate ? ("account:" + (gate.kicker || "") + ":" + (gate.title || "")) : JSON.stringify(S.route), changed = key !== curKey;
   const keepFocus = changed ? null : focusSel(document.activeElement);
   if (changed) { T = {}; introTimers.forEach(clearTimeout); introTimers.length = 0; if (curKey) MO.leave(app); curKey = key; }
   const fn = SCREENS[S.route.v] || SCREENS.home;
-  SCR = fn(S.route) || SCREENS.home({});
+  SCR = gate || fn(S.route) || SCREENS.home({});
   const sc = SCR;
   document.title = (sc.title ? sc.title + " | " : "") + "Real Life Readiness Academy";
   let h = header(sc.title);
@@ -94,7 +119,7 @@ function renderUnsafe() {
     if (sc.titlecard) h += sc.titlecard;
     if (sc.html != null) {
       h += '<section class="card' + (changed ? " enter" : "") + '">' + (sc.kicker ? '<span class="kicker">' + esc(sc.kicker) + "</span>" : "") + (sc.tools ? payToolsHtml(sc.tools) : "") + sc.html;
-      if (sc.main) h += '<button id="mainBtn" class="main' + (sc.main.gold ? " gold" : "") + '"' + (sc.main.disabled ? " disabled" : "") + ">" + esc(sc.main.label) + "</button>";
+      if (sc.main) h += '<button id="mainBtn" class="main' + (sc.main.gold ? " gold" : "") + '"' + (sc.main.disabled ? " disabled" : "") + (sc.main.need ? ' data-need="' + esc(sc.main.need) + '"' : "") + ">" + esc(sc.main.label) + "</button>";
       (sc.links || []).forEach((l, i) => { h += '<button class="link" data-link="' + i + '">' + esc(l.label) + "</button>"; });
       h += "</section>";
     }
@@ -109,19 +134,23 @@ function renderUnsafe() {
     if (a === "sound") toggleSound();
     else if (a === "large") { S.large = !S.large; save(); render(); }
     else if (!tapOk()) return;
-    else if (a === "back") back(); else if (a === "home") go({ v: "home" });
+    else if (a === "back") back(); else if (a === "home") go({ v: "home" }); else if (a === "docs") go({ v: "docs" });
     else if (a === "help") go({ v: "help" }); else if (a === "about") go({ v: "about" });
   });
   const mb = document.getElementById("mainBtn"); if (mb && sc.main) mb.onclick = () => { if (tapOk()) sc.main.fn(); };
   app.querySelectorAll("[data-link]").forEach((b) => b.onclick = () => { if (tapOk()) sc.links[+b.dataset.link].fn(); });
   if (sc.bind) sc.bind(app);
   if (sc.tools) bindPayTools(app);
-  /* B-13: keep the keyboard and screen-reader place */
-  if (changed) {
+  hoistSheets();
+  fitPay(document);
+  const sheetOpen = !!document.querySelector(".sheet");
+  syncSheetLock();
+  /* B-13: keep the keyboard and screen-reader place. A document sheet keeps its own focus. */
+  if (!sheetOpen && changed) {
     const hd = app.querySelector(".card h1, .card h2, .titlecard h1, .intro .cap, h1");
     if (hd) { if (!hd.hasAttribute("tabindex")) hd.setAttribute("tabindex", "-1"); try { hd.focus({ preventScroll: true }); } catch (e) { hd.focus(); } }
     const st = document.getElementById("sr-status"); if (st) st.textContent = (sc.title || "") + (hd && hd.textContent && hd.textContent !== sc.title ? ". " + hd.textContent.trim().slice(0, 140) : "");
-  } else if (keepFocus) { const el = app.querySelector(keepFocus); if (el) try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
+  } else if (!sheetOpen && keepFocus) { const el = app.querySelector(keepFocus); if (el) try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
   MO.afterRender(app, changed, key);
 }
 function opts(list, picked, multi) { return '<div class="opts" role="group">' + list.map((o, i) => '<button class="opt" data-opt="' + i + '" aria-pressed="' + (multi ? (picked || []).includes(i) : picked === i) + '">' + o + "</button>").join("") + "</div>"; }
@@ -387,16 +416,26 @@ function fitPay(root) {
     if (!view || !card) return;
     const apply = (zoom) => {
       card.style.transform = "none";
+      card.style.marginRight = "";
       const natural = card.offsetWidth || 720;
-      const scale = zoom ? 1 : Math.min(1, (view.clientWidth || natural) / natural);
-      card.style.transform = "scale(" + scale + ")";
-      view.style.height = Math.ceil((card.scrollHeight || card.offsetHeight) * scale) + "px";
-      view.style.overflow = zoom ? "auto" : "hidden";
-      if (btn) { btn.textContent = zoom ? "Fit to screen" : "Zoom in"; btn.setAttribute("aria-pressed", zoom ? "true" : "false"); }
+      const avail = view.clientWidth || natural;
+      const scale = zoom ? 1 : Math.min(1, avail / natural);
+      card.style.transformOrigin = "top left";
+      card.style.transform = scale === 1 ? "none" : "scale(" + scale + ")";
+      card.style.marginRight = scale === 1 ? "" : (-(natural * (1 - scale))) + "px";
+      view.style.height = scale === 1 ? "auto" : Math.ceil((card.offsetHeight || card.scrollHeight) * scale) + "px";
+      view.style.overflow = "visible";
+      if (btn) { btn.textContent = zoom ? "Fit to screen" : "Zoom in"; btn.setAttribute("aria-pressed", zoom ? "true" : "false"); btn.setAttribute("aria-label", zoom ? "Fit the document to the screen" : "Zoom the document"); }
       fit.dataset.zoom = zoom ? "1" : "0";
     };
+    fit._apply = apply;
     apply(fit.dataset.zoom === "1");
+    if (!view.clientWidth) requestAnimationFrame(() => apply(fit.dataset.zoom === "1"));
     if (btn && !btn.dataset.bound) { btn.dataset.bound = "1"; btn.onclick = () => apply(fit.dataset.zoom !== "1"); }
+    if (!window.__payRefit) {
+      window.__payRefit = () => document.querySelectorAll(".pay-fit").forEach((el) => { if (el._apply) el._apply(el.dataset.zoom === "1"); });
+      window.addEventListener("resize", window.__payRefit);
+    }
     if (!view.dataset.pinch) {
       view.dataset.pinch = "1";
       let start = 0;
@@ -478,11 +517,11 @@ function payToolsHtml(spec) {
   if (open !== "calc" && open !== "stub") return pills;
   const title = open === "calc" ? "Calculator" : "Pay stub";
   const body = open === "calc" ? calcPad() + '<p class="note">The calculator does not fill in or check your answer.</p>' : payStubHtml({ id: spec.reveal ? ((spec.stub && (spec.stub.spot || spec.stub.hide)) || "all") : "all" }, spec.stub || {});
-  return pills + '<div class="sheet-back" data-tool-close="1"></div><div class="sheet tool-sheet" id="toolSheet" role="dialog" aria-modal="true" aria-labelledby="toolTitle" tabindex="-1"><div class="sheet-bar"><h2 id="toolTitle">' + title + '</h2><button type="button" class="tool" id="toolClose" aria-label="Close the ' + title.toLowerCase() + '">Close</button></div>' + body + "</div>";
+  return pills + '<div class="sheet-back" data-tool-close="1"></div><div class="sheet tool-sheet" id="toolSheet" role="dialog" aria-modal="true" aria-labelledby="toolTitle" tabindex="-1"><div class="sheet-bar"><h2 id="toolTitle">' + title + '</h2><button type="button" class="sheet-close" id="toolClose" aria-label="Close the ' + title.toLowerCase() + '">Close</button></div><div class="sheet-body">' + body + "</div></div>";
 }
 function bindPayTools(root) {
-  const open = (which) => { const y = window.scrollY; T.tool = which; T.toolFrom = which === "calc" ? "toolCalc" : "toolStub"; render(); window.scrollTo(0, y); };
-  const shut = () => { const y = window.scrollY, id = T.toolFrom || "toolCalc"; T.tool = 0; render(); window.scrollTo(0, y); const b = document.getElementById(id); if (b) b.focus(); };
+  const open = (which) => { T.tool = which; T.toolFrom = which === "calc" ? "toolCalc" : "toolStub"; render(); };
+  const shut = () => { const id = T.toolFrom || "toolCalc"; T.tool = 0; render(); const b = document.getElementById(id); if (b) b.focus(); };
   const c = root.querySelector("#toolCalc"), s = root.querySelector("#toolStub");
   if (c) c.onclick = () => open("calc");
   if (s) s.onclick = () => open("stub");
@@ -525,7 +564,7 @@ function aidHtml(it) {
   const stub = questionStub(it);
   let h = "";
   if (stub) h += '<details class="stub-fold" open><summary>See the pay stub</summary>' + qStubHtml(stub, false) + "</details>";
-  if (needsCalc(it) && !payToolsOn) h += '<button type="button" class="link" id="calcOpen">Calculator</button>' + (T.calc ? '<div class="sheet calc-sheet" role="dialog" aria-modal="true" aria-label="Calculator" tabindex="-1"><button type="button" class="link" id="calcClose">Close</button>' + calcPad() + "</div>" : "");
+  if (needsCalc(it) && !payToolsOn) h += '<button type="button" class="link" id="calcOpen">Calculator</button>' + (T.calc ? '<div class="sheet-back" data-calc-close="1"></div><div class="sheet calc-sheet" role="dialog" aria-modal="true" aria-labelledby="calcTitle" tabindex="-1"><div class="sheet-bar"><h2 id="calcTitle">Calculator</h2><button type="button" class="sheet-close" id="calcClose" aria-label="Close the calculator">Close</button></div><div class="sheet-body">' + calcPad() + "</div></div>" : "");
   return h;
 }
 function bindAids(root) {
@@ -533,6 +572,7 @@ function bindAids(root) {
   if (open) open.onclick = () => { T.calc = 1; render(); };
   const close = root.querySelector("#calcClose");
   if (close) close.onclick = () => { T.calc = 0; render(); };
+  root.querySelectorAll("[data-calc-close]").forEach((el) => { el.onclick = () => { T.calc = 0; render(); }; });
   bindPad(root);
   fitPay(root);
   const sheet = root.querySelector(".calc-sheet");
@@ -555,37 +595,28 @@ function bindAids(root) {
 }
 function payStubLesson(done) {
   const i = Math.min(T.ps || 0, STUB_STEPS.length - 1), step = STUB_STEPS[i], last = i === STUB_STEPS.length - 1;
-  const rm = S.rm || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const badges = { period: 1, gross: 2, ytd: 3, net: 4, fed: 5, ss: 6, med: 7, state: 8 };
+  const want = step.id === "find" ? "net" : (step.id === "all" || step.id === "recap" ? "" : step.id);
+  const got = !want || T.psHit === want;
   let html = pic("lexi", "sm") + "<h1>" + esc(step.h) + "</h1>";
-  if (step.id !== "recap") html += payStubHtml(step);
+  if (step.id !== "recap") html += phoneStubHtml();
   else html += '<div class="ps-eq" role="group" aria-label="800 dollars minus 160 dollars equals 640 dollars"><span>Gross<br><b>$800</b></span><span aria-hidden="true">−</span><span>Deductions<br><b>$160</b></span><span aria-hidden="true">=</span><span>Net<br><b>$640</b></span></div>';
-  html += say("LEXI", "\"" + esc(T.psMsg || step.say) + "\"");
-  if (step.id !== "all" && badges[step.id]) html += '<p class="ps-num" aria-hidden="true">' + badges[step.id] + "</p>";
-  const go = () => { T.psMsg = ""; if (last) done(); else { T.ps = i + 1; render(); } };
+  html += say("LEXI", "\"" + esc(step.say) + "\"");
+  if (T.psMsg) html += say("LEXI", "\"" + esc(T.psMsg) + "\"");
+  if (want) html += '<p class="instr">Tap that line.</p>';
+  const go = () => { if (want && T.psHit !== want) return; T.psMsg = ""; T.psHit = ""; if (last) done(); else { T.ps = i + 1; render(); } };
   return { title: "How to read a pay stub", env: "dam", kicker: "Pay stub", html,
-    main: { label: last ? "Continue" : "Next", fn: go },
+    main: { label: last ? "Continue" : "Next", disabled: !got, need: got ? "" : want, fn: go },
     links: [{ label: "Pay stub words", fn: () => go({ v: "gloss", w: 1 }) }],
     bind: (root) => {
       const live = document.getElementById("sr-status");
-      if (live) live.textContent = step.h + ". " + (T.psMsg || step.say);
-      root.querySelectorAll("[data-ps]").forEach((el) => {
-        const id = el.getAttribute("data-ps");
-        if (badges[id] && (step.id === "all" || step.id === id || step.id === "find")) {
-          let b = el.querySelector(".ps-badge");
-          if (!b) { b = document.createElement("span"); b.className = "ps-badge"; b.setAttribute("aria-hidden", "true"); el.prepend(b); }
-          b.textContent = badges[id];
-          if (step.id === id && !rm) b.classList.add("ps-pulse");
-        }
-        if (step.id === "find") {
-          el.setAttribute("tabindex", "0");
-          el.setAttribute("role", "button");
-          const hit = () => { T.psMsg = id === "net" ? "Yes. Net income is the money you take home." : "Not that part. Take-home pay is net income."; render(); };
-          el.onclick = hit;
-          el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hit(); } };
-        }
+      if (live) live.textContent = step.h + ". " + step.say;
+      if (want && got) root.querySelectorAll('[data-line="' + want + '"]').forEach((el) => el.classList.add("found"));
+      if (!want) return;
+      bindDocTap(root, null, (id) => {
+        if (id === want) { T.psHit = id; T.psMsg = step.id === "find" ? "Yes. That is the money you take home." : "Yes. That is the line."; }
+        else { T.psHit = ""; T.psMsg = "Not that line. Look again."; }
+        render();
       });
-      fitPay(root);
     } };
 }
 SCREENS.stub = () => payStubLesson(() => back());
@@ -691,18 +722,18 @@ SCREENS.home = () => {
   const bon = R.bonuses.map((b) => { const o = S.unlockAll || !!(S.weeks[b.after] && S.weeks[b.after].done); return '<button class="stop' + (S.bonus[b.id] ? " done" : "") + (o ? "" : " lock") + '"' + (o ? " data-go='" + JSON.stringify({ v: "bonus", id: b.id, i: 0 }) + "'" : " disabled") + '><span class="dot">B</span><span><b>' + esc(b.num + " · " + b.title) + "</b><small>" + esc(b.topic) + " · " + (o ? esc(b.deliverable) : "Opens after Week " + b.after) + '</small><small class="val">Included with the Academy · $46 if bought alone ($' + b.value + " value)</small></span></button>"; }).join("");
   return { title: "Home · Your river map", env: "river", kicker: "Home", html: pic("lexi", "sm") + "<h1>" + (S.name ? "Welcome back, " + esc(S.name) + "!" : "Welcome, Captain!") + "</h1>" + (S.age ? "<p>Ages " + ageL(S.age) + " · " + esc(R.stageTitles[S.age]) + "<br><span class=\"note\">Stories tuned for ages " + g16[0] + "–" + (g16[0] === 88 ? "93+" : g16[1]) + ": " + esc(g16[2]) + "</span></p>" : "") +
     '<div class="res"><b>Your next step:</b> ' + esc(ns.label) + "</div>", main: { label: "Continue my journey", fn: () => go(ns.r) },
-    links: [{ label: "My Yearbook", fn: () => go({ v: "yb" }) }, { label: "My Records and Documentation Playbook", fn: () => go({ v: "rec", n: 0 }) }, { label: "Glossary", fn: () => go({ v: "gloss" }) }, { label: "Give Feedback (opens a new tab)", fn: () => openFb() }, { label: "Quick rating in the app", fn: () => go({ v: "fb", ctx: "Home" }) }, { label: "About and disclaimer", fn: () => go({ v: "about" }) }, { label: "Settings", fn: () => go({ v: "settings" }) }],
+    links: [{ label: "Financial Document Library", fn: () => go({ v: "docs" }) }, { label: "Grand River Life Simulator", fn: () => go({ v: "sim" }) }, { label: "Are You Ready for Ownership?", fn: () => go({ v: "own" }) }, { label: "My Yearbook", fn: () => go({ v: "yb" }) }, { label: "My Records and Documentation Playbook", fn: () => go({ v: "rec", n: 0 }) }, { label: "Glossary", fn: () => go({ v: "gloss" }) }, { label: "Give Feedback (opens a new tab)", fn: () => openFb() }, { label: "Quick rating in the app", fn: () => go({ v: "fb", ctx: "Home" }) }, { label: "About and disclaimer", fn: () => go({ v: "about" }) }, { label: "Settings", fn: () => go({ v: "settings" }) }].concat(R.account ? R.account.homeLinks() : []),
     bind: (root) => { const c = root.querySelector(".card"); c.insertAdjacentHTML("beforeend", "<h2 style=\"margin-top:18px\">Your river map</h2>" + stops + "<h2>Daily 10-minute lessons</h2>" + days + "<h2>Bonuses</h2>" + bon + (S.choices.length ? "<h2>My decisions</h2><p class=\"note\">" + S.choices.slice(-6).map((c) => esc(c.label)).join("<br>") + "</p>" : "")); c.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => go(JSON.parse(b.dataset.go))); } };
 };
 SCREENS.yb = () => ({ title: "My Personal Legacy Yearbook", env: "bridge", kicker: "You vs. You", html: '<div class="flip"><h1>My Personal Legacy Yearbook</h1>' + '<table class="t"><tr><th>Chapter</th><th>Deliverable</th><th>Status</th></tr>' + YB.map((c) => "<tr><td>" + esc(c[1]) + "</td><td>" + esc(c[2]) + "</td><td>" + (S.yb[c[0]] ? "Added " + esc(S.yb[c[0]]) : "Not finished yet") + "</td></tr>").join("") + "</table>" +
   (Object.keys(S.notes || {}).length ? "<h2>My saved answers</h2><p class=\"small\">" + Object.entries(S.notes).slice(0, 30).map(([k, v]) => "<b>" + esc(k) + ":</b> " + esc(Array.isArray(v) ? v.join(", ") : v)).join("<br>") + "</p>" : "") + '<p class="note">Built only from what you entered. Nothing is made up.</p></div><p class="instr">Every finished episode adds a chapter.</p>', main: { label: "Back to Home", fn: () => go({ v: "home" }) }, links: [{ label: "Open My Records and Documentation Playbook", fn: () => go({ v: "rec", n: 0 }) }] });
 SCREENS.settings = () => {
   const tg = (k, label) => '<button class="opt" data-tg="' + k + '" aria-pressed="' + !!S[k] + '">' + label + ": <b>" + (S[k] ? "On" : "Off") + "</b></button>";
-  return { title: "Settings", env: "nav", kicker: "Settings", html: "<h1>Settings</h1>" + '<div class="opts">' + tg("large", "Bigger Text") + tg("sound", "Sound") + tg("rm", "Reduce motion") + "</div>" + '<p class="note">' + esc(C.version) + ". Progress is saved on this device only.</p>" + (T.wipe ? '<p class="fb-no">Tap "Start over" again to erase everything on this device.</p>' : "") + '<p class="instr">Tap a setting to turn it on or off.</p>',
+  return { title: "Settings", env: "nav", kicker: "Settings", html: "<h1>Settings</h1>" + '<div class="opts">' + tg("large", "Bigger Text") + tg("sound", "Sound") + tg("rm", "Reduce motion") + "</div>" + '<p class="note">' + esc(C.version) + ". Progress is saved in your account and kept on this device too.</p>" + (T.wipe ? '<p class="fb-no">Tap "Start over" again to erase everything on this device.</p>' : "") + '<p class="instr">Tap a setting to turn it on or off.</p>',
     main: { label: "Done", fn: () => go({ v: "home" }) }, links: [{ label: T.wipe ? "Yes, start over" : "Start over on this device", fn: () => { if (!T.wipe) { T.wipe = 1; render(); } else { ST.clear(); try { localStorage.removeItem("rlra_lexi_ok_v1"); } catch (e) {} S = ST.fresh(); location.reload(); } } }],
     bind: (root) => root.querySelectorAll("[data-tg]").forEach((b) => b.onclick = () => { const k = b.dataset.tg; if (k === "sound") return toggleSound(); S[k] = !S[k]; save(); render(); }) };
 };
-SCREENS.help = () => ({ title: "Ask LEXI", env: "river", kicker: "LEXI help", html: pic("lexi", "sm") + "<h1>What's tricky?</h1>" + opts(R.help.map((h) => esc(h.q)), T.h) + (T.h != null ? say("LEXI", esc(R.help[T.h].a)) : "") + '<p class="instr">Tap a question.</p>', main: { label: "Back to where I was", fn: () => back() }, links: [{ label: "Contact the Team", fn: () => RLRA_LEXI.openContact() }], bind: (root) => onOpt(root, (j) => { T.h = j; render(); }) });
+SCREENS.help = () => ({ title: "Ask LEXI", env: "river", kicker: "LEXI help", html: pic("lexi", "sm") + "<h1>What's tricky?</h1>" + opts(R.help.map((h) => esc(h.q)), T.h) + (T.h != null ? say("LEXI", esc(R.help[T.h].a)) : "") + '<p class="instr">Tap a question.</p>', main: { label: "Back to where I was", fn: () => back() }, links: [{ label: "Contact the Team", fn: () => RLRA_LEXI.openContact() }].concat(R.account && R.account.homeLinks().some((l) => l.label === "Sign out") ? [{ label: "Sign out", fn: () => R.account.signOut() }] : []), bind: (root) => onOpt(root, (j) => { T.h = j; render(); }) });
 SCREENS.resume = () => ({ title: "Welcome back", env: "river", html: '<h1 class="sr">Real Life Readiness Academy</h1>' + pic("lexi", "sm") + say("LEXI", esc(R.lexi.welcomeBack.replace("{name}", S.name || "Captain").replace("{step}", "your last scene"))) + '<p class="instr">Pick up where you left off.</p>', main: { label: "Keep going", fn: () => { const r = S.resumeTo; S.resumeTo = null; go(r || { v: "home" }); } }, links: [{ label: "Go to Home", fn: () => go({ v: "home" }) }] });
 
 /* ---------- scene engine (weeks and bonuses) ---------- */
@@ -719,7 +750,7 @@ function buildWeek(n) {
   const w = R.weeks[n - 1], out = [{ t: "titlecard" }];
   if (n > 1) out.push({ t: "recap" });
   out.push({ t: "power" });
-  w.snips.forEach((s, j) => { expandTools(s).forEach((sc) => out.push(sc)); const nx = w.snips[j + 1]; if (s.no === 13 && !(nx && nx.no === 13)) out.push({ t: "stage", no: 13, title: "Your life stage" }); });
+  w.snips.forEach((s, j) => { expandTools(s).forEach((sc) => out.push(sc)); const nx = w.snips[j + 1]; if (w.n > 8 && s.no === 13 && !(nx && nx.no === 13)) out.push({ t: "stage", no: 13, title: "Your life stage" }); });
   out.push({ t: "trailer" }, { t: "fb" });
   return out;
 }
@@ -766,25 +797,38 @@ const W4_STEPS = [
 function w4FormHtml(step) {
   const spot = step.spot || "";
   const on = (id) => (spot === id ? " is-on" : "");
-  const box = (id, label, val) => '<div class="w4box' + on(id) + '" data-w4="' + id + '"><span>' + esc(label) + '</span><b>' + esc(val) + "</b></div>";
+  const box = (id, label, val) => '<div class="w4box' + on(id) + '" data-w4="' + id + '" data-line="' + id + '" role="button" tabindex="0"><span>' + esc(label) + '</span><b>' + esc(val) + "</b></div>";
   return '<div class="w4-wrap"><article class="w4' + (spot ? " is-spot" : "") + '" aria-label="A simplified Form W-4 for Design">' +
     '<header class="w4-top"><div><b>Form W-4</b><small>Department of the Treasury<br>Internal Revenue Service</small></div><div class="w4-title"><b>Employee\'s Withholding Certificate</b><small>2026 · Training copy · Not for filing</small></div></header>' +
     '<p class="w4-purpose">Complete Form W-4 so your employer can withhold the correct federal income tax from your pay.</p>' +
     '<div class="w4-body"><div class="w4-steps">' +
-    '<section class="w4step' + on("s1") + '" data-w4="s1"><h2>Step 1: Enter Personal Information</h2><p><b>(a)</b> Design</p><p><b>(b)</b> Social security number: XXX-XX-XXXX</p><p>Address: 100 River Road, Detroit, MI 48201</p><p class="w4chk"><span class="tick" aria-hidden="true">✓</span> Single or Married filing separately</p><p class="w4chk">Married filing jointly or Qualifying surviving spouse</p><p class="w4chk">Head of household</p></section>' +
-    '<section class="w4step' + on("s2") + '" data-w4="s2"><h2>Step 2: Multiple Jobs or Spouse Works</h2><p>Complete this step if you hold more than one job, or you are married filing jointly and your spouse also works. Design has one job, so this step is blank.</p></section>' +
-    '<section class="w4step' + on("s3") + '" data-w4="s3"><h2>Step 3: Claim Dependent and Other Credits</h2><p>If your income will be $200,000 or less ($400,000 or less if married filing jointly), add up credits for qualifying children under 17, other dependents, and other credits. Enter the total in the box.</p></section>' +
+    '<section class="w4step' + on("s1") + '" data-w4="s1" data-line="s1"><h2>Step 1: Enter Personal Information</h2><p><b>(a)</b> Design</p><p><b>(b)</b> Social security number: XXX-XX-XXXX</p><p>Address: 100 River Road, Detroit, MI 48201</p><p class="w4chk"><span class="tick" aria-hidden="true">✓</span> Single or Married filing separately</p><p class="w4chk">Married filing jointly or Qualifying surviving spouse</p><p class="w4chk">Head of household</p></section>' +
+    '<section class="w4step' + on("s2") + '" data-w4="s2" data-line="s2"><h2>Step 2: Multiple Jobs or Spouse Works</h2><p>Complete this step if you hold more than one job, or you are married filing jointly and your spouse also works. Design has one job, so this step is blank.</p></section>' +
+    '<section class="w4step' + on("s3") + '" data-w4="s3" data-line="s3"><h2>Step 3: Claim Dependent and Other Credits</h2><p>If your income will be $200,000 or less ($400,000 or less if married filing jointly), add up credits for qualifying children under 17, other dependents, and other credits. Enter the total in the box.</p></section>' +
     '<section class="w4step' + (spot.indexOf("s4") === 0 ? " is-on" : "") + '" data-w4="s4"><h2>Step 4: Other Adjustments</h2><p><b>4(a)</b> Other income (not from jobs).</p><p><b>4(b)</b> Deductions.</p><p><b>4(c)</b> Extra withholding. Enter any additional tax you want withheld each pay period.</p></section>' +
-    '<section class="w4step' + on("s5") + '" data-w4="s5"><h2>Step 5: Sign Here</h2><p>Employee\'s signature: Design</p><p>Date: March 1, 2026</p><p>This form is not valid unless you sign it.</p></section>' +
+    '<section class="w4step' + on("s5") + '" data-w4="s5" data-line="s5"><h2>Step 5: Sign Here</h2><p>Employee\'s signature: Design</p><p>Date: March 1, 2026</p><p>This form is not valid unless you sign it.</p></section>' +
     '</div><aside class="w4-amts" aria-label="Dollar amount boxes">' +
     box("s3", "3", "$0") + box("s4a", "4(a)", "") + box("s4b", "4(b)", "") + box("s4c", "4(c)", "$0") +
     "</aside></div></article></div>";
 }
 function w4Lesson(done) {
   const i = Math.min(T.w4 || 0, W4_STEPS.length - 1), step = W4_STEPS[i], last = i === W4_STEPS.length - 1;
-  const html = pic("lexi", "sm") + "<h1>" + esc(step.h) + "</h1>" + (step.id === "link" ? payStubHtml({ id: "fed" }) : w4FormHtml(step)) + say("LEXI", "\"" + esc(step.say) + "\"");
-  return { title: "What is a W-4?", env: "dam", kicker: "W-4", html, main: { label: last ? "Continue" : "Next", fn: () => { if (last) done(); else { T.w4 = i + 1; render(); } } },
-    bind: (root) => { const live = document.getElementById("sr-status"); if (live) live.textContent = step.h + ". " + step.say; } };
+  const want = step.id === "all" ? "" : (step.id === "link" ? "fed" : step.id);
+  const got = !want || T.w4Hit === want;
+  const shown = Object.assign({}, step, { spot: got ? step.spot : "" });
+  const html = pic("lexi", "sm") + "<h1>" + esc(step.h) + "</h1>" + (step.id === "link" ? phoneStubHtml() : w4FormHtml(shown)) + say("LEXI", "\"" + esc(step.say) + "\"") + (T.w4Msg ? say("LEXI", "\"" + esc(T.w4Msg) + "\"") : "") + (want ? '<p class="instr">Tap that part.</p>' : "");
+  const go = () => { if (want && T.w4Hit !== want) return; T.w4Msg = ""; T.w4Hit = ""; if (last) done(); else { T.w4 = i + 1; render(); } };
+  return { title: "What is a W-4?", env: "dam", kicker: "W-4", html, main: { label: last ? "Continue" : "Next", disabled: !got, need: got ? "" : want, fn: go },
+    bind: (root) => {
+      const live = document.getElementById("sr-status"); if (live) live.textContent = step.h + ". " + step.say;
+      if (want && got) root.querySelectorAll('[data-line="' + want + '"]').forEach((el) => el.classList.add("found"));
+      if (!want) return;
+      bindDocTap(root, null, (id) => {
+        if (id === want) { T.w4Hit = id; T.w4Msg = "Yes. That is the part."; }
+        else { T.w4Hit = ""; T.w4Msg = "Not that part. Look again."; }
+        render();
+      });
+    } };
 }
 SCREENS.w4 = () => w4Lesson(() => back());
 function toolPrep(id) {
@@ -842,7 +886,52 @@ SCENES.recap = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, 
       return { env: "night", letterbox: true, dark: true, kicker: "Previously on…", html: "<h1>Previously on…</h1><p class=\"note\">" + esc(p.ep + ": " + p.title) + "</p>" + dialogue(p.cliff) + (ch ? '<div class="res">You chose: ' + esc(ch.label) + "</div>" : ""), main: { label: "Continue", fn: next } }; };
 SCENES.power = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { kicker: ep + " · Pause", env: w.env, html: '<h1>Power question</h1><p style="font-size:1.2rem;font-weight:800">' + esc(w.power) + "</p><p><b>One belief:</b> " + esc(w.belief) + "</p><p><b>The river:</b> " + esc(w.analogy) + "</p>" + (w.problem ? "<p><b>One problem:</b> " + esc(w.problem) + "</p>" : "") + (w.world ? '<table class="t"><tr><th>In the river world</th><th>Means</th></tr>' + w.world.map((x) => "<tr><td>" + esc(x[0]) + "</td><td>" + esc(x[1]) + "</td></tr>").join("") + "</table>" : "") + '<table class="t"><tr><th>Before</th><th>After</th></tr>' + w.before.map((b) => "<tr><td>" + esc(b[0]) + "</td><td>" + esc(b[1]) + "</td></tr>").join("") + "</table><p class=\"note\">Lanes: " + esc(w.lanes) + '</p><p class="instr">Picture your After.</p>', main: { label: "Let's go", fn: next } }); };
 SCENES.opening = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const lines = w.opening || [], i = Math.min(T.dlg || 0, Math.max(lines.length - 1, 0)); const go = () => { if ((T.dlg || 0) < lines.length - 1) { T.dlg = (T.dlg || 0) + 1; render(); } else next(); }; return Object.assign(base, { env: w.env, html: pic("lexi", "sm") + head + (lines[i] ? say("LEXI", "\"" + esc(lines[i][1]) + "\"") : "") + '<p class="instr">Tap Next.</p>', main: { label: "Next", fn: go } }); };
-SCENES.teach = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { html: pic("lexi", "sm") + head + "<ul>" + sc.lines.map((l) => "<li><p>" + esc(l) + "</p></li>").join("") + '</ul>' + cliffH + '<p class="instr">Read the three lines.</p>', main: { label: "Next", fn: next } }); };
+function phoneStubHtml() {
+  const row = (id, label, value) => '<button type="button" class="phone-line" data-line="' + id + '"><span>' + esc(label) + "</span><b>" + esc(value) + "</b></button>";
+  return '<article class="phone-doc" aria-label="Design paycheck and earnings statement"><header class="phone-doc-h"><b>Big Box Store</b><span>Design · Mar 1–Mar 14 · Pay date Mar 20, 2026</span></header>' +
+    row("rate", "Hourly rate", "$20.00") + row("hours", "Hours", "40.00") + row("gross", "Gross pay", "$800.00") +
+    row("fed", "Federal tax", "$64.80") + row("ss", "Social Security", "$49.60") + row("med", "Medicare", "$11.60") + row("state", "State tax", "$34.00") +
+    row("ded", "Total deductions", "$160.00") + row("net", "Net pay", "$640.00") +
+    '<p class="phone-note">Training copy. Pretend dollars only.</p></article>';
+}
+function phoneW4Html() {
+  const row = (id, label, value) => '<button type="button" class="phone-line" data-line="' + id + '"><span>' + esc(label) + "</span><b>" + esc(value) + "</b></button>";
+  return '<article class="phone-doc" aria-label="A simple Form W-4 for Design"><header class="phone-doc-h"><b>Form W-4</b><span>Training copy · Design · Not for filing</span></header>' +
+    row("s1", "Step 1 · Name and Single", "Design") + row("s2", "Step 2 · More than one job", "Blank") +
+    row("s3", "Step 3 · Dependents", "$0") + row("s4c", "Step 4(c) · Extra tax held back", "$0") +
+    row("s5", "Step 5 · Sign and date", "Signed") +
+    '<p class="phone-note">Training copy. Not a real form.</p></article>';
+}
+function bindDocTap(root, ask, onHit) {
+  root.querySelectorAll("[data-line]").forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); onHit(b.getAttribute("data-line")); };
+    b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); onHit(b.getAttribute("data-line")); } };
+  });
+}
+SCENES.teach = (sc, ctx, X) => {
+  const { next, base, head, cliffH } = X;
+  if (sc.asks && sc.asks.length && (sc.doc === "stub" || sc.doc === "w4")) {
+    const step = T.ask || 0, done = step >= sc.asks.length, ask = sc.asks[Math.min(step, sc.asks.length - 1)];
+    const doc = sc.doc === "w4" ? phoneW4Html() : phoneStubHtml();
+    const lead = say("LEXI", "\"" + esc(sc.lines.join(" ")) + "\"");
+    const q = done ? "" : say("LEXI", "\"" + esc(ask.q) + "\"");
+    const fb = T.bad ? say("LEXI", "\"" + esc(T.bad) + "\"") : (step > 0 ? say("LEXI", "\"" + esc(sc.asks[Math.min(step, sc.asks.length) - 1].ok) + "\"") : "");
+    return Object.assign(base, {
+      html: pic("lexi", "sm") + head + (sc.doc === "stub" ? "" : lead) + q + doc + fb + cliffH + '<p class="instr">' + (done ? "Tap Next." : "Tap a line.") + "</p>",
+      main: { label: "Next", disabled: !done, need: done ? "" : ask.line, fn: () => { if ((T.ask || 0) < sc.asks.length) return; next(); } },
+      bind: (root) => {
+        sc.asks.slice(0, step).forEach((a) => root.querySelectorAll('[data-line="' + a.line + '"]').forEach((el) => el.classList.add("found")));
+        if (done) return;
+        bindDocTap(root, ask, (id) => {
+          if (id === ask.line) { T.ask = step + 1; T.bad = ""; }
+          else T.bad = ask.hint;
+          render();
+        });
+      }
+    });
+  }
+  return Object.assign(base, { html: pic("lexi", "sm") + head + "<ul>" + sc.lines.map((l) => "<li><p>" + esc(l) + "</p></li>").join("") + '</ul>' + cliffH + '<p class="instr">Read the three lines.</p>', main: { label: "Next", fn: next } });
+};
 SCENES.quote = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { html: pic("lexi", "sm") + head + quoteHtml(sc.q) + '<p class="instr">Read the words from your co-author.</p>', main: { label: "Next", fn: next } }); };
 SCENES.calm = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { env: "river", html: head + '<div class="calm" aria-hidden="true"></div><p>Breathe in as the circle grows. Breathe out as it shrinks. Three slow breaths.</p><p class="instr">Rest for a moment.</p>', main: { label: "I'm ready", fn: next }, links: [{ label: "Skip the break", fn: next }] }); };
 SCENES.find = (sc, ctx, X) => {
@@ -899,7 +988,7 @@ SCENES.wheel = (sc, ctx, X) => { const { next, base, head } = X; const o = T.ord
   const prev = nextI ? WHEEL[nextI - 1][0] : "";
   const show = [2, 0, 5, 3, 1, 4];
   const msg = T.bad ? (prev ? "Not yet. What comes after " + prev + "?" : "Not yet. What comes first?") : (done ? "The wheel is complete. It can turn again." : "");
-  const look = T.look ? '<div class="sheet-back" data-wclose="1"></div><div class="sheet tool-sheet" id="wheelSheet" role="dialog" aria-modal="true" aria-labelledby="wheelTitle" tabindex="-1"><div class="sheet-bar"><h2 id="wheelTitle">The waterwheel</h2><button type="button" class="tool" id="wclose" aria-label="Close the waterwheel">Close</button></div>' + wheelGuide() + "</div>" : "";
+  const look = T.look ? '<div class="sheet-back" data-wclose="1"></div><div class="sheet tool-sheet" id="wheelSheet" role="dialog" aria-modal="true" aria-labelledby="wheelTitle" tabindex="-1"><div class="sheet-bar"><h2 id="wheelTitle">The waterwheel</h2><button type="button" class="sheet-close" id="wclose" aria-label="Close the waterwheel">Close</button></div><div class="sheet-body">' + wheelGuide() + "</div></div>" : "";
   return Object.assign(base, { html: pic("lexi", "sm") + head + "<h2>" + esc(sc.q) + "</h2>" + wheelHtml(names, hint ? nextI : -1) + (msg ? '<p class="' + (done ? "fb-ok" : "fb-no") + '">' + esc(msg) + "</p>" : "") + '<p class="instr">Tap the next step. A wrong tap is only a hint.</p><div class="opts">' + show.map((j) => '<button class="opt" data-opt="' + j + '" aria-pressed="' + o.includes(j) + '"' + (o.includes(j) ? " disabled" : "") + ">" + (o.includes(j) ? '<span class="n">' + (o.indexOf(j) + 1) + "</span>" : "") + esc(WHEEL[j][0]) + "</button>").join("") + "</div>" + look,
     main: { label: "Keep going", disabled: !done, fn: next },
     links: [{ label: "Show me the wheel again", fn: () => { T.look = 1; render(); } }],
@@ -959,6 +1048,31 @@ SCENES.challenge = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, ba
 SCENES.stage = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const g = group(), g16 = R.ageGroupOf(S.age || 18), ss = R.stageScenes[w.n][g.id], o = T.pick;
       return Object.assign(base, { env: "bridge", kicker: ep + " · Build the Legacy · Your life stage", html: "<h1>Ages " + ageL(S.age || 18) + ": " + esc(R.stageTitles[S.age || 18]) + '</h1><p class="note">Ages ' + g16[0] + "–" + (g16[0] === 88 ? "93+" : g16[1]) + " focus: " + esc(g16[2]) + "</p>" + (R.week16 && R.week16[w.n] ? '<p class="note"><b>Week ' + w.n + " at your stage:</b> " + esc(R.week16[w.n][R.ageGroups16.indexOf(g16)] || "") + "</p>" : "") + "<p>" + esc(R.groupHooks[g.id]) + "</p><p>" + fill(esc(ss.story)) + "</p>" + opts(ss.choices.map((c) => esc(c.t)), o) + (o != null ? '<div class="res">' + tagHtml(ss.choices[o].tag) + "<p>" + esc(ss.choices[o].r) + "</p></div>" : "") + '<p class="instr">Make the call at your life stage.</p>', main: { label: "Next", disabled: o == null, fn: () => { S.life[w.n] = o; save(); next(); } }, links: o != null ? [{ label: "Try the other choice", fn: () => { T.pick = 1 - o; render(); } }] : [], bind: (root) => onOpt(root, (j) => { T.pick = j; render(); }) }); };
 SCENES.finale = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { env: "night", kicker: ep + " · Proceed · Snippet 18", html: '<div class="flip">' + keySvg() + "<h1>" + esc(w.deliverable) + '</h1><p>Added to your Personal Legacy Yearbook, Week ' + w.n + ' chapter.</p></div>' + playbookHtml(w) + "<h2>" + esc(sc.title) + "</h2>" + dialogue(w.cliff) + '<p class="tbc">To be continued…</p>', main: { label: "Coming Next", fn: () => { addYb("w" + w.n); next(); } } }); };
+SCENES.grm = (sc, ctx, X) => Object.assign(X.base, R.grmView(sc.id, grmApi(X)));
+SCENES.cur = (sc, ctx, X) => Object.assign(X.base, R.currentView(sc.id, grmApi(X, 2)));
+SCENES.stm = (sc, ctx, X) => Object.assign(X.base, R.streamsView(sc.id, grmApi(X, 3)));
+SCENES.dep = (sc, ctx, X) => Object.assign(X.base, R.depthView(sc.id, grmApi(X, 4)));
+SCENES.lev = (sc, ctx, X) => Object.assign(X.base, R.leveeView(sc.id, grmApi(X, 5)));
+SCENES.brg = (sc, ctx, X) => Object.assign(X.base, R.bridgeView(sc.id, grmApi(X, 6)));
+SCENES.dam = (sc, ctx, X) => Object.assign(X.base, R.damView(sc.id, grmApi(X, 7)));
+SCENES.arc = (sc, ctx, X) => Object.assign(X.base, R.architectView(sc.id, grmApi(X, 8)));
+SCENES.mastery = (sc, ctx, X) => {
+  const n = X.w && X.w.n;
+  const api = grmApi(X, n || 1);
+  const view = n === 8 ? R.architectView("mastery", api) : n === 7 ? R.damView("mastery", api) : n === 6 ? R.bridgeView("mastery", api) : n === 5 ? R.leveeView("mastery", api) : n === 4 ? R.depthView("mastery", api) : n === 3 ? R.streamsView("mastery", api) : n === 2 ? R.currentView("mastery", api) : R.grmView("mastery", api);
+  return Object.assign(X.base, view);
+};
+function grmApi(X, week) {
+  const n = week || (X.w && X.w.n) || 1;
+  return { T: T, S: S, save: save, render: render, esc: esc, say: say, pic: pic, next: X.next, key: X.key, today: today, addYb: addYb, enableMain: enableMain, go: go, copyText: copyText,
+    goChapter: (id, wk) => { const w = wk || n; const list = buildWeek(w), i = list.findIndex((s) => s.id === id); if (i >= 0) go({ v: "wk", n: w, i: i }); } };
+}
+function screenApi() {
+  return { T: T, S: S, save: save, render: render, esc: esc, say: say, pic: pic, go: go, today: today, addYb: addYb, enableMain: enableMain };
+}
+SCREENS.docs = () => R.streamsScreen("docs", screenApi());
+SCREENS.sim = () => R.streamsScreen("sim", screenApi());
+SCREENS.own = () => R.streamsScreen("own", screenApi());
 SCENES.trailer = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const nt = w.n < 8 ? R.weeks[w.n].ep + ": " + R.weeks[w.n].title : "Graduation: Ownership and Legacy — The End Is Only the Beginning"; return trailerScreen(w.trailer, nt, "Finish the episode", () => { wkW(w.n).done = true; save(); next(); }); };
 SCENES.fb = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return feedbackScreen(ep, () => go({ v: "home" })); };
 SCENES.credit = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return creditScene(base, head, next); };
@@ -984,13 +1098,13 @@ function scene(sc, ctx) {
 /* B-07: a scene counts as complete only when its work is saved */
 function markDone(key, sc) {
   const has = (o) => o != null && (typeof o === "string" ? !!o.trim() : Array.isArray(o) ? o.some((x) => x && String(x).trim()) : Object.keys(o).length > 0);
-  const ok = sc.t === "reflect" || sc.t === "lexi" || sc.t === "rules" ? has(S.notes[key]) : sc.t === "quiz" ? !!S.kcheck[key] : sc.t === "challenge" ? !!S.mast[key] : sc.t === "kc" ? has(S.prac[key]) : sc.t === "baseline" ? has(S.base[key] && S.base[key].ans) : true;
+  const ok = sc.t === "reflect" || sc.t === "lexi" || sc.t === "rules" ? has(S.notes[key]) : sc.t === "quiz" ? !!S.kcheck[key] : (sc.t === "challenge" || sc.t === "mastery") ? !!S.mast[key] : sc.t === "kc" ? has(S.prac[key]) : sc.t === "baseline" ? has(S.base[key] && S.base[key].ans) : true;
   if (ok) S.done[key] = 1;
 }
 SCREENS.wk = (r) => {
   const w = R.weeks[r.n - 1], list = buildWeek(r.n), i = Math.min(r.i || 0, list.length - 1), sc = list[i];
   const key = "w" + r.n + "s" + i;
-  payToolsOn = r.n === 1 || !!payMathSpec(sc);
+  payToolsOn = !!payMathSpec(sc);
   const out = scene(sc, { w, ep: w.ep, key, before: w.before, next: () => { markDone(key, sc); go(i + 1 < list.length ? { v: "wk", n: r.n, i: i + 1 } : { v: "home" }); } });
   out.title = w.ep + " · " + w.title;
   out.tools = payToolsOn ? (r.n === 1 ? specFromScene(sc) : payMathSpec(sc)) : null;
@@ -1180,19 +1294,19 @@ SCREENS.day = (r) => {
   const kick = "Day " + d + " · " + w.ep + " · Daily lesson " + (li + 1) + " of 7", ttl = "Day " + d + ": " + title, nx = () => go({ v: "day", d, i: i + 1 });
   if (i === 0) return { title: ttl, env: w.env, kicker: kick + " · Snippet A: The Adventure (5 min)", html: pic("lexi", "sm") + "<h1>" + esc(title) + "</h1><p>" + esc(L.adv) + '</p>' + (L.power ? '<p><b>Power question:</b> ' + esc(L.power) + '</p>' : '') + '<div class="res"><b>At ages ' + ageL(S.age || 18) + ":</b> " + esc(R.groupHooks[group().id]) + '<br><span class="note">This week, people your age often face: ' + esc(g16[2]) + "</span></div>" + say("LEXI", d <= 30 ? "Today's project step: <b>" + esc(R.daily.matrix[d - 1][0]) + "</b>. Every small step moves the boat." : "Every small step moves the boat.") + (L.tap ? "<h2>" + linkTerms(L.tap.q) + "</h2>" + qStubHtml(L.tap.stub, true) + (T.pick && T.pick !== L.tap.line ? '<p class="fb-no">Not that line. Look again.</p>' : T.pick === L.tap.line ? '<p class="fb-ok">You found it.</p>' : "") : "") + (L.check ? "<h2>" + esc(L.check.q) + "</h2>" + opts(L.check.opts.map(esc), T.pick) + (T.pick != null ? '<p class="' + (T.pick === L.check.ans ? "fb-ok" : "fb-no") + '">' + (T.pick === L.check.ans ? "You got it. " : "Not yet. ") + esc(L.check.why) + "</p>" : "") : "") + '<p class="instr">Read today\'s story' + (L.tap ? ", then tap the line." : L.check ? ", then answer." : ".") + "</p>", main: { label: "Your Turn", disabled: (!!L.check && T.pick !== L.check.ans) || (!!L.tap && T.pick !== L.tap.line), fn: nx },
     links: L.link === "credit" ? [{ label: "Open the credit report walk-through (Snippet 09)", fn: () => go({ v: "wk", n: 2, i: buildWeek(2).findIndex((s) => s.t === "credit") }) }] : [],
-    tools: d <= 7 ? (L.tap ? { stub: L.tap.stub || {}, reveal: false } : { stub: {}, reveal: false }) : null,
+    tools: null,
     bind: (root) => { if (L.check) onOpt(root, (j) => { T.pick = j; render(); }); if (L.tap) { markPicked(root, T.pick); bindTapStub(root, (id) => { T.pick = id; render(); }); } } };
   if (i === 1) { const cell = d <= 30 && S.lane ? R.daily.matrix[d - 1][R.daily.lanesOrder.indexOf(S.lane) + 1] : null;
     return { title: ttl, env: "river", kicker: kick + " · Snippet B: Your Turn (5 min)", html: "<h1>Your Turn</h1><p><b>" + esc(L.turn) + '</b></p><label class="sr" for="dt">Your answer</label><textarea class="txt" id="dt" rows="3" maxlength="240">' + esc(D.turn) + "</textarea>" +
       (cell ? '<div class="res"><b>' + esc(lane().project) + " · today's piece:</b> " + esc(cell) + '</div><input class="txt" id="dp" maxlength="120" aria-label="One line for your project" placeholder="Add one line to your project" value="' + esc(D.proj) + '">' : d > 30 ? '<p class="note">Days 31–56: strengthen your ' + esc(lane().project) + ". " + esc(R.daily.weekFit[w.n] || "") + "</p>" : "") +
       (d === 33 || d === 40 ? '<div class="res"><b>Grow It:</b> ' + (d === 33 ? "$100 a month for 30 years is " + $m(100 * 360) + " put in. A pretend 6% growth could make it about " + $m(Math.round(100 * (Math.pow(1.005, 360) - 1) / 0.005)) + ", but a storm year can drop it 15%. Nothing is guaranteed." : "Red flag check: \"guaranteed\" big returns, pressure to act today, and unregistered sellers. Check investor.gov.") + "</div>" : "") +
       (L.sheet ? '<p class="note">Worksheet: ' + esc(L.sheet) + (L.from ? ' · Builds on Episode ' + esc(L.from) : '') + "</p>" : "") + '<p class="instr">Write a short answer. Pretend details only.</p>', main: { label: "Open my Captain's Log", fn: nx },
-      tools: d <= 7 ? { stub: {}, reveal: false } : null,
+      tools: null,
       bind: (root) => { const t = root.querySelector("#dt"); t.oninput = () => { D.turn = t.value.slice(0, 240); save(); }; const p = root.querySelector("#dp"); if (p) p.oninput = () => { D.proj = p.value.slice(0, 120); save(); }; } }; }
   if (i === 2) { const n = D.log.filter((x) => x && x.trim()).length;
     return { title: ttl, env: "nav", kicker: kick + " · My Daily Captain's Log", html: "<h1>My Daily Captain's Log</h1><p class=\"note\">Real-Life Readiness Academy · reusable learner worksheet · Day " + d + ": " + esc(title) + "</p>" + LOG.map(([a, q], j) => '<label class="f" for="lg' + j + '"><span class="kicker" style="margin:0 6px 0 0">' + a + "</span>" + (j + 1) + ". " + esc(q) + '</label><input class="txt" id="lg' + j + '" maxlength="160" value="' + esc(D.log[j] || "") + '">').join("") + '<p id="lgc"><b>' + n + " of 10 reflections completed</b></p>" + (T.cp === 1 ? '<p class="fb-ok">Copied.</p>' : T.cp === 2 ? '<p class="fb-no">Couldn\'t copy on this device.</p>' : "") + '<p class="instr">Answer what you can, then finish.</p>',
       main: { label: "Finish today", fn: () => { S.days[d] = today(); save(); go({ v: "home" }); } }, links: [{ label: "Copy my responses", fn: () => { const txt = "Captain's Log · Day " + d + ": " + title + "\n" + LOG.map(([, q], j) => (j + 1) + ". " + q + " " + (D.log[j] || "")).join("\n"); copyText(txt).then((ok) => { T.cp = ok ? 1 : 2; render(); }); } }],
-      tools: d <= 7 ? { stub: {}, reveal: false } : null,
+      tools: null,
       bind: (root) => LOG.forEach((_, j) => { const el = root.querySelector("#lg" + j); el.oninput = () => { D.log[j] = el.value.slice(0, 160); save(); root.querySelector("#lgc").innerHTML = "<b>" + D.log.filter((x) => x && x.trim()).length + " of 10 reflections completed</b>"; }; }) }; }
   return SCREENS.home({});
 };
@@ -1207,7 +1321,7 @@ function certGaps() {
     buildWeek(w.n).forEach((sc, i) => {
       const key = "w" + w.n + "s" + i;
       if (sc.t === "quiz") { const q = S.kcheck[key]; if (!q || !q.met) out.push({ label: "Week " + w.n + " Knowledge Check", best: q ? q.pct + "%" : "Not taken", r: { v: "wk", n: w.n, i } }); }
-      if (sc.t === "challenge") { const m = S.mast[key]; if (!m || !m.pass) out.push({ label: "Week " + w.n + " Captain's Challenge", best: m && m.total ? (m.pts != null ? m.pts + " of 100" : m.pct + "%") : "Not taken", r: { v: "wk", n: w.n, i } }); }
+      if (sc.t === "challenge" || sc.t === "mastery") { const m = S.mast[key]; if (!m || !m.pass) out.push({ label: "Week " + w.n + (sc.t === "mastery" ? " Mastery" : " Captain's Challenge"), best: m && m.total ? (m.pts != null ? m.pts + " of 100" : m.pct + "%") : "Not taken", r: { v: "wk", n: w.n, i } }); }
     });
   });
   if (!S.post.done) out.push({ label: "Graduation 12 questions", best: "Not taken", r: { v: "fin", i: 0 } });
@@ -1262,5 +1376,8 @@ const wake = () => { if (S.sound && !R.audio.isOn()) R.audio.start(); };
 document.addEventListener("click", wake); document.addEventListener("keydown", wake);
 if (S.route && !["intro", "home", "resume", "disc"].includes(S.route.v) && S.name) { S.resumeTo = S.route; S.route = { v: "resume" }; }
 R._T = () => T; R._buildWeek = buildWeek; R._expandList = expandList; R._certGaps = certGaps; /* test hooks (read-only; see CODE_REVIEW M-13) */
+window.RLRA_render = () => render();
+window.RLRA_applyState = (state) => { S = ST.normalize(state); save(); curKey = ""; render(); };
+if (window.RLRA_ACCOUNT_PENDING && window.RLRA_ACCOUNT_PENDING !== true) window.RLRA_applyState(window.RLRA_ACCOUNT_PENDING);
 render();
 })();

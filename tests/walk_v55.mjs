@@ -8,6 +8,7 @@ const out = { age: AGE, errors: [], screens: 0, issues: [], dropdowns: 0, hscrol
 const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 const RM = process.env.RM === "1"; out.reducedMotion = RM;
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: RM ? "reduce" : "no-preference" });
+await page.addInitScript(() => { window.RLRA_GUEST = true; });
 page.on("console", (m) => { if (m.type() === "error") out.errors.push(m.text()); });
 page.on("pageerror", (e) => out.errors.push("pageerror: " + e.message));
 await page.goto(BASE); await page.evaluate(() => localStorage.clear()); await page.goto(BASE);
@@ -33,7 +34,7 @@ const clickOpt = async (j) => { await page.click('[data-opt="' + j + '"]', { for
 let guard = 0, lastRoute = "", same = 0;
 while (guard++ < 4000) {
   const c = await check(); const rv = c.rv; if (process.env.TRACE) console.error(c.route, c.kicker.slice(0,60)); out.visited[rv.v] = (out.visited[rv.v] || 0) + 1;
-  if (c.route === lastRoute) { same++; if (same > 40) { out.issues.push("stuck at " + c.route + " :: " + c.kicker); break; } } else { same = 0; lastRoute = c.route; }
+  if (c.route === lastRoute) { same++; if (same > 80) { out.issues.push("stuck at " + c.route + " :: " + c.kicker); break; } } else { same = 0; lastRoute = c.route; }
   const key = rv.v + (rv.n ? rv.n : "") + (rv.i != null ? "_" + rv.i : "");
   if (want.has(key)) { await shot(key); want.delete(key); }
   if (rv.v === "disc") { await shot("v53_01_disclaimer"); await clickMain(); continue; }
@@ -67,6 +68,25 @@ while (guard++ < 4000) {
     if (rv.i === 8) { await clickLink(0); continue; } // skip feedback
     await clickMain(); continue;
   }
+  if (rv.v === "docs") {
+    if (out.w8docs === 1) { await page.click("[data-doc='w8']"); await page.waitForTimeout(200); out.w8docs = 2; await clickMain(); continue; }
+    if (out.w7docs === 1) { await page.click("[data-doc='w7']"); await page.waitForTimeout(200); out.w7docs = 2; await clickMain(); continue; }
+    if (out.w6docs === 1) { await page.click("[data-doc='w6']"); await page.waitForTimeout(200); out.w6docs = 2; await clickMain(); continue; }
+    if (out.w5docs === 1) { await page.click("[data-doc='w5']"); await page.waitForTimeout(200); out.w5docs = 2; await clickMain(); continue; }
+    if (out.w4docs === 1) { await page.click("[data-doc='w4']"); await page.waitForTimeout(200); out.w4docs = 2; await clickMain(); continue; }
+    const b = await page.$("[data-doc]"); if (b) await b.click(); await page.waitForTimeout(200); await ev(() => RLRA._go({ v: "sim" })); continue;
+  }
+  if (rv.v === "sim") { await ev(() => RLRA._go({ v: "own" })); continue; }
+  if (rv.v === "own") {
+    const qs = await ev(() => RLRA.streams.challenge);
+    for (const q of qs) await fill("#" + q.id, String(q.ans));
+    await fill("#p1", "I would check the hours and ask payroll.");
+    await fill("#p2", "I would verify the collector before I pay.");
+    await fill("#p3", "Profit and cash are not the same.");
+    await clickMain();
+    await clickMain();
+    continue;
+  }
   if (rv.v === "home" || rv.v === "resume") {
     const st = await ev(() => { const s = RLRA._state(); return { pre: s.preDone, w: Object.values(s.weeks).filter((x) => x.done).length, days: Object.keys(s.days).length, post: s.post.done, bonus: Object.keys(s.bonus).length }; });
     if (st.pre && st.w >= 1 && st.days < 56) { // walk all daily lessons that are open
@@ -89,9 +109,30 @@ while (guard++ < 4000) {
     await clickMain(); continue;
   }
   if (rv.v === "wk" || rv.v === "bonus") {
+    const need = await page.$("#mainBtn[data-need]");
+    if (need && !(await mainEnabled())) {
+      const line = await need.getAttribute("data-need");
+      const tap = page.locator('[data-line="' + line + '"]').first();
+      if (await tap.count()) { await tap.click({ force: true }); await page.waitForTimeout(265); continue; }
+    }
     const sc = await ev((rv) => { const T = RLRA._T(); const s = rv.v === "wk" ? RLRA._buildWeek(rv.n)[rv.i] : RLRA._expandList(RLRA.bonuses.find((b) => b.id === rv.id).scenes)[rv.i]; return { s, T: JSON.parse(JSON.stringify(T)) }; }, rv);
     const s = sc.s, T = sc.T;
     if (!s) { await clickMain(); continue; }
+    if (s.t === "trailer" && rv.n === 3 && !out.tools) { out.tools = 1; await ev(() => RLRA._go({ v: "docs" })); continue; }
+    if (s.t === "trailer" && rv.n === 4 && !out.w4docs) { out.w4docs = 1; await ev(() => RLRA._go({ v: "docs" })); continue; }
+    if (s.t === "trailer" && rv.n === 5 && !out.w5docs) { out.w5docs = 1; await ev(() => RLRA._go({ v: "docs" })); continue; }
+    if (s.t === "trailer" && rv.n === 6 && !out.w6docs) { out.w6docs = 1; await ev(() => RLRA._go({ v: "docs" })); continue; }
+    if (s.t === "trailer" && rv.n === 7 && !out.w7docs) { out.w7docs = 1; await ev(() => RLRA._go({ v: "docs" })); continue; }
+    if (s.t === "trailer" && rv.n === 8 && !out.w8docs) { out.w8docs = 1; await ev(() => RLRA._go({ v: "docs" })); continue; }
+    if (s.t === "grm" || s.t === "cur" || s.t === "stm" || s.t === "dep" || s.t === "lev" || s.t === "brg" || s.t === "dam" || s.t === "arc" || s.t === "mastery") {
+      const act = await ev((p) => {
+        const lib = p.n === 8 ? RLRA.architect : p.n === 7 ? RLRA.dam : p.n === 6 ? RLRA.bridge : p.n === 5 ? RLRA.levee : p.n === 4 ? RLRA.depth : p.n === 3 ? RLRA.streams : p.n === 2 ? RLRA.current : RLRA.grand;
+        return lib.walk(p.t === "mastery" ? "mastery" : p.id, RLRA._T());
+      }, { n: rv.n, t: s.t, id: s.id });
+      if (act && act.sel) { await page.click(act.sel, { force: true }); await page.waitForTimeout(265); continue; }
+      if (act && act.fill) { await page.fill(act.fill, act.value); await page.waitForTimeout(120); continue; }
+      await clickMain(); continue;
+    }
     const tag = rv.v + (rv.n || rv.id) + "_" + s.t;
     if (rv.v === "wk") {
       if (s.t === "titlecard" && rv.n === 1) await shot("05_week_title_card");
