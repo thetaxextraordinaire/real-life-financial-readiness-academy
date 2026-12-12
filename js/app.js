@@ -38,7 +38,7 @@ function toggleSound() { S.sound = !S.sound; save(); if (S.sound) R.audio.start(
 const SND_ON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9.5h4l5-4v13l-5-4H3z" fill="currentColor"/><path class="sw" d="M15.5 9c1.2 1.2 1.2 4.8 0 6M18 6.5c2.6 2.8 2.6 8.2 0 11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 const SND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9.5h4l5-4v13l-5-4H3z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 function header(title) {
-  return '<header class="top"><button class="nav" data-top="back" aria-label="Back">← Back</button><button class="nav" data-top="home" aria-label="Home">⌂ Home</button><div class="ttl">' + esc(title || "Real Life Readiness Academy") + '</div>' +
+  return '<header class="top"><button class="nav" data-top="back" aria-label="Back">← Back</button><button class="nav" data-top="home" aria-label="Home">⌂ Home</button><button class="nav" data-top="docs" aria-label="Financial Document Library">Docs</button><div class="ttl">' + esc(title || "Real Life Readiness Academy") + '</div>' +
     '<button class="icon snd" data-top="sound" aria-pressed="' + !!S.sound + '" aria-label="' + (S.sound ? "Sound is on. Turn it off" : "Sound is off. Turn it on") + '" title="Sound">' + (S.sound ? SND_ON : SND_OFF) + '</button>' +
     '<button class="icon" data-top="large" aria-pressed="' + !!S.large + '" aria-label="Bigger Text">Aa</button><button class="icon" data-top="help" aria-label="Ask LEXI for help">?</button></header>';
 }
@@ -134,7 +134,7 @@ function renderUnsafe() {
     if (a === "sound") toggleSound();
     else if (a === "large") { S.large = !S.large; save(); render(); }
     else if (!tapOk()) return;
-    else if (a === "back") back(); else if (a === "home") go({ v: "home" });
+    else if (a === "back") back(); else if (a === "home") go({ v: "home" }); else if (a === "docs") go({ v: "docs" });
     else if (a === "help") go({ v: "help" }); else if (a === "about") go({ v: "about" });
   });
   const mb = document.getElementById("mainBtn"); if (mb && sc.main) mb.onclick = () => { if (tapOk()) sc.main.fn(); };
@@ -722,7 +722,7 @@ SCREENS.home = () => {
   const bon = R.bonuses.map((b) => { const o = S.unlockAll || !!(S.weeks[b.after] && S.weeks[b.after].done); return '<button class="stop' + (S.bonus[b.id] ? " done" : "") + (o ? "" : " lock") + '"' + (o ? " data-go='" + JSON.stringify({ v: "bonus", id: b.id, i: 0 }) + "'" : " disabled") + '><span class="dot">B</span><span><b>' + esc(b.num + " · " + b.title) + "</b><small>" + esc(b.topic) + " · " + (o ? esc(b.deliverable) : "Opens after Week " + b.after) + '</small><small class="val">Included with the Academy · $46 if bought alone ($' + b.value + " value)</small></span></button>"; }).join("");
   return { title: "Home · Your river map", env: "river", kicker: "Home", html: pic("lexi", "sm") + "<h1>" + (S.name ? "Welcome back, " + esc(S.name) + "!" : "Welcome, Captain!") + "</h1>" + (S.age ? "<p>Ages " + ageL(S.age) + " · " + esc(R.stageTitles[S.age]) + "<br><span class=\"note\">Stories tuned for ages " + g16[0] + "–" + (g16[0] === 88 ? "93+" : g16[1]) + ": " + esc(g16[2]) + "</span></p>" : "") +
     '<div class="res"><b>Your next step:</b> ' + esc(ns.label) + "</div>", main: { label: "Continue my journey", fn: () => go(ns.r) },
-    links: [{ label: "My Yearbook", fn: () => go({ v: "yb" }) }, { label: "My Records and Documentation Playbook", fn: () => go({ v: "rec", n: 0 }) }, { label: "Glossary", fn: () => go({ v: "gloss" }) }, { label: "Give Feedback (opens a new tab)", fn: () => openFb() }, { label: "Quick rating in the app", fn: () => go({ v: "fb", ctx: "Home" }) }, { label: "About and disclaimer", fn: () => go({ v: "about" }) }, { label: "Settings", fn: () => go({ v: "settings" }) }].concat(R.account ? R.account.homeLinks() : []),
+    links: [{ label: "Financial Document Library", fn: () => go({ v: "docs" }) }, { label: "Grand River Life Simulator", fn: () => go({ v: "sim" }) }, { label: "Are You Ready for Ownership?", fn: () => go({ v: "own" }) }, { label: "My Yearbook", fn: () => go({ v: "yb" }) }, { label: "My Records and Documentation Playbook", fn: () => go({ v: "rec", n: 0 }) }, { label: "Glossary", fn: () => go({ v: "gloss" }) }, { label: "Give Feedback (opens a new tab)", fn: () => openFb() }, { label: "Quick rating in the app", fn: () => go({ v: "fb", ctx: "Home" }) }, { label: "About and disclaimer", fn: () => go({ v: "about" }) }, { label: "Settings", fn: () => go({ v: "settings" }) }].concat(R.account ? R.account.homeLinks() : []),
     bind: (root) => { const c = root.querySelector(".card"); c.insertAdjacentHTML("beforeend", "<h2 style=\"margin-top:18px\">Your river map</h2>" + stops + "<h2>Daily 10-minute lessons</h2>" + days + "<h2>Bonuses</h2>" + bon + (S.choices.length ? "<h2>My decisions</h2><p class=\"note\">" + S.choices.slice(-6).map((c) => esc(c.label)).join("<br>") + "</p>" : "")); c.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => go(JSON.parse(b.dataset.go))); } };
 };
 SCREENS.yb = () => ({ title: "My Personal Legacy Yearbook", env: "bridge", kicker: "You vs. You", html: '<div class="flip"><h1>My Personal Legacy Yearbook</h1>' + '<table class="t"><tr><th>Chapter</th><th>Deliverable</th><th>Status</th></tr>' + YB.map((c) => "<tr><td>" + esc(c[1]) + "</td><td>" + esc(c[2]) + "</td><td>" + (S.yb[c[0]] ? "Added " + esc(S.yb[c[0]]) : "Not finished yet") + "</td></tr>").join("") + "</table>" +
@@ -750,7 +750,7 @@ function buildWeek(n) {
   const w = R.weeks[n - 1], out = [{ t: "titlecard" }];
   if (n > 1) out.push({ t: "recap" });
   out.push({ t: "power" });
-  w.snips.forEach((s, j) => { expandTools(s).forEach((sc) => out.push(sc)); const nx = w.snips[j + 1]; if (w.n > 2 && s.no === 13 && !(nx && nx.no === 13)) out.push({ t: "stage", no: 13, title: "Your life stage" }); });
+  w.snips.forEach((s, j) => { expandTools(s).forEach((sc) => out.push(sc)); const nx = w.snips[j + 1]; if (w.n > 3 && s.no === 13 && !(nx && nx.no === 13)) out.push({ t: "stage", no: 13, title: "Your life stage" }); });
   out.push({ t: "trailer" }, { t: "fb" });
   return out;
 }
@@ -1050,12 +1050,24 @@ SCENES.stage = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, 
 SCENES.finale = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { env: "night", kicker: ep + " · Proceed · Snippet 18", html: '<div class="flip">' + keySvg() + "<h1>" + esc(w.deliverable) + '</h1><p>Added to your Personal Legacy Yearbook, Week ' + w.n + ' chapter.</p></div>' + playbookHtml(w) + "<h2>" + esc(sc.title) + "</h2>" + dialogue(w.cliff) + '<p class="tbc">To be continued…</p>', main: { label: "Coming Next", fn: () => { addYb("w" + w.n); next(); } } }); };
 SCENES.grm = (sc, ctx, X) => Object.assign(X.base, R.grmView(sc.id, grmApi(X)));
 SCENES.cur = (sc, ctx, X) => Object.assign(X.base, R.currentView(sc.id, grmApi(X, 2)));
-SCENES.mastery = (sc, ctx, X) => Object.assign(X.base, (X.w && X.w.n === 2 ? R.currentView("mastery", grmApi(X, 2)) : R.grmView("mastery", grmApi(X))));
+SCENES.stm = (sc, ctx, X) => Object.assign(X.base, R.streamsView(sc.id, grmApi(X, 3)));
+SCENES.mastery = (sc, ctx, X) => {
+  const n = X.w && X.w.n;
+  const api = grmApi(X, n || 1);
+  const view = n === 3 ? R.streamsView("mastery", api) : n === 2 ? R.currentView("mastery", api) : R.grmView("mastery", api);
+  return Object.assign(X.base, view);
+};
 function grmApi(X, week) {
   const n = week || (X.w && X.w.n) || 1;
-  return { T: T, S: S, save: save, render: render, esc: esc, say: say, pic: pic, next: X.next, key: X.key, today: today, addYb: addYb, enableMain: enableMain,
+  return { T: T, S: S, save: save, render: render, esc: esc, say: say, pic: pic, next: X.next, key: X.key, today: today, addYb: addYb, enableMain: enableMain, go: go, copyText: copyText,
     goChapter: (id, wk) => { const w = wk || n; const list = buildWeek(w), i = list.findIndex((s) => s.id === id); if (i >= 0) go({ v: "wk", n: w, i: i }); } };
 }
+function screenApi() {
+  return { T: T, S: S, save: save, render: render, esc: esc, say: say, pic: pic, go: go, today: today, addYb: addYb, enableMain: enableMain };
+}
+SCREENS.docs = () => R.streamsScreen("docs", screenApi());
+SCREENS.sim = () => R.streamsScreen("sim", screenApi());
+SCREENS.own = () => R.streamsScreen("own", screenApi());
 SCENES.trailer = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const nt = w.n < 8 ? R.weeks[w.n].ep + ": " + R.weeks[w.n].title : "Graduation: Ownership and Legacy — The End Is Only the Beginning"; return trailerScreen(w.trailer, nt, "Finish the episode", () => { wkW(w.n).done = true; save(); next(); }); };
 SCENES.fb = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return feedbackScreen(ep, () => go({ v: "home" })); };
 SCENES.credit = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return creditScene(base, head, next); };

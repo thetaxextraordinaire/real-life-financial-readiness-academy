@@ -8,7 +8,7 @@ button{font:inherit;color:inherit}
 .sr{position:absolute;left:-9999px}
 /* header */
 .top{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;gap:6px;align-items:center;padding:8px 10px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line)}
-.top .nav{min-width:44px;height:44px;border:1px solid #ccc;border-radius:12px;background:#fff;padding:0 10px;cursor:pointer;font-weight:600;font-size:.88rem}
+.top .nav{min-width:44px;height:44px;border:1px solid #ccc;border-radius:12px;background:#fff;padding:0 6px;cursor:pointer;font-weight:600;font-size:14px}
 .top .ttl{flex:1;font-size:.8rem;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .icon{width:44px;height:44px;border:1px solid #ccc;border-radius:12px;background:#fff;cursor:pointer;font-size:.85rem;padding:0}
 .top .icon[aria-pressed=true]{background:var(--gold)}
@@ -225,7 +225,7 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 .phone-doc-h span{font-size:14px;color:#f4efe2}
 .phone-line{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;box-sizing:border-box;min-height:48px;padding:10px 12px;border:0;border-top:1px solid #d7cdb4;background:transparent;color:#111;font:inherit;font-size:15px;font-weight:700;text-align:left;cursor:pointer}
 .phone-line span{min-width:0}
-.phone-line b{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.phone-line b{flex:0 1 auto;font-variant-numeric:tabular-nums;text-align:right}
 .phone-line.found,.phone-line.hot,.phone-line.seen{background:#fffdf4;box-shadow:inset 4px 0 0 #B69A45}
 .phone-zoom{min-height:44px;min-width:44px;margin:8px 0;border-radius:999px;border:2px solid #111;background:#fff;color:#111;font-weight:800;padding:8px 14px}
 .phone-doc.big .phone-line{font-size:18px}

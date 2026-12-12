@@ -117,7 +117,8 @@ function recapHtml(api) {
 function reportHtml(api) {
   const T = api.T, n = C.REPORT.filter(function (s) { return T.seen[s[0]]; }).length;
   const open = T.meanId && C.REPORT.filter(function (s) { return s[0] === T.meanId; })[0];
-  return '<article class="phone-doc" aria-label="Practice credit report for Design River"><header class="phone-doc-h"><b>Design River</b><span>Report date Dec. 11, 2026 · Educational simulation · Not a real credit file</span></header>' +
+  return '<article class="phone-doc" aria-label="Practice credit report for Design River"><header class="phone-doc-h"><b>Design River</b><span>Adult-life simulation · Report date Dec. 11, 2032 · Years after the January 2027 age-16 paycheck · Not a real credit file</span></header>' +
+    '<p class="phone-note">Adult-life simulation, years after the January 2027 age-16 paycheck. Report date Dec. 11, 2032. Not that teen\'s credit file.</p>' +
     C.REPORT.map(function (s) {
       return '<button type="button" class="phone-line' + (T.seen[s[0]] ? " seen" : "") + '" data-line="' + s[0] + '"><span>' + s[1] + "</span><b>" + (T.seen[s[0]] ? "Open" : "Tap") + "</b></button>";
     }).join("") + '<p class="phone-note">Four groups: personal information, accounts, negative information, and inquiries. Practice file only.</p></article>' +
@@ -125,7 +126,7 @@ function reportHtml(api) {
     api.say("LEXI", "\"" + api.esc(open ? open[2] : "Tap a section. I will explain it. The file is fictional adult Design River, not the 16-year-old paycheck story.") + "\"");
 }
 function tradeHtml(api) {
-  return '<article class="phone-doc" aria-label="Tradeline XXXX-1001"><header class="phone-doc-h"><b>Grand River Credit Card XXXX-1001</b><span>Revolving · Individual · Opened June 2025</span></header>' +
+  return '<article class="phone-doc" aria-label="Tradeline XXXX-1001"><header class="phone-doc-h"><b>Grand River Credit Card XXXX-1001</b><span>Revolving · Individual · Opened June 2031</span></header>' +
     '<p class="phone-note">Limit $2,000 · Balance $600 · High balance $1,400 · Past due $0 · Status Current</p>' +
     '<p class="phone-note">Payment history, July to December: OK, OK, 30, OK, OK, OK. The September 30-day mark is disputed.</p></article>' +
     api.say("LEXI", "\"Individual means one person is responsible. Joint means more than one. An authorized user may use the card. A cosigner promises to pay if the borrower does not. A $0 balance does not erase the line.\"");

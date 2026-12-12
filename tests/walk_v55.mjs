@@ -68,6 +68,18 @@ while (guard++ < 4000) {
     if (rv.i === 8) { await clickLink(0); continue; } // skip feedback
     await clickMain(); continue;
   }
+  if (rv.v === "docs") { const b = await page.$("[data-doc]"); if (b) await b.click(); await page.waitForTimeout(200); await ev(() => RLRA._go({ v: "sim" })); continue; }
+  if (rv.v === "sim") { await ev(() => RLRA._go({ v: "own" })); continue; }
+  if (rv.v === "own") {
+    const qs = await ev(() => RLRA.streams.challenge);
+    for (const q of qs) await fill("#" + q.id, String(q.ans));
+    await fill("#p1", "I would check the hours and ask payroll.");
+    await fill("#p2", "I would verify the collector before I pay.");
+    await fill("#p3", "Profit and cash are not the same.");
+    await clickMain();
+    await clickMain();
+    continue;
+  }
   if (rv.v === "home" || rv.v === "resume") {
     const st = await ev(() => { const s = RLRA._state(); return { pre: s.preDone, w: Object.values(s.weeks).filter((x) => x.done).length, days: Object.keys(s.days).length, post: s.post.done, bonus: Object.keys(s.bonus).length }; });
     if (st.pre && st.w >= 1 && st.days < 56) { // walk all daily lessons that are open
@@ -99,9 +111,10 @@ while (guard++ < 4000) {
     const sc = await ev((rv) => { const T = RLRA._T(); const s = rv.v === "wk" ? RLRA._buildWeek(rv.n)[rv.i] : RLRA._expandList(RLRA.bonuses.find((b) => b.id === rv.id).scenes)[rv.i]; return { s, T: JSON.parse(JSON.stringify(T)) }; }, rv);
     const s = sc.s, T = sc.T;
     if (!s) { await clickMain(); continue; }
-    if (s.t === "grm" || s.t === "cur" || s.t === "mastery") {
+    if (s.t === "trailer" && rv.n === 3 && !out.tools) { out.tools = 1; await ev(() => RLRA._go({ v: "docs" })); continue; }
+    if (s.t === "grm" || s.t === "cur" || s.t === "stm" || s.t === "mastery") {
       const act = await ev((p) => {
-        const lib = p.n === 2 ? RLRA.current : RLRA.grand;
+        const lib = p.n === 3 ? RLRA.streams : p.n === 2 ? RLRA.current : RLRA.grand;
         return lib.walk(p.t === "mastery" ? "mastery" : p.id, RLRA._T());
       }, { n: rv.n, t: s.t, id: s.id });
       if (act && act.sel) { await page.click(act.sel, { force: true }); await page.waitForTimeout(265); continue; }
