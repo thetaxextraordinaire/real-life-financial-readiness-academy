@@ -329,9 +329,19 @@ function docs(api) {
       docArticle("Closing Disclosure", "Awareness", "The Closing Disclosure shows the final loan and cash figures. It is not the same paper as the Loan Estimate or the monthly mortgage statement.") +
       docArticle("Property tax statement", "Michigan practice", "Taxable value $80,000 × 37.5 mills = $3,000 a year, or $250 a month. A qualifying transfer can change the taxable value. The seller's bill is not automatically yours.") +
       docArticle("Vehicle financing disclosure", "Fictional", "Payment $299 is 43.6% of the $686 monthly ownership cost. A $10,000 loan on an $8,000 vehicle is $2,000 of negative equity."),
-    later: docArticle("Coming in later episodes", "Not unlocked as working files yet", "Insurance declarations · Contract · Form 1040 · Digital asset record. You will meet these documents in Weeks 5 through 8.")
+    w5: docArticle("Insurance declarations", "GR-HO-0001 · Fictional", "Dwelling $200,000 · other structures $20,000 · personal property $100,000 · loss of use $40,000 · liability $300,000 · medical payments $5,000 · deductible $1,000 · premium $1,200. Flood from outside is excluded.") +
+      docArticle("Auto insurance summary", "Michigan practice", "Bodily injury 250/500 · residual property damage $100,000 · PIP $250,000 · property protection $1,000,000 · collision and comprehensive deductibles $500 · uninsured 100/300 · premium $1,800.") +
+      docArticle("Explanation of Benefits", "GR-MED-001 · This is not a bill", "Billed $2,000 · allowed $1,200 · adjustment $800 · deductible $500 · coinsurance $140 · plan pays $560 · patient responsibility $640.") +
+      docArticle("Insurance claim record", "Practice only", "A covered $6,000 loss with a $1,000 deductible pays $5,000. Keep photos, receipts, the declarations page, and the names of people you spoke with.") +
+      docArticle("Disability and life summaries", "Educational inventory", "Three months off work, with a one-month wait and an $1,800 benefit, leaves a $4,200 essential gap. A DIME inventory can show a $340,000 teaching gap. Not a product offer.") +
+      docArticle("Beneficiary designation", "GR-LIFE-0001", "A $250,000 practice benefit split 60% and 40% is $150,000 and $100,000. A will does not automatically replace this form.") +
+      docArticle("Financial power of attorney", "While you are alive", "Someone can handle money if you cannot. This authority ends at death. It is not the health care paper.") +
+      docArticle("Patient advocate designation", "Michigan health care", "Names who can speak about care if you cannot. It is not a financial power of attorney.") +
+      docArticle("Will and trust awareness", "Not a filed document", "A will gives instructions. A trust is a different container. An inventory is not an enforceable will. The full lesson is the Estate Planning bonus.") +
+      docArticle("Digital asset inventory", "Practice checklist", "Multifactor authentication and a backup you can recover. One device with no backup is not a plan."),
+    later: docArticle("Coming in later episodes", "Not unlocked as working files yet", "Contract · Form 1040 · The rest of the digital build. You will meet these in Weeks 6 through 8.")
   };
-  const order = [["w1", "Week 1 · Employee"], ["w2", "Week 2 · Borrower"], ["w3", "Week 3 · Business owner"], ["w4", "Week 4 · Owner and resident"], ["later", "Weeks 5–8 · Coming next"]];
+  const order = [["w1", "Week 1 · Employee"], ["w2", "Week 2 · Borrower"], ["w3", "Week 3 · Business owner"], ["w4", "Week 4 · Owner and resident"], ["w5", "Week 5 · Protection"], ["later", "Weeks 6–8 · Coming next"]];
   const open = api.T.doc || "w3";
   const body = order.map(function (c) {
     return '<button type="button" class="opt" data-doc="' + c[0] + '" aria-pressed="' + (open === c[0]) + '"><b>' + c[1] + "</b></button>" + (open === c[0] ? cards[c[0]] : "");
