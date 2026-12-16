@@ -189,5 +189,57 @@ while (guard++ < 4000) {
 }
 const fin = await ev(() => { const s = RLRA._state(); return { pre: s.pre.score, post: s.post.score, weeks: Object.values(s.weeks).filter((x) => x.done).length, days: Object.keys(s.days).length, bonus: Object.keys(s.bonus).length, yb: Object.keys(s.yb).length, fb: s.feedback.length, mast: Object.values(s.mast).filter((m) => m.pass).length }; });
 out.final = fin;
-console.log(JSON.stringify(out, null, 1).slice(0, 6000));
+const learnerPage = await browser.newPage({ viewport: { width: 390, height: 844 } });
+await learnerPage.addInitScript(() => {
+  localStorage.setItem("rlra_auth_session", JSON.stringify({ access_token: "test-token", refresh_token: "r", expires_at: Date.now() + 3600 * 1000 }));
+  localStorage.setItem("rlra_tryout_v1", JSON.stringify({ v: 2, discOK: "2026-12-16", introSeen: true, name: "", age: null, route: { v: "home" }, pre: { ans: {} }, post: { ans: {} }, weeks: {}, days: {}, bonus: {}, mast: {}, yb: {}, notes: {}, feedback: [] }));
+  const json = (body, status) => new Response(JSON.stringify(body), { status: status || 200, headers: { "Content-Type": "application/json" } });
+  window.fetch = async (url, opts) => {
+    const u = String(url);
+    const method = (opts && opts.method) || "GET";
+    const body = opts && opts.body ? JSON.parse(opts.body) : null;
+    if (u.indexOf("/auth/v1/user") >= 0) return json({ id: "user-1", email: "parent@example.com" });
+    if (u.indexOf("/households") >= 0 && method === "GET") return json([{ id: "house-1", purchaser_user_id: "user-1" }]);
+    if (u.indexOf("learner_profiles") >= 0 && method === "GET") return json([]);
+    if (u.indexOf("learner_profiles") >= 0 && method === "POST") return json([{ id: "learner-13", first_name: body.first_name, age_band: body.age_band, consent_at: body.consent_at }]);
+    if (u.indexOf("/consents") >= 0) return json([{ id: "consent-1" }]);
+    if (u.indexOf("/profiles") >= 0 && method === "PATCH") {
+      if (body && Object.prototype.hasOwnProperty.call(body, "is_parent")) return json({ message: "permission denied for column is_parent" }, 403);
+      return json({ message: "profile bookkeeping denied" }, 403);
+    }
+    if (u.indexOf("/enrollments") >= 0) return json([{ status: "active" }]);
+    if (u.indexOf("/api/account") >= 0) return json({ ok: true, unlocked: true });
+    if (u.indexOf("learner_progress") >= 0) return json([]);
+    return json([]);
+  };
+});
+await learnerPage.goto("http://127.0.0.1:8000/index.html", { waitUntil: "domcontentloaded" });
+await learnerPage.waitForSelector("[data-who]", { timeout: 8000 });
+await learnerPage.click('[data-who="me"]');
+await learnerPage.waitForTimeout(280);
+await learnerPage.click("#mainBtn");
+await learnerPage.waitForTimeout(280);
+const ages = await learnerPage.$$eval("[data-age]", (els) => els.map((el) => el.getAttribute("data-age")));
+const selects = await learnerPage.locator("select").count();
+await learnerPage.click('[data-age="13"]');
+await learnerPage.waitForTimeout(200);
+const parentVisible = await learnerPage.locator("#okparent").count();
+const grid = await learnerPage.evaluate(() => ({ hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, short: Math.min(...[...document.querySelectorAll("[data-age]")].map((el) => el.getBoundingClientRect().height)) }));
+await learnerPage.click('[data-age="18"]');
+await learnerPage.waitForTimeout(150);
+const parentHidden = await learnerPage.locator("#okparent").count();
+await learnerPage.click('[data-age="13"]');
+await learnerPage.waitForTimeout(150);
+await learnerPage.fill("#ln", "Adriane");
+await learnerPage.click("#okparent");
+await learnerPage.waitForTimeout(280);
+await learnerPage.click("#mainBtn");
+await learnerPage.waitForTimeout(800);
+const learner = await learnerPage.evaluate(() => {
+  const s = RLRA._state();
+  const gate = document.body.innerText;
+  return { route: s.route && s.route.v, name: s.name, age: s.age, error: gate.indexOf("could not save") >= 0, home: gate.indexOf("Week 1") >= 0 || document.querySelector("[data-go]") !== null, hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, selects: document.querySelectorAll("select").length };
+});
+out.learnerSave = { ages, selects, parentVisible, parentHidden, grid, learner };
+console.log(JSON.stringify(out, null, 1).slice(0, 8000));
 await browser.close();
