@@ -118,6 +118,7 @@ function syncSheetLock() {
 }
 function renderUnsafe() {
   closeAnsCalc();
+  closePart();
   clearHoistedSheets();
   document.documentElement.classList.toggle("large", !!S.large);
   document.documentElement.classList.toggle("rm", !!S.rm);
@@ -1617,6 +1618,38 @@ function mountAnswerCalcs(root) {
     input.insertAdjacentElement("afterend", btn);
   });
 }
+function closePart() {
+  const back = document.getElementById("part-back"), pop = document.getElementById("part-pop");
+  if (back) back.hidden = true;
+  if (pop) pop.hidden = true;
+  document.querySelectorAll(".phone-line.hot").forEach((el) => el.classList.remove("hot"));
+  T.hot = "";
+}
+function openPart(text, lineId) {
+  if (!text) return;
+  let back = document.getElementById("part-back"), pop = document.getElementById("part-pop");
+  if (!pop) {
+    back = document.createElement("button");
+    back.id = "part-back"; back.type = "button"; back.className = "part-back";
+    back.setAttribute("aria-label", "Close the definition");
+    pop = document.createElement("div");
+    pop.id = "part-pop"; pop.className = "part-pop"; pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-modal", "true"); pop.setAttribute("aria-labelledby", "part-label");
+    pop.innerHTML = '<div class="part-bar"><b id="part-label">LEXI</b><button type="button" id="part-x" aria-label="Close">×</button></div><p id="part-text" aria-live="polite"></p><button type="button" id="part-ok">Got it</button>';
+    document.body.appendChild(back); document.body.appendChild(pop);
+    const shut = () => closePart();
+    back.onclick = shut;
+    pop.querySelector("#part-x").onclick = shut;
+    pop.querySelector("#part-ok").onclick = shut;
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pop && !pop.hidden) { e.preventDefault(); closePart(); } });
+  }
+  document.getElementById("part-text").textContent = text;
+  back.hidden = false; pop.hidden = false;
+  if (lineId) document.querySelectorAll('[data-line="' + lineId + '"]').forEach((el) => el.classList.add("hot"));
+  const x = document.getElementById("part-x");
+  if (x) x.focus();
+}
+R.openPart = openPart;
 window.RLRA_render = () => render();
 window.RLRA_applyState = (state) => { S = ST.normalize(state); save(); curKey = ""; render(); };
 if (window.RLRA_ACCOUNT_PENDING && window.RLRA_ACCOUNT_PENDING !== true) window.RLRA_applyState(window.RLRA_ACCOUNT_PENDING);

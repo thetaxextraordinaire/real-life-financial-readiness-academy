@@ -123,7 +123,7 @@ function lines(title, sub, rows, T, api) {
   const n = rows.filter(function (r) { return T.seen && T.seen[r[0]]; }).length;
   return '<article class="phone-doc"><header class="phone-doc-h"><b>' + title + "</b><span>" + sub + "</span></header>" +
     rows.map(function (r) { return '<button type="button" class="phone-line' + (T.seen && T.seen[r[0]] ? " seen" : "") + '" data-line="' + r[0] + '"><span>' + r[1] + "</span><b>" + r[2] + "</b></button>"; }).join("") +
-    "</article><p class=\"note\">" + n + " of " + rows.length + " lines opened.</p>" + api.say("LEXI", "\"" + api.esc(T.mean || "Tap a line. A box number and a dollar amount do different jobs.") + "\"");
+    "</article><p class=\"note\">Tap a line. " + n + " of " + rows.length + " lines opened.</p>";
 }
 function holdHtml(T) {
   const h = T.hold, annual = D.cents(h.extra * h.per), home = D.cents(h.pay - h.extra);
@@ -242,7 +242,15 @@ function bind(root, b, api) {
     };
   });
   root.querySelectorAll("[data-line]").forEach(function (btn) {
-    btn.onclick = function (e) { e.stopPropagation(); T.seen[btn.getAttribute("data-line")] = 1; T.mean = "This line has a job on the return. Read where it goes."; api.render(); };
+    btn.onclick = function (e) {
+      e.stopPropagation();
+      const id = btn.getAttribute("data-line");
+      T.seen[id] = 1;
+      T.hot = id;
+      T.mean = btn.getAttribute("data-mean") || "This line has a job on the return. Read where it goes.";
+      api.render();
+      if (window.RLRA.openPart) window.RLRA.openPart(T.mean, id);
+    };
   });
   root.querySelectorAll("[data-form]").forEach(function (btn) { btn.onclick = function () { T.form = btn.dataset.form; T.seen[btn.dataset.form] = 1; api.render(); }; });
   root.querySelectorAll("[data-per]").forEach(function (btn) { btn.onclick = function () { T.hold.per = +btn.dataset.per; api.render(); }; });

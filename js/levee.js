@@ -124,7 +124,7 @@ function docHtml(title, sub, rows, T, api) {
   const n = rows.filter(function (row) { return T.seen && T.seen[row[0]]; }).length;
   return '<article class="phone-doc" aria-label="' + title + '"><header class="phone-doc-h"><b>' + title + "</b><span>" + sub + "</span></header>" +
     rows.map(function (row) { return '<button type="button" class="phone-line' + (T.seen && T.seen[row[0]] ? " seen" : "") + '" data-line="' + row[0] + '"><span>' + row[1] + "</span><b>" + row[2] + "</b></button>"; }).join("") +
-    "</article><p class=\"note\">" + n + " of " + rows.length + " lines opened.</p>" + api.say("LEXI", "\"" + api.esc(T.mean || "Tap each line. The paper is a contract, not a promise.") + "\"");
+    "</article><p class=\"note\">Tap a line. " + n + " of " + rows.length + " lines opened.</p>";
 }
 function fundHtml(m) {
   return num("savings", "Savings", m.s.savings) + num("essential", "Essential costs a month", m.s.essential) + num("replace", "Replacement income", m.s.replace) +
@@ -264,9 +264,12 @@ function bind(root, b, api) {
   root.querySelectorAll("[data-line]").forEach(function (btn) {
     btn.onclick = function (e) {
       e.stopPropagation();
-      T.seen[btn.getAttribute("data-line")] = 1;
-      T.mean = "This line is part of the contract. Read it before you rely on it.";
+      const id = btn.getAttribute("data-line");
+      T.seen[id] = 1;
+      T.hot = id;
+      T.mean = btn.getAttribute("data-mean") || "This line is part of the contract. Read it before you rely on it.";
       api.render();
+      if (window.RLRA.openPart) window.RLRA.openPart(T.mean, id);
     };
   });
   root.querySelectorAll("[data-months]").forEach(function (btn) {

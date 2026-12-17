@@ -157,6 +157,18 @@ body.ans-on{overflow:hidden}
 #ansUse{display:block;width:100%;margin-top:8px;border:0;background:#111;color:#fff}
 .ans-help{margin:6px 0;font-size:14px}
 .ans-disp{min-height:48px;border:2px solid #111;border-radius:12px;padding:8px 12px;font-size:22px;font-weight:800;background:#fff}
+.part-back{position:fixed;inset:0;z-index:64;border:0;background:rgba(0,0,0,.35);padding:0}
+.part-back[hidden],.part-pop[hidden]{display:none}
+.part-pop{position:fixed;z-index:65;left:12px;right:12px;bottom:80px;max-height:46vh;overflow:auto;background:#fff;color:#111;border:2px solid #B69A45;border-radius:16px;padding:12px;box-shadow:0 10px 28px rgba(0,0,0,.22);animation:partIn .18s ease}
+.part-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.part-bar b{color:#B69A45;letter-spacing:.06em}
+#part-x,#part-ok{min-height:44px;min-width:44px;border-radius:12px;font-weight:800;font-size:16px}
+#part-x{border:2px solid #111;background:#fff}
+#part-ok{display:block;width:100%;margin-top:8px;border:0;background:#111;color:#fff}
+#part-text{font-size:16px;margin:8px 0}
+@keyframes partIn{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.part-pop{animation:none}}
+html.rm .part-pop{animation:none}
 .calcbox{border:1px solid #ccc;border-radius:12px;padding:8px;margin-top:10px}
 .homegrid{display:grid;gap:8px;margin-top:10px}
 .small{font-size:.85rem}

@@ -130,8 +130,7 @@ function budgetHtml(m) {
 function leaseHtml(T, api) {
   const rows = D.LEASE.map(function (row) { return line(T, row[0], row[1], row[2]); }).join("");
   const n = D.LEASE.filter(function (row) { return T.seen[row[0]]; }).length;
-  return '<article class="phone-doc" aria-label="Residential lease"><header class="phone-doc-h"><b>Grand River Apartments</b><span>Residential lease · Adult-life simulation · Fictional</span></header>' + rows + "</article><p class=\"note\">" + n + " of 14 sections opened.</p>" +
-    api.say("LEXI", "\"" + api.esc(T.mean || "Tap each section. A lease is a promise, not an ad.") + "\"") +
+  return '<article class="phone-doc" aria-label="Residential lease"><header class="phone-doc-h"><b>Grand River Apartments</b><span>Residential lease · Adult-life simulation · Fictional</span></header>' + rows + "</article><p class=\"note\">Tap a section. " + n + " of 14 sections opened.</p>" +
     "<p><a href='https://www.michigan.gov/ag/consumer-protection'>Michigan Attorney General consumer protection</a></p>";
 }
 function rentHtml(m) {
@@ -152,7 +151,7 @@ function leHtml(m, T, api) {
     line(T, "sale", "Sale price", money(m.s.price)) + line(T, "loan", "Loan amount", money(m.loan)) + line(T, "rate", "Interest rate", m.s.rate.toFixed(2) + "% fixed") +
     line(T, "pi", "Principal and interest", money(m.pi)) + line(T, "mi", "Mortgage insurance", money(m.s.mi)) + line(T, "escrow", "Estimated escrow", money(D.cents(m.taxMo + m.s.hoi))) +
     line(T, "total", "Estimated total monthly payment", money(m.servicer)) + line(T, "costs", "Closing costs", money(m.s.close)) + line(T, "cash", "Estimated cash to close", money(m.cashClose)) +
-    "</article>" + api.say("LEXI", "\"" + api.esc(T.mean || "Tap a line. This page is an estimate.") + "\"");
+    "</article><p class=\"note\">Tap a line.</p>";
 }
 function cashHtml(m) {
   return tabs() + "<p><b>Why.</b> Cash to close is not the same as the down payment.</p><p><b>How.</b> Down payment + closing costs − deposit already paid − seller credit.</p><p><b>Try.</b></p>" +
@@ -248,9 +247,11 @@ function bind(root, b, api) {
       e.stopPropagation();
       const id = btn.getAttribute("data-line");
       T.seen[id] = 1;
+      T.hot = id;
       const says = { parties: "Name who is promising.", property: "Name the exact place.", term: "How long the promise lasts.", rent: "The monthly rent, not the whole cost.", due: "When the rent is due.", deposit: "Cash paid up front, not extra rent.", utilities: "Who pays the lights and heat.", insurance: "Renters insurance is not the landlord's policy.", maint: "Who calls the repair.", late: "The cost of paying late.", renew: "How you stay or leave.", occupy: "Who is allowed to live there.", inspect: "Write the condition before you move in.", sign: "Unsigned paper is not a finished lease.", sale: "The fictional price.", loan: "Price minus the down payment.", rate: "The fictional fixed rate.", pi: "Principal and interest only.", mi: "Mortgage insurance protects the lender.", escrow: "Money set aside for taxes and insurance.", total: "The estimated payment to the servicer.", costs: "Closing costs are separate from the down payment.", cash: "Estimated cash due at closing." };
       T.mean = says[id] || "Read this line before you agree.";
       api.render();
+      if (window.RLRA.openPart) window.RLRA.openPart(T.mean, id);
     };
   });
   root.querySelectorAll("[data-years]").forEach(function (btn) {

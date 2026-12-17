@@ -116,14 +116,12 @@ function recapHtml(api) {
 }
 function reportHtml(api) {
   const T = api.T, n = C.REPORT.filter(function (s) { return T.seen[s[0]]; }).length;
-  const open = T.meanId && C.REPORT.filter(function (s) { return s[0] === T.meanId; })[0];
   return '<article class="phone-doc" aria-label="Practice credit report for Design River"><header class="phone-doc-h"><b>Design River</b><span>Adult-life simulation · Report date Dec. 11, 2032 · Years after the January 2027 age-16 paycheck · Not a real credit file</span></header>' +
     '<p class="phone-note">Adult-life simulation, years after the January 2027 age-16 paycheck. Report date Dec. 11, 2032. Not that teen\'s credit file.</p>' +
     C.REPORT.map(function (s) {
       return '<button type="button" class="phone-line' + (T.seen[s[0]] ? " seen" : "") + '" data-line="' + s[0] + '"><span>' + s[1] + "</span><b>" + (T.seen[s[0]] ? "Open" : "Tap") + "</b></button>";
     }).join("") + '<p class="phone-note">Four groups: personal information, accounts, negative information, and inquiries. Practice file only.</p></article>' +
-    '<p class="note">' + n + " of 11 explored.</p>" +
-    api.say("LEXI", "\"" + api.esc(open ? open[2] : "Tap a section. I will explain it. The file is fictional adult Design River, not the 16-year-old paycheck story.") + "\"");
+    '<p class="note">Tap a section. ' + n + " of 11 explored.</p>";
 }
 function tradeHtml(api) {
   return '<article class="phone-doc" aria-label="Tradeline XXXX-1001"><header class="phone-doc-h"><b>Grand River Credit Card XXXX-1001</b><span>Revolving · Individual · Opened June 2031</span></header>' +
@@ -242,9 +240,13 @@ function bind(root, b, api) {
   root.querySelectorAll("[data-line]").forEach(function (btn) {
     btn.onclick = function (e) {
       e.stopPropagation();
-      T.seen[btn.getAttribute("data-line")] = 1;
-      T.meanId = btn.getAttribute("data-line");
+      const id = btn.getAttribute("data-line");
+      T.seen[id] = 1;
+      T.hot = id;
+      T.meanId = id;
+      const sec = C.REPORT.filter(function (s) { return s[0] === id; })[0];
       api.render();
+      if (sec && window.RLRA.openPart) window.RLRA.openPart(sec[2], id);
     };
   });
   root.querySelectorAll("[data-reset]").forEach(function (btn) {

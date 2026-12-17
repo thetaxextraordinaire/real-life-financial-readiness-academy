@@ -100,6 +100,63 @@ if (leak.before !== "180") issues.push("calculator showed " + leak.before + " fo
 if (leak.value !== "180") issues.push("Use this answer filled " + leak.value);
 if (leak.open) issues.push("calculator stayed open after Use this answer");
 if (leak.wide || leak.hscroll) issues.push("calculator wider than the phone");
-console.log(JSON.stringify({ issues, errors, leak }, null, 1));
+const pay = await page.evaluate(() => {
+  const list = RLRA._buildWeek(1);
+  const i = list.findIndex((s) => s.t === "grm" && s.id === "c03");
+  RLRA._go({ v: "wk", n: 1, i: i });
+  const y = window.scrollY;
+  const btn = document.querySelector("[data-line='date']");
+  if (btn) btn.click();
+  const pop = document.getElementById("part-pop");
+  const r = pop ? pop.getBoundingClientRect() : { top: 0, bottom: 0, left: 0, right: 0 };
+  const x = document.getElementById("part-x");
+  const ok = document.getElementById("part-ok");
+  const text = document.getElementById("part-text");
+  return {
+    i, text: pop ? pop.innerText : "",
+    hidden: !pop || pop.hidden,
+    top: r.top, bottom: r.bottom, left: r.left, right: r.right,
+    vh: window.innerHeight, vw: window.innerWidth,
+    scrolled: Math.abs(window.scrollY - y) > 1,
+    count: /1 of 10 parts opened/.test(document.body.innerText),
+    hot: !!document.querySelector("[data-line='date'].hot"),
+    fs: text ? parseFloat(getComputedStyle(text).fontSize) : 0,
+    xh: x ? x.getBoundingClientRect().height : 0,
+    okh: ok ? ok.getBoundingClientRect().height : 0,
+    focus: document.activeElement && document.activeElement.id,
+    nextOff: !!(document.getElementById("mainBtn") && document.getElementById("mainBtn").disabled)
+  };
+});
+if (pay.i < 0) issues.push("Show Me the Money chapter missing");
+if (pay.hidden) issues.push("Pay date popover did not open");
+if (!/pay date/i.test(pay.text)) issues.push("Pay date definition missing");
+if (pay.top < 0 || pay.bottom > pay.vh + 1 || pay.left < 0 || pay.right > pay.vw + 1) issues.push("Pay date popover outside the viewport");
+if (pay.scrolled) issues.push("Pay date tap scrolled the page");
+if (!pay.count) issues.push("parts counter did not reach 1 of 10");
+if (!pay.hot) issues.push("Pay date row was not highlighted");
+if (pay.fs < 14) issues.push("definition text under 14px");
+if (pay.xh < 44 || pay.okh < 44) issues.push("close or Got it under 44px");
+if (pay.focus !== "part-x") issues.push("focus did not move into the popover");
+if (!pay.nextOff) issues.push("Next unlocked after one part");
+await page.emulateMedia({ reducedMotion: "reduce" });
+const motion = await page.evaluate(() => getComputedStyle(document.getElementById("part-pop")).animationName);
+if (motion !== "none") issues.push("popover still animates when motion is reduced");
+await page.keyboard.press("Escape");
+const closed = await page.evaluate(() => {
+  const pop = document.getElementById("part-pop");
+  const still = /1 of 10 parts opened/.test(document.body.innerText);
+  return { hidden: !pop || pop.hidden, still };
+});
+if (!closed.hidden) issues.push("Escape left the popover open");
+if (!closed.still) issues.push("Escape cleared the parts counter");
+await page.evaluate(() => { const b = document.querySelector("[data-line='period']"); if (b) b.click(); });
+await page.evaluate(() => { const back = document.getElementById("part-back"); if (back) back.click(); });
+const away = await page.evaluate(() => {
+  const pop = document.getElementById("part-pop");
+  return { hidden: !pop || pop.hidden, count: /2 of 10 parts opened/.test(document.body.innerText) };
+});
+if (!away.hidden) issues.push("tap outside left the popover open");
+if (!away.count) issues.push("second part did not count");
+console.log(JSON.stringify({ issues, errors, leak, pay }, null, 1));
 await browser.close();
 if (issues.length || errors.length) process.exit(1);

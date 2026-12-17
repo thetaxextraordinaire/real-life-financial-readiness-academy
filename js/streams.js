@@ -114,8 +114,7 @@ function invoiceHtml(api) {
   };
   return '<article class="phone-doc" aria-label="Invoice GR-0001"><header class="phone-doc-h"><b>Grand River Digital Studio</b><span>Invoice GR-0001 · Jan. 25, 2027 · Educational simulation</span></header>' +
     line("bill", "Bill to", "Practice Customer") + line("qty", "Quantity", "1") + line("price", "Price", "$15.00") + line("status", "Status", "Unpaid") +
-    '<p class="phone-note">Amount due $15.00. Unpaid means the cash is not here yet.</p></article>' +
-    api.say("LEXI", "\"" + api.esc(T.mean || "Tap each line. An invoice asks for payment. It is not a receipt.") + "\"");
+    '<p class="phone-note">Amount due $15.00. Unpaid means the cash is not here yet.</p></article><p class="note">Tap each line.</p>';
 }
 function lineBtn(T, id, label, value) {
   return '<button type="button" class="phone-line' + (T.seen[id] ? " seen" : "") + '" data-line="' + id + '"><span>' + label + "</span><b>" + value + "</b></button>";
@@ -131,8 +130,7 @@ function pnlHtml(api) {
     lineBtn(T, "soft", "Software", money(soft)) + lineBtn(T, "ads", "Advertising", money(ads)) + lineBtn(T, "opex", "Operating expenses", money(b.fixed)) +
     lineBtn(T, "profit", "Pre-tax net profit", money(b.profit)) + lineBtn(T, "margin", "Pre-tax margin", b.npPct + "%") +
     "</article><p class=\"note\">" + n + " of 10 lines opened. Software and advertising add up to the operating expenses.</p>" +
-    '<div class="bar" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, b.npPct)) + '%"></i></div>' +
-    api.say("LEXI", "\"" + api.esc(T.mean || "Tap a line. Revenue is the top. Profit is what remains.") + "\"");
+    '<div class="bar" aria-hidden="true"><i style="width:' + Math.max(0, Math.min(100, b.npPct)) + '%"></i></div>';
 }
 function cashHtml(api) {
   const b = S3.books(ledger(api));
@@ -211,9 +209,11 @@ function bind(root, b, api) {
       e.stopPropagation();
       const id = btn.getAttribute("data-line");
       T.seen[id] = 1;
+      T.hot = id;
       const says = { bill: "Who is asked to pay.", qty: "How many units.", price: "The price of one unit.", status: "Unpaid means cash has not arrived.", gross: "Gross sales are units times price.", returns: "Returns and discounts come off gross sales. Here they are $0.", net: "Net sales here match gross sales because returns are $0.", direct: "Direct costs rise with each unit.", gp: "Gross profit is net sales minus direct costs.", soft: "Software is a fixed operating cost.", ads: "Advertising is a fixed operating cost.", opex: "Operating expenses are the fixed costs.", profit: "Pre-tax profit is gross profit minus operating expenses.", margin: "Margin is profit divided by net sales." };
       T.mean = says[id] || "";
       api.render();
+      if (T.mean && window.RLRA.openPart) window.RLRA.openPart(T.mean, id);
     };
   });
   root.querySelectorAll("[data-step]").forEach(function (btn) {

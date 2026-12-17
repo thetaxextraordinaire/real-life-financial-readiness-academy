@@ -58,7 +58,7 @@ function view(id, api) {
   const last = i === ch.beats.length - 1;
   const ok = readyBeat(b, T);
   let body = "";
-  if (b.before === "stub" || b.k === "explore") body += stubHtml(G.DESIGN, null, { seen: T.seen, zoom: T.zoom });
+  if (b.before === "stub" || b.k === "explore") body += stubHtml(G.DESIGN, T.hot, { seen: T.seen, zoom: T.zoom });
   if (b.k === "story") body += b.html;
   if (b.k === "pick") {
     if (b.before && b.before !== "stub") body += b.before;
@@ -68,7 +68,7 @@ function view(id, api) {
   }
   if (b.k === "explore") {
     const n = G.SECTIONS.filter(function (s) { return T.seen[s[0]]; }).length;
-    body += api.say("LEXI", "\"" + esc(T.mean || "Tap each part of the pay stub. I will tell you what it means.") + "\"") + '<p class="note">' + n + " of 10 parts opened.</p>";
+    body += '<p class="note">Tap each part. ' + n + " of 10 parts opened.</p>";
   }
   if (b.k === "fica") {
     const f = G.fica(b.gross);
@@ -132,8 +132,11 @@ function bind(root, b, api) {
       e.stopPropagation();
       const id = btn.getAttribute("data-line");
       T.seen[id] = 1;
-      if (G.MEANS[id]) T.mean = G.MEANS[id];
+      T.hot = id;
+      const text = G.MEANS[id] || "";
+      if (text) T.mean = text;
       api.render();
+      if (text && window.RLRA.openPart) window.RLRA.openPart(text, id);
     };
   });
   root.querySelectorAll("[data-step]").forEach(function (btn) {

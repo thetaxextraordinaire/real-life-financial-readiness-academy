@@ -128,16 +128,15 @@ function docHtml(part, T, api) {
   const n = rows.filter(function (r) { return T.seen && T.seen[r[0]]; }).length;
   const tabs = '<div class="opts"><button type="button" class="opt" data-gochap="e05">Part I</button><button type="button" class="opt" data-gochap="e06">Part II</button><button type="button" class="opt" data-gochap="e07">Part III</button></div>';
   return tabs + '<article class="phone-doc" aria-label="Proposed agreement"><header class="phone-doc-h"><b>Technology Acquisition and Services Agreement</b><span>Grand River Solutions LLC · NOT FOR SIGNATURE</span></header>' +
-    rows.map(function (r) { return '<button type="button" class="phone-line' + (T.seen && T.seen[r[0]] ? " seen" : "") + '" data-line="' + r[0] + '"><span>' + r[1] + "</span><b>Read</b></button><p class=\"phone-note\">" + r[2] + "</p>"; }).join("") +
-    "</article><p class=\"note\">" + n + " of " + rows.length + " clauses opened.</p>" +
-    '<div class="opts"><button type="button" class="opt" data-nav="-1">Previous</button><button type="button" class="opt" data-nav="1">Next clause</button></div>' +
-    api.say("LEXI", "\"" + api.esc(T.mean || "Tap each clause. The maximum pay is not the same as cash today.") + "\"");
+    rows.map(function (r) { return '<button type="button" class="phone-line' + (T.seen && T.seen[r[0]] ? " seen" : "") + '" data-line="' + r[0] + '" data-mean="' + api.esc(r[2]) + '"><span>' + r[1] + "</span><b>Read</b></button>"; }).join("") +
+    "</article><p class=\"note\">Tap a clause. " + n + " of " + rows.length + " clauses opened.</p>" +
+    '<div class="opts"><button type="button" class="opt" data-nav="-1">Previous</button><button type="button" class="opt" data-nav="1">Next clause</button></div>';
 }
 function docRows(title, sub, rows, T, api) {
   const n = rows.filter(function (r) { return T.seen && T.seen[r[0]]; }).length;
   return '<article class="phone-doc"><header class="phone-doc-h"><b>' + title + "</b><span>" + sub + "</span></header>" +
     rows.map(function (r) { return '<button type="button" class="phone-line' + (T.seen && T.seen[r[0]] ? " seen" : "") + '" data-line="' + r[0] + '"><span>' + r[1] + "</span><b>" + r[2] + "</b></button>"; }).join("") +
-    "</article><p class=\"note\">" + n + " of " + rows.length + " lines opened.</p>" + api.say("LEXI", "\"" + api.esc(T.mean || "Tap a line before you treat it as a promise.") + "\"");
+    "</article><p class=\"note\">Tap a line. " + n + " of " + rows.length + " lines opened.</p>";
 }
 function valueHtml(s, o) {
   return num("comp", "Maximum pay", s.comp) + num("expCustom", "Customization", s.expCustom) + num("expHost", "Hosting and AI", s.expHost) + num("expTools", "Support tools", s.expTools) + num("expLegal", "Legal and admin", s.expLegal) + num("hours", "Labor hours", s.hours) + num("taxPct", "Illustrative reserve percent", s.taxPct) +
@@ -259,9 +258,12 @@ function bind(root, b, api) {
   root.querySelectorAll("[data-line]").forEach(function (btn) {
     btn.onclick = function (e) {
       e.stopPropagation();
-      T.seen[btn.getAttribute("data-line")] = 1;
-      T.mean = "Read the duty and the pay before you agree.";
+      const id = btn.getAttribute("data-line");
+      T.seen[id] = 1;
+      T.hot = id;
+      T.mean = btn.getAttribute("data-mean") || "Read the duty and the pay before you agree.";
       api.render();
+      if (window.RLRA.openPart) window.RLRA.openPart(T.mean, id);
     };
   });
   root.querySelectorAll("[data-ver]").forEach(function (btn) { btn.onclick = function () { T.seen["V" + btn.dataset.ver] = 1; api.render(); }; });
@@ -285,8 +287,10 @@ function bind(root, b, api) {
       i = Math.max(0, Math.min(rows.length - 1, i + (+btn.dataset.nav)));
       T.clause = rows[i][0];
       T.seen[T.clause] = 1;
+      T.hot = T.clause;
       T.mean = rows[i][2];
       api.render();
+      if (window.RLRA.openPart) window.RLRA.openPart(T.mean, T.clause);
     };
   });
   root.querySelectorAll("[data-cust]").forEach(function (btn) {
