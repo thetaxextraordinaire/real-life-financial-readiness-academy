@@ -35,7 +35,7 @@ function cards(opts, picked) {
   }).join("") + '</div>';
 }
 function readyBeat(b, T) {
-  if (!b || b.k === "story" || b.k === "fica" || b.k === "plan" || b.k === "journal" || b.k === "reflect" || b.k === "lab") return true;
+  if (!b || b.k === "story" || b.k === "kind" || b.k === "ready" || b.k === "fica" || b.k === "plan" || b.k === "journal" || b.k === "reflect" || b.k === "lab") return true;
   if (b.k === "cliff") return T.pick === 0 || T.pick === 1 || T.pick === 2;
   if (b.k === "pick") return T.pick === b.ans;
   if (b.k === "explore") return G.SECTIONS.every(function (s) { return T.seen && T.seen[s[0]]; });
@@ -44,6 +44,52 @@ function readyBeat(b, T) {
   if (b.k === "ytd") return (T.checks || 1) >= 1;
   if (b.k === "mission") return T.missionOk !== false;
   return true;
+}
+function kindIcon(id) {
+  const person = '<circle cx="28" cy="16" r="8" fill="none" stroke="#111" stroke-width="2.5"/><path d="M28 24 v18 M28 30 h-12 M28 30 h12 M28 42 l-8 16 M28 42 l8 16" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>';
+  const extra = {
+    job: '<path d="M58 22 h36 v28 h-36 z" fill="none" stroke="#B69A45" stroke-width="2.5"/><path d="M58 30 h36" stroke="#B69A45" stroke-width="2.5"/>',
+    self: '<circle cx="78" cy="48" r="8" fill="none" stroke="#B69A45" stroke-width="2.5"/><path d="M70 40 h16 M86 28 v14" fill="none" stroke="#B69A45" stroke-width="2.5" stroke-linecap="round"/>',
+    biz: '<path d="M62 28 h28 l-4 22 h-20 z" fill="none" stroke="#B69A45" stroke-width="2.5"/><path d="M70 28 v-6 h12 v6" fill="none" stroke="#B69A45" stroke-width="2.5"/>',
+    gift: '<rect x="60" y="28" width="28" height="22" rx="2" fill="none" stroke="#B69A45" stroke-width="2.5"/><path d="M60 36 h28 M74 28 v22 M68 28 q6 8 6 0 M80 28 q-6 8 -6 0" fill="none" stroke="#B69A45" stroke-width="2.5"/>'
+  };
+  return '<svg class="kind-bob" viewBox="0 0 110 70" aria-hidden="true">' + person + (extra[id] || "") + "</svg>";
+}
+function kindView(b, i, ch, api) {
+  const T = api.T, esc = api.esc;
+  const go = function () {
+    if (!readyBeat(b, T)) return;
+    T.flip = ""; T.pick = null; T.bad = ""; T.mean = "";
+    const last = i === ch.beats.length - 1;
+    if (!last) { T.step = i + 1; api.render(); } else api.next();
+  };
+  if (b.k === "ready") {
+    const icons = ["job", "self", "biz", "gift"].map(function (id) {
+      const card = ch.beats.filter(function (x) { return x.id === id; })[0];
+      return '<div class="kind-mini">' + kindIcon(id) + "<b>" + esc(card.label) + "</b></div>";
+    }).join("");
+    return {
+      fit: true, cardClass: "kindcard",
+      kicker: ch.act + " · Chapter " + String(ch.no).padStart(2, "0") + " · Teaching",
+      html: "<h1>Design's week</h1><p>Four kinds of money showed up.</p><div class=\"kind-row\">" + icons + "</div>" + api.say("LEXI", "\"" + esc(b.say) + "\"") +
+        '<button type="button" class="kind-back" data-back="1">Back</button>',
+      main: { label: "Ready to sort?", fn: go },
+      bind: function (root) { bind(root, b, api); }
+    };
+  }
+  const open = T.flip === b.id;
+  const dots = [1, 2, 3, 4].map(function (n) { return '<i class="' + (n === b.n ? "on" : "") + '"></i>'; }).join("");
+  return {
+    fit: true, cardClass: "kindcard",
+    kicker: ch.act + " · Chapter " + String(ch.no).padStart(2, "0") + " · Teaching",
+    html: "<h1>" + esc(b.day) + "</h1><p>" + esc(b.story) + "</p>" +
+      '<button type="button" class="kind-flip" data-flip="1" aria-pressed="' + open + '" aria-label="Tap Design or the money to see what kind this is">' + kindIcon(b.id) + "</button>" +
+      (open ? '<p class="kind-label">' + esc(b.label) + "</p><p><b>How you can tell:</b> " + esc(b.clue) + "</p>" + api.say("LEXI", "\"" + esc(b.say) + "\"") : '<p class="note">Tap Design or the money.</p>') +
+      '<p class="ovdots" aria-hidden="true">' + dots + '</p><p class="note">' + b.n + " of 4</p>" +
+      '<button type="button" class="kind-back" data-back="1">Back</button>',
+    main: { label: "Next", fn: go },
+    bind: function (root) { bind(root, b, api); }
+  };
 }
 function view(id, api) {
   const T = api.T, esc = api.esc;
@@ -57,6 +103,7 @@ function view(id, api) {
   const b = ch.beats[i];
   const last = i === ch.beats.length - 1;
   const ok = readyBeat(b, T);
+  if (b.k === "kind" || b.k === "ready") return kindView(b, i, ch, api);
   let body = "";
   if (b.before === "stub" || b.k === "explore") body += stubHtml(G.DESIGN, T.hot, { seen: T.seen, zoom: T.zoom });
   if (b.k === "story") body += b.html;
@@ -139,6 +186,14 @@ function bind(root, b, api) {
       if (text && window.RLRA.openPart) window.RLRA.openPart(text, id);
     };
   });
+  const flip = root.querySelector("[data-flip]");
+  if (flip) flip.onclick = function () { T.flip = T.flip === b.id ? "" : b.id; api.render(); };
+  const back = root.querySelector("[data-back]");
+  if (back) back.onclick = function () {
+    T.flip = ""; T.pick = null; T.bad = "";
+    const step = api.T.step || 0;
+    if (step > 0) { api.T.step = step - 1; api.render(); }
+  };
   root.querySelectorAll("[data-step]").forEach(function (btn) {
     btn.onclick = function () {
       const d = +btn.dataset.step;

@@ -369,6 +369,60 @@ body.sheet-lock{overflow:hidden;position:fixed;width:100%;max-width:100vw;left:0
 .motto{font-weight:900;letter-spacing:.06em;color:#B69A45}
 table.t td.st{white-space:nowrap;width:1%}
 .stop small.val{display:block;color:#8a7330;font-weight:700}
+.pause-q,.power-q{font-size:16px;font-weight:800;margin:.2em 0}
+.shift{margin:6px 0}
+.stick{width:100%;height:128px;display:block}
+.stick .qs{font-size:22px;font-weight:800;fill:#777}
+.shift-labs{position:relative;min-height:68px}
+.labs{margin:0;padding:0;list-style:none;font-size:16px;font-weight:700;line-height:1.25}
+.shift-play .labs{position:absolute;left:0;right:0;top:0}
+.shift-play .labs.after{opacity:0}
+.stick-go.run .pose{transform-origin:78px 100px;animation:stand 4.6s ease forwards}
+.stick-go.run .limb,.stick-go.run .head{animation:ink 4.6s ease forwards}
+.stick-go.run .gold{animation:goldIn 4.6s ease forwards}
+.stick-go.run .paper{animation:paperIn 4.6s ease forwards}
+.stick-go.run .chk{stroke-dasharray:20;stroke-dashoffset:20;opacity:0;animation:chkIn 4.6s ease forwards}
+.stick-go.run .chk2{animation-delay:.15s}
+.stick-go.run .chk3{animation-delay:.3s}
+.stick-go.run .spark{animation:sweep 4.6s ease forwards}
+.stick-go.run .qs{animation:qOut 4.6s ease forwards}
+.stick-go.run ~ .shift-labs .labs.before{animation:labOut 4.6s ease forwards}
+.stick-go.run ~ .shift-labs .labs.after{animation:labIn 4.6s ease forwards}
+.shift-replay{min-height:44px;min-width:44px;margin-top:6px;padding:8px 16px;border:2px solid #111;background:#fff;border-radius:12px;font-weight:800;font-size:16px}
+.shift-still{display:none}
+.shift-still h2{font-size:16px;margin:0 0 4px}
+.shift-still .stick{height:92px}
+.shift-still .labs{font-size:14px}
+@keyframes stand{0%,22%{transform:translate(8px,6px) rotate(16deg)}58%,100%{transform:none}}
+@keyframes ink{0%,28%{stroke:#777}58%,100%{stroke:#111}}
+@keyframes goldIn{0%,40%{opacity:0}62%,100%{opacity:1}}
+@keyframes paperIn{0%,48%{opacity:0;transform:translateX(16px)}70%,100%{opacity:1;transform:none}}
+@keyframes chkIn{0%,68%{stroke-dashoffset:20;opacity:0}84%,100%{stroke-dashoffset:0;opacity:1}}
+@keyframes sweep{0%,30%{transform:translateX(0);opacity:0}46%{opacity:1}72%,100%{transform:translateX(140px);opacity:0}}
+@keyframes qOut{0%,24%{opacity:1}48%,100%{opacity:0}}
+@keyframes labOut{0%,30%{opacity:1}55%,100%{opacity:0}}
+@keyframes labIn{0%,50%{opacity:0}72%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .shift-play{display:none!important}
+  .shift-still{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+}
+html.rm .shift-play{display:none!important}
+html.rm .shift-still{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.kindcard{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kindcard>*{grid-column:1 / -1}
+.kindcard .kind-back{grid-column:1;grid-row:20;min-height:44px;border:2px solid #111;background:#fff;border-radius:12px;font-weight:800;font-size:16px}
+.kindcard #mainBtn{grid-column:2;grid-row:20;margin-top:0}
+.kind-flip{display:block;width:100%;min-height:44px;border:2px solid #B69A45;background:#fff;border-radius:14px;padding:6px}
+.kind-bob{width:100%;height:72px;display:block;animation:bob 1.8s ease-in-out infinite alternate}
+@keyframes bob{from{transform:none}to{transform:translateY(-4px)}}
+.kindcard h1{font-size:1.2rem;margin:0}
+.kindcard p{margin:.2em 0}
+.kindcard .say{margin:4px 0;padding:6px 8px}
+.kind-label{font-size:16px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#7A5F14;margin:.2em 0}
+.kind-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.kind-mini{text-align:center;font-size:14px;line-height:1.2}
+.kind-mini svg{height:56px}
+.kind-mini b{display:block;font-size:14px;overflow-wrap:anywhere}
 .foot{font-size:14px;color:#555;text-align:center;padding:10px 12px 88px;background:#fff;border-top:1px solid #eee}
 .foot .flink{background:none;border:0;color:#000;text-decoration:underline;font-weight:700;font-size:14px;padding:4px;min-height:44px;cursor:pointer}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:36;background:#fff;border-top:1px solid var(--line);padding:4px 6px calc(6px + env(safe-area-inset-bottom))}

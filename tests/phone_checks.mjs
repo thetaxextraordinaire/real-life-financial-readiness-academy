@@ -183,6 +183,86 @@ if (!river.byline || !river.body) issues.push("new Grand River opening did not r
 if (river.old) issues.push("old Grand River and Avon paragraph still on screen");
 if (!river.one || !river.next) issues.push("week line or Tap Next missing");
 if (river.hscroll || river.paraWide || river.paraRight > river.vw + 1) issues.push("Where the River Begins overflows at 390px");
-console.log(JSON.stringify({ issues, errors, leak, pay, river }, null, 1));
+const pause = await page.evaluate(() => {
+  const list = RLRA._buildWeek(1);
+  const i = list.findIndex((s) => s.t === "power");
+  RLRA._go({ v: "wk", n: 1, i: i });
+  const text = document.body.innerText;
+  const box = document.querySelector(".shift");
+  const r = box ? box.getBoundingClientRect() : { right: 0 };
+  return {
+    i,
+    river: text.indexOf("The river: Grand River, Detroit, Michigan.") >= 0,
+    extra: text.indexOf("People travel these streets") >= 0,
+    belief: text.indexOf("One belief:") >= 0,
+    lanes: text.indexOf("Lanes:") >= 0,
+    picture: text.indexOf("Picture your After.") >= 0,
+    lets: text.indexOf("Let's go") >= 0,
+    table: !!document.querySelector("table"),
+    shift: !!box,
+    replay: !!document.querySelector("[data-replay]"),
+    sr: !!document.querySelector(".shift .sr"),
+    replayH: document.querySelector("[data-replay]") ? document.querySelector("[data-replay]").getBoundingClientRect().height : 0,
+    hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    right: r.right,
+    vw: window.innerWidth,
+    sh: document.documentElement.scrollHeight,
+    ch: document.documentElement.clientHeight
+  };
+});
+if (!pause.river || pause.extra) issues.push("Episode 001 river line is wrong");
+if (!pause.belief || !pause.lanes || !pause.picture || !pause.lets) issues.push("Pause screen lost a kept line");
+if (pause.table) issues.push("Episode 001 Pause still has a table");
+if (!pause.shift || !pause.sr) issues.push("stick-figure shift missing");
+const reduceOn = await page.evaluate(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("rm"));
+if (reduceOn) {
+  const still = await page.evaluate(() => {
+    const el = document.querySelector(".shift-still");
+    if (!el) return { on: false };
+    const s = getComputedStyle(el);
+    return { on: s.display !== "none", cols: el.children.length };
+  });
+  if (!still.on || still.cols < 2) issues.push("reduced motion did not show before and after side by side");
+} else if (pause.replayH < 44) issues.push("Replay button under 44px");
+if (pause.hscroll || pause.right > pause.vw + 1) issues.push("Pause screen scrolls sideways");
+if (pause.sh > pause.ch + 8) issues.push("Pause screen scrolls vertically " + pause.sh + ">" + pause.ch);
+await page.setViewportSize({ width: 375, height: 812 });
+const pause375 = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+if (pause375) issues.push("Pause screen scrolls sideways at 375");
+await page.setViewportSize({ width: 390, height: 844 });
+const teach = await page.evaluate(() => {
+  const list = RLRA._buildWeek(1);
+  const i = list.findIndex((s) => s.t === "grm" && s.id === "c01");
+  RLRA._go({ v: "wk", n: 1, i: i });
+  document.getElementById("mainBtn").click();
+  const flip = document.querySelector("[data-flip]");
+  if (flip) flip.click();
+  const text = document.body.innerText;
+  const btn = document.querySelector(".kind-back");
+  return {
+    title: text.indexOf("Monday") >= 0 && text.indexOf("Design bags groceries") >= 0,
+    def: /employment/i.test(text),
+    ex: text.indexOf("How you can tell") >= 0 && text.indexOf("pay stub") >= 0,
+    count: text.indexOf("1 of 4") >= 0,
+    back: !!(btn && btn.getBoundingClientRect().height >= 44),
+    next: !!(document.getElementById("mainBtn") && document.getElementById("mainBtn").getBoundingClientRect().height >= 44),
+    hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    sh: document.documentElement.scrollHeight,
+    ch: document.documentElement.clientHeight
+  };
+});
+if (!teach.title || !teach.def || !teach.ex || !teach.count) issues.push("Employment teach card missing copy");
+if (!teach.back || !teach.next) issues.push("teach Back or Next under 44px");
+if (teach.hscroll) issues.push("teach card scrolls sideways");
+if (teach.sh > teach.ch + 8) issues.push("teach card scrolls vertically " + teach.sh + ">" + teach.ch);
+let sorted = false;
+for (let n = 0; n < 6; n++) {
+  await page.evaluate(() => { const b = document.getElementById("mainBtn"); if (b) b.click(); });
+  await page.waitForTimeout(270);
+  sorted = await page.evaluate(() => document.body.innerText.indexOf("A grocery-store job pays you.") >= 0);
+  if (sorted) break;
+}
+if (!sorted) issues.push("Ready to sort did not open the grocery question");
+console.log(JSON.stringify({ issues, errors, leak, pay, river, pause, teach }, null, 1));
 await browser.close();
 if (issues.length || errors.length) process.exit(1);

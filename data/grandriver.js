@@ -56,6 +56,11 @@ function story(html) { return { k: "story", html: html }; }
 const chapters = {
   c01: { no: 1, act: "Act I", title: "Where the River Begins", beats: [
     story("<p class=\"quote-ad\"><b>Adriane Mayes and Enyka Gaines</b></p><p>Adriane Mayes and Enyka Gaines grew up traveling Grand River in Detroit, Michigan often. Every day, people traveled these streets on their way to earn money. But earning money and understanding money are two completely different things.</p><p>The one thing this week: <b>Direct your paycheck before your paycheck disappears.</b></p>"),
+    { k: "kind", id: "job", n: 1, day: "Monday", story: "Monday, Design bags groceries at a store on Grand River. Payday brings a pay stub, and taxes are already taken out.", label: "Employment", clue: "You get a pay stub, and taxes come out.", say: "This is employment, because someone else pays you for your work." },
+    { k: "kind", id: "self", n: 2, day: "Wednesday", story: "Wednesday, Design mows a neighbor's lawn for $20 cash. There is no boss and no pay stub.", label: "Self-employment", clue: "No boss and no pay stub. You find your own customer.", say: "This is self-employment, because you work for yourself and find your own customers." },
+    { k: "kind", id: "biz", n: 3, day: "Friday", story: "Friday, Design's shirt brand, River Tees, sells 3 shirts online. The sale happens while Design is at school.", label: "Business", clue: "It has its own name and a product, and it can earn while you are at school.", say: "This is business, something you build that can grow and earn beyond your own hours." },
+    { k: "kind", id: "gift", n: 4, day: "Sunday", story: "Sunday, Grandma hands Design birthday money. Design did not work for that money.", label: "Gift", clue: "You did not earn it. Someone chose to give it.", say: "This is a gift, money given to you that you did not work for." },
+    { k: "ready", say: "You followed Design's week. Ready to sort?" },
     pick("A grocery-store job pays you. What kind of money is that?", ["Employment", "Self-employment", "Business", "Gift"], 0, "Think about who you work for. A store is an employer.", "Yes. A job for an employer is employment income."),
     pick("You mow lawns for neighbors and they pay you. What kind of money is that?", ["Employment", "Self-employment", "Gift", "A loan"], 1, "You work for yourself here, not for one employer.", "Yes. Work you do on your own can be self-employment."),
     pick("You sell a digital product you made. What kind of money is that?", ["Gift", "Employment", "Business", "A tax refund"], 2, "You made something and sold it. That is a kind of business income.", "Yes. Selling something you made can be business income."),
@@ -205,7 +210,7 @@ function walk(id, T) {
   const ch = chapters[id];
   if (!ch) return null;
   const b = ch.beats[Math.min(T.step || 0, ch.beats.length - 1)];
-  if (!b || b.k === "story" || b.k === "plan" || b.k === "notes" || b.k === "reflect" || b.k === "journal" || b.k === "lab" || b.k === "fica") return null;
+  if (!b || b.k === "story" || b.k === "kind" || b.k === "ready" || b.k === "plan" || b.k === "notes" || b.k === "reflect" || b.k === "journal" || b.k === "lab" || b.k === "fica") return null;
   if (b.k === "cliff") { if (T.pick === 0 || T.pick === 1 || T.pick === 2) return null; return { sel: "[data-opt='0']" }; }
   if (b.k === "pick") { if (T.pick === b.ans) return null; return { sel: "[data-opt='" + b.ans + "']" }; }
   if (b.k === "explore") {

@@ -9,7 +9,7 @@ RLRA.weeks = [];
 RLRA.weeks.push(
 { n: 1, ep: "Episode 001", title: "The River Begins With You", so: "So You Don't Have to Compare Yourself to Anyone Else Again", topic: "Your First Paycheck", env: "dam", deliverable: "My First Paycheck Plan", drafted: true,
   power: "Where did my money come from, where did it go, and what should I do with what remains?", belief: "Direct your paycheck before your paycheck disappears.",
-  analogy: "Grand River and Avon, Detroit. People travel these streets to earn money. Earning money and understanding money are two different things.",
+  analogy: "Grand River, Detroit, Michigan.",
   lanes: "Money · Tax · Systems", before: [["Looks only at the deposit", "Reads every line of a pay stub"], ["Mixes up gross and take-home", "Can name gross, each deduction, and net"], ["Can't tell if the stub is wrong", "Can check that gross minus deductions equals net"]],
   opening: [["LEXI", "What up doe, Captain! Design just got a job at Grand River Market in Detroit."], ["LEXI", "He will earn $15 an hour. The paycheck will not all stay."], ["LEXI", "Direct your paycheck before your paycheck disappears."]],
   daily: ["Know Your Worth", "Follow the Money", "The Detroit Difference", "Trust but Verify", "Give Every Dollar a Job", "Think Like a Builder", "You vs You"],

@@ -137,7 +137,7 @@ function renderUnsafe() {
     h += '<main class="stage' + (sc.fit ? " fit" : "") + (sc.letterbox ? " letterbox" : "") + (sc.dark ? " dark" : "") + '" data-env="' + esc(sc.env || "river") + '">' + noticeHtml(key);
     if (sc.titlecard) h += sc.titlecard;
     if (sc.html != null) {
-      h += '<section class="card' + (changed ? " enter" : "") + '">' + (sc.kicker ? '<span class="kicker">' + esc(sc.kicker) + "</span>" : "") + (sc.tools ? payToolsHtml(sc.tools) : "") + sc.html;
+      h += '<section class="card' + (changed ? " enter" : "") + (sc.cardClass ? " " + sc.cardClass : "") + '">' + (sc.kicker ? '<span class="kicker">' + esc(sc.kicker) + "</span>" : "") + (sc.tools ? payToolsHtml(sc.tools) : "") + sc.html;
       if (sc.main) h += '<button id="mainBtn" class="main' + (sc.main.gold ? " gold" : "") + '"' + (sc.main.disabled ? " disabled" : "") + (sc.main.need ? ' data-need="' + esc(sc.main.need) + '"' : "") + ">" + esc(sc.main.label) + "</button>";
       (sc.links || []).forEach((l, i) => { h += '<button class="link" data-link="' + i + '">' + esc(l.label) + "</button>"; });
       h += "</section>";
@@ -1065,7 +1065,102 @@ SCENES.plan = (sc, ctx, X) => {
 SCENES.stub = (sc, ctx, X) => payStubLesson(X.next);
 SCENES.recap = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const p = R.weeks[w.n - 2], ch = S.choices.filter((c) => c.week === w.n - 1).slice(-1)[0];
       return { env: "night", letterbox: true, dark: true, kicker: "Previously on…", html: "<h1>Previously on…</h1><p class=\"note\">" + esc(p.ep + ": " + p.title) + "</p>" + dialogue(p.cliff) + (ch ? '<div class="res">You chose: ' + esc(ch.label) + "</div>" : ""), main: { label: "Continue", fn: next } }; };
-SCENES.power = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return Object.assign(base, { kicker: ep + " · Pause", env: w.env, html: '<h1>Power question</h1><p style="font-size:1.2rem;font-weight:800">' + esc(w.power) + "</p><p><b>One belief:</b> " + esc(w.belief) + "</p><p><b>The river:</b> " + esc(w.analogy) + "</p>" + (w.problem ? "<p><b>One problem:</b> " + esc(w.problem) + "</p>" : "") + (w.world ? '<table class="t"><tr><th>In the river world</th><th>Means</th></tr>' + w.world.map((x) => "<tr><td>" + esc(x[0]) + "</td><td>" + esc(x[1]) + "</td></tr>").join("") + "</table>" : "") + '<table class="t"><tr><th>Before</th><th>After</th></tr>' + w.before.map((b) => "<tr><td>" + esc(b[0]) + "</td><td>" + esc(b[1]) + "</td></tr>").join("") + "</table><p class=\"note\">Lanes: " + esc(w.lanes) + '</p><p class="instr">Picture your After.</p>', main: { label: "Let's go", fn: next } }); };
+const SHIFT_SHORT = {
+  "Looks only at the deposit": ["Only sees the deposit", "Reads every line"],
+  "Mixes up gross and take-home": ["Mixes up gross and take-home", "Names gross, deductions, net"],
+  "Can't tell if the stub is wrong": ["Can't spot mistakes", "Checks gross − deductions = net"],
+  "Looks only at the monthly payment": ["Only sees the payment", "Adds the total"],
+  "Thinks every deduction is a tax": ["Thinks deductions are tax", "Separates tax and debt"],
+  "Ignores the credit report": ["Skips the credit report", "Reads each section"],
+  "A job is the only way to earn": ["Only a job pays", "Names more income"],
+  "Revenue is profit": ["Revenue is profit", "Subtracts the expenses"],
+  "Cash and profit are the same": ["Cash equals profit", "Follows the cash"],
+  "The payment is the cost": ["Payment is the cost", "Adds hidden costs"],
+  "Approved means affordable": ["Approved means affordable", "Tests take-home pay"],
+  "Buying is always better": ["Buying is always better", "Compares rent and buy"],
+  "Insurance covers everything": ["Covers everything", "Names the exclusions"],
+  "The premium is the whole cost": ["Premium is the cost", "Adds the deductible"],
+  "A will controls every account": ["A will controls all", "Checks beneficiaries"],
+  "The biggest number wins": ["Biggest number wins", "Subtracts the costs"],
+  "A deadline means sign now": ["Deadline means sign now", "Reads before signing"],
+  "I built it so I still own it": ["I still own it", "Sees what transfers"],
+  "Gross pay is spendable": ["Gross pay is spendable", "Separates withholding"],
+  "No form means no tax": ["No form, no tax", "Still counts income"],
+  "A deduction refunds the same dollars": ["Deduction means a refund", "Not a credit"],
+  "A picture is a product": ["Picture is the product", "Lets someone try"],
+  "A plan is a promise of sales": ["Plan means sales", "Plan is not cash"],
+  "A certificate appears by itself": ["Certificate appears alone", "Reads the record"],
+  "Thinks it's only for wealthy people": ["Only for the wealthy", "Matters at every stage"],
+  "Doesn't know what documents exist": ["Doesn't know the papers", "Knows the documents"],
+  "Assumes family automatically has authority": ["Assumes family has authority", "Sets up authority"],
+  "Important information is scattered": ["Information is scattered", "Has an organization plan"],
+  "Doesn't know where to begin": ["Unsure where to start", "Has questions ready"],
+  "Focuses on a business name": ["Focuses on the name", "Focuses on the problem"],
+  "Assumes people will buy": ["Assumes people will buy", "Plans a test"],
+  "Doesn't know what to charge": ["Doesn't know the price", "Knows price and costs"],
+  "Confuses revenue with profit": ["Mixes revenue and profit", "Calculates the numbers"],
+  "Wants to make money using AI": ["Wants money from AI", "Uses AI for business"],
+  "Asks random questions": ["Asks random questions", "Writes clear prompts"],
+  "Accepts answers without checking": ["Accepts answers unchecked", "Checks the answers"],
+  "Repeats the same instructions": ["Repeats the same words", "Keeps a prompt library"],
+  "Does repeat tasks by hand": ["Repeats tasks by hand", "Designs a safe workflow"],
+  "Confuses automation with being in charge": ["Automation is in charge", "Keeps a human check"],
+  "Thinks the FAFSA is a loan": ["FAFSA is a loan", "Free to file"],
+  "Compares award sizes": ["Compares award sizes", "Compares net price"],
+  "Borrows first": ["Borrows first", "Uses grants first"],
+  "Might pay a website to file": ["Might pay to file", "Files free"]
+};
+function shiftWords(text, n) {
+  return String(text || "").replace(/[.?!]/g, "").split(/\s+/).filter(Boolean).slice(0, n).join(" ");
+}
+function shiftPair(row) {
+  return SHIFT_SHORT[row[0]] || [shiftWords(row[0], 4), shiftWords(row[1], 4)];
+}
+function stickSvg(mode) {
+  const after = mode === "after", go = mode === "go";
+  const ink = after ? "#111" : "#777";
+  const pose = after || go ? "" : ' transform="translate(8 6) rotate(16 78 90)"';
+  const paper = after ? "" : ' opacity="0"';
+  const checks = [0, 1, 2].map((k) => '<path class="chk chk' + (k + 1) + '" d="M' + (128) + ' ' + (68 + k * 18) + ' l4 4 l8 -10" fill="none" stroke="#1d6b3a" stroke-width="2.5" stroke-linecap="round"/>').join("");
+  return '<svg class="stick' + (go ? " stick-go run" : "") + '" viewBox="0 0 210 140" aria-hidden="true"><g class="pose"' + pose + '>' +
+    (after ? "" : '<g class="qs"><text x="18" y="28">?</text><text x="108" y="22">?</text><text x="36" y="78">?</text></g>') +
+    '<circle class="head" cx="78" cy="28" r="12" fill="none" stroke="' + ink + '" stroke-width="3"/>' +
+    '<path class="limb" d="M78 40 V86" fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>' +
+    '<path class="limb" d="M78 52 L54 74" fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>' +
+    '<path class="limb armR" d="M78 52 L112 66" fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>' +
+    '<path class="limb" d="M78 86 L58 122" fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>' +
+    '<path class="limb" d="M78 86 L100 122" fill="none" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>' +
+    '<path class="gold" d="M66 86 H90" fill="none" stroke="#B69A45" stroke-width="4" stroke-linecap="round"' + (after ? "" : ' opacity="0"') + "/></g>" +
+    '<g class="spark"><path d="M8 18 H48 L40 12 M48 18 L40 24" fill="none" stroke="#B69A45" stroke-width="3" stroke-linecap="round"/></g>' +
+    '<g class="paper"' + paper + '><rect x="118" y="46" width="72" height="78" rx="6" fill="#fff" stroke="#B69A45" stroke-width="3"/>' + checks + "</g></svg>";
+}
+function shiftHtml(rows, stub) {
+  rows = rows || [];
+  const pairs = rows.map(shiftPair);
+  const lis = (which) => "<ul class=\"labs " + which + "\">" + pairs.map((p) => "<li>" + esc(p[which === "before" ? 0 : 1]) + "</li>").join("") + "</ul>";
+  const meaning = "Before. " + rows.map((r) => r[0]).join(". ") + ". After. " + rows.map((r) => r[1]).join(". ") +
+    (stub ? " The after figure stands tall in black and gold and holds a pay stub with checkmarks." : " The after figure stands tall in black and gold and holds a checked paper.");
+  const col = (mode, title) => '<div><h2>' + title + "</h2>" + stickSvg(mode) + lis(mode === "before" ? "before" : "after") + "</div>";
+  return '<div class="shift"><div class="shift-play" aria-hidden="true">' + stickSvg("go") + '<div class="shift-labs">' + lis("before") + lis("after") + '</div><button type="button" class="shift-replay" data-replay="1">Replay</button></div>' +
+    '<div class="shift-still" aria-hidden="true">' + col("before", "Before") + col("after", "After") + "</div>" +
+    '<p class="sr">' + esc(meaning) + "</p></div>";
+}
+function bindShift(root) {
+  root.querySelectorAll("[data-replay]").forEach((btn) => btn.onclick = () => {
+    const go = btn.parentElement && btn.parentElement.querySelector(".stick-go");
+    if (!go) return;
+    go.classList.remove("run");
+    void go.offsetWidth;
+    go.classList.add("run");
+  });
+}
+function powerBody(w) {
+  return '<h1>Power question</h1><p class="power-q">' + esc(w.power) + "</p><p><b>One belief:</b> " + esc(w.belief) + "</p><p><b>The river:</b> " + esc(w.analogy) + "</p>" +
+    (w.problem ? "<p><b>One problem:</b> " + esc(w.problem) + "</p>" : "") +
+    (w.world ? '<table class="t"><tr><th>In the river world</th><th>Means</th></tr>' + w.world.map((x) => "<tr><td>" + esc(x[0]) + "</td><td>" + esc(x[1]) + "</td></tr>").join("") + "</table>" : "") +
+    shiftHtml(w.before, w.n === 1) + '<p class="note">Lanes: ' + esc(w.lanes) + '</p><p class="instr">Picture your After.</p>';
+}
+SCENES.power = (sc, ctx, X) => { const { w, next, ep, base } = X; return Object.assign(base, { fit: true, kicker: ep + " · Pause", env: w.env, html: powerBody(w), main: { label: "Let's go", fn: next }, bind: bindShift }); };
 SCENES.opening = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; const lines = w.opening || [], i = Math.min(T.dlg || 0, Math.max(lines.length - 1, 0)); const go = () => { if ((T.dlg || 0) < lines.length - 1) { T.dlg = (T.dlg || 0) + 1; render(); } else next(); }; return Object.assign(base, { env: w.env, html: pic("lexi", "sm") + head + (lines[i] ? say("LEXI", "\"" + esc(lines[i][1]) + "\"") : "") + '<p class="instr">Tap Next.</p>', main: { label: "Next", fn: go } }); };
 function phoneStubHtml() {
   const row = (id, label, value) => '<button type="button" class="phone-line" data-line="' + id + '"><span>' + esc(label) + "</span><b>" + esc(value) + "</b></button>";
@@ -1297,7 +1392,7 @@ SCREENS.bonus = (r) => {
   if (i >= n) return { title: ttl, env: "gold", envOpts: { gold: true }, kicker: b.num + " · Complete", html: keySvg() + "<h1>" + esc(b.deliverable) + "</h1><p>Bonus complete. It's in your Yearbook (Volume II). Bonuses are optional and never block graduation.</p><p class=\"motto\">" + esc(R.motto) + "</p>", main: { label: "Back to Home", fn: () => { S.bonus[b.id] = true; addYb("b:" + b.id); save(); go({ v: "home" }); } } };
   const sc = scenes[i], kick = b.num + (sc.k ? " · " + sc.k : "") + " · " + (i + 1) + " of " + n;
   if (sc.t === "btitle") return { title: ttl, env: b.env, letterbox: true, dark: true, titlecard: '<div class="titlecard"><span class="ep">' + esc(b.num.toUpperCase()) + " · " + esc(b.topic.toUpperCase()) + "</span><h1>" + esc(b.title) + '</h1><p class="so">' + esc(b.so) + '</p><div class="goldline"></div><p class="topic">Included with the Academy. Optional.</p></div>', html: "<p><b>Power question:</b> " + esc(b.power) + '</p><p class="note">90-minute episode plus 7 daily lessons. Optional. Your place is saved.</p>', main: { label: "Play the bonus", gold: true, fn: nx } };
-  if (sc.t === "bpower") return { title: ttl, env: b.env, kicker: kick + " · Pause", html: '<h1>Power question</h1><p style="font-size:1.2rem;font-weight:800">' + esc(b.power) + "</p><p><b>One belief:</b> " + esc(b.belief) + "</p><p><b>One problem:</b> " + esc(b.problem) + '</p><table class="t"><tr><th>Before</th><th>After</th></tr>' + b.before.map((x) => "<tr><td>" + esc(x[0]) + "</td><td>" + esc(x[1]) + "</td></tr>").join("") + '</table><p class="instr">Picture your After.</p>', main: { label: "Let's go", fn: nx } };
+  if (sc.t === "bpower") return { title: ttl, env: b.env, kicker: kick + " · Pause", fit: true, html: '<h1>Power question</h1><p class="power-q">' + esc(b.power) + "</p><p><b>One belief:</b> " + esc(b.belief) + "</p><p><b>One problem:</b> " + esc(b.problem) + "</p>" + shiftHtml(b.before, false) + '<p class="instr">Picture your After.</p>', main: { label: "Let's go", fn: nx }, bind: bindShift };
   if (sc.t === "share") return { title: ttl, env: "gold", envOpts: { gold: true }, kicker: kick, html: pic("lexi", "sm") + "<h1>Share your challenge results</h1><p>Tell Adriane and Enyka how your challenge went and what you think of this bonus. The form opens in a new tab.</p>" + '<p class="note">Share only what you choose. Never include personal details, account numbers or passwords.</p><p class="instr">Tap Share My Results.</p>', main: { label: "Share My Results", gold: true, fn: () => { openFb(); S.shared[b.id] = 1; save(); nx(); } }, links: [{ label: "Skip for now", fn: nx }] };
   if (sc.t === "bdeliv") { const done = b.scenes.slice(0, i).filter((x) => x.k && /Daily|Snippet|Knowledge|Challenge/.test(x.k)).length; return { title: ttl, env: "night", kicker: kick, html: '<div class="flip">' + keySvg() + "<h1>" + esc(b.deliverable) + '</h1><p>Added to your Personal Legacy Yearbook, Volume II.</p></div><h2>' + esc(sc.title) + "</h2>" + dialogue(sc.d) + '<table class="t"><tr><th>#</th><th>Section</th></tr>' + b.sections.map((x, j) => "<tr><td>" + pad(j + 1) + "</td><td>" + esc(x) + "</td></tr>").join("") + '</table><p class="note">' + esc(b.sectionNote) + " Built only from what you entered (" + done + " steps finished).</p>", main: { label: "Finish the bonus", gold: true, fn: nx } }; }
   payToolsOn = false;
