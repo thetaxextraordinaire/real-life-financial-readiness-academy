@@ -15,7 +15,8 @@ var BLOCK_ROUTES = ["qa", "qreview", "qconf", "intro", "disc"];            /* 12
 var BLOCK_KICKER = /knowledge check|captain.?s challenge|question \d+ of 12|readiness check|mastery/i;
 var LINK_HOSTS = ["main.ailegacycircle.com", "ailegacycircle.com", "www.vouchfully.com"];
 var HANDOFF_RE = /contact the team|our team|connect you with|team can/i;
-var GREETING = "Hi, I'm LEXI, your guide on the river! Ask me about the weeks, bonuses, your certificate or how the app works. Come Build With Us.";
+var GREETING = "Hi, I'm LEXI, your guide on the river. Ask me about the weeks, bonuses, your certificate, or how the app works. Earn. Keep. Grow. Protect.";
+var ASSESS_NOTE = "You are on a check. I can cheer you on and explain how to start. I will not give, hint, or confirm an answer before you submit.";
 var DISCLAIMER = "LEXI gives general education only, not legal, tax, financial, insurance or investment advice. Never share passwords or account numbers. For your situation, talk with a qualified professional.";
 var PRIVACY = "Ask LEXI is an AI chat. What you type is sent to an AI service (Claude, by Anthropic) so it can answer. We do not save your chats. Please do not share your last name, email, phone number, address, passwords or account numbers.";
 var OFFLINE = "I'm having trouble answering right now, and I don't want to guess. Let me connect you with our team. Tap Contact the Team and send us a note.";
@@ -72,16 +73,20 @@ function assessmentScene() {
       sc = b && b.scenes[r.i || 0];
     }
   } catch (e) { return false; }
-  return !!(sc && (sc.t === "quiz" || sc.t === "challenge"));
+  return !!(sc && (sc.t === "quiz" || sc.t === "challenge" || sc.t === "mastery"));
 }
-function blocked() {
+function assessmentOn() {
   var s = appState(), v = s && s.route && s.route.v;
-  if (v && BLOCK_ROUTES.indexOf(v) >= 0) return true;
+  if (v === "qa" || v === "qreview") return true;
   if (assessmentScene()) return true;
   var k = document.querySelector("#app .kicker");
   return !!(k && BLOCK_KICKER.test(k.textContent || ""));
 }
-function syncFab() { if (!fab) return; var hide = S.open || blocked() || !!document.querySelector(".tool-sheet, .calc-sheet"); fab.hidden = hide; document.body.classList.toggle("lx-has-fab", !hide); }
+function blocked() {
+  var s = appState(), v = s && s.route && s.route.v;
+  return !!(v && (v === "intro" || v === "disc"));
+}
+function syncFab() { if (!fab) return; fab.hidden = true; document.body.classList.remove("lx-has-fab"); }
 
 /* ---------- shell ---------- */
 function mount() {
@@ -257,7 +262,7 @@ function chat() {
   frame("Ask LEXI", card, { chat: true });
   /* history: greeting first, then anything already said this visit */
   log.appendChild(el("p", { class: "lx-disc", text: DISCLAIMER + " " + PRIVACY }));
-  addBubble(log, "lexi", GREETING);
+  addBubble(log, "lexi", assessmentOn() ? ASSESS_NOTE : GREETING);
   S.shown.forEach(function (m) { addBubble(log, m.who, m.text); });
   if (!S.shown.length) {
     var row = el("div", { class: "lx-starters", role: "group", "aria-label": "Ideas to ask" });
@@ -286,7 +291,7 @@ function chat() {
     var reply = "", ok = false;
     try {
       var ctl = window.AbortController ? new AbortController() : null, timer = ctl ? setTimeout(function () { ctl.abort(); }, 30000) : 0;
-      var r = await fetch(API + "/lexi", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", signal: ctl ? ctl.signal : undefined, body: JSON.stringify({ messages: S.msgs.slice(-MAX_TURNS) }) });
+      var r = await fetch(API + "/lexi", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", cache: "no-store", signal: ctl ? ctl.signal : undefined, body: JSON.stringify({ messages: S.msgs.slice(-MAX_TURNS), assessment: assessmentOn() }) });
       clearTimeout(timer);
       var data = null; try { data = await r.json(); } catch (e) {}
       if (r.ok && data && data.reply) { reply = data.reply; ok = !data.fallback; }

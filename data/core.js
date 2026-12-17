@@ -38,7 +38,8 @@ RLRA.stageTitles = { 13: "My First Paycheck", 18: "My First Major Financial Oppo
 /* 16 age ranges (Adriane, Dec 9, t261). Each range is stored as its first age. */
 RLRA.ages = [13, 18, 23, 28, 33, 38, 43, 48, 53, 58, 63, 68, 73, 78, 83, 88];
 RLRA.ageLabel = (a) => a == null ? "" : a >= 88 ? "88–93+" : a + "–" + (a + 4);
-RLRA.motto = "Come Build With Us.";
+RLRA.motto = "EARN. KEEP. GROW. PROTECT.";
+RLRA.mindset = "Find the Leak. Fix the Plan. Build the Legacy.";
 RLRA.titles = { pregame: "Every River Has a Beginning", pregameFull: "Pre-Game · Every River Has a Beginning", gradFull: "Graduation · Ownership and Legacy — The End Is Only the Beginning", pregameSo: "So You Can See Where You're Going, Why It Matters, and Who You'll Become",
   grad: "Ownership and Legacy — The End Is Only the Beginning", gradSo: "So You Can See How Far You've Come and Keep Building What Lasts" };
 RLRA.disclaimer = { title: "Educational purposes only", lines: [

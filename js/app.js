@@ -38,9 +38,26 @@ function toggleSound() { S.sound = !S.sound; save(); if (S.sound) R.audio.start(
 const SND_ON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9.5h4l5-4v13l-5-4H3z" fill="currentColor"/><path class="sw" d="M15.5 9c1.2 1.2 1.2 4.8 0 6M18 6.5c2.6 2.8 2.6 8.2 0 11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 const SND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9.5h4l5-4v13l-5-4H3z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 function header(title) {
-  return '<header class="top"><button class="nav" data-top="back" aria-label="Back">← Back</button><button class="nav" data-top="home" aria-label="Home">⌂ Home</button><button class="nav" data-top="docs" aria-label="Financial Document Library">Docs</button><div class="ttl">' + esc(title || "Real Life Readiness Academy") + '</div>' +
-    '<button class="icon snd" data-top="sound" aria-pressed="' + !!S.sound + '" aria-label="' + (S.sound ? "Sound is on. Turn it off" : "Sound is off. Turn it on") + '" title="Sound">' + (S.sound ? SND_ON : SND_OFF) + '</button>' +
-    '<button class="icon" data-top="large" aria-pressed="' + !!S.large + '" aria-label="Bigger Text">Aa</button><button class="icon" data-top="help" aria-label="Ask LEXI for help">?</button></header>';
+  const initial = esc((S.name || "You").slice(0, 1).toUpperCase());
+  return '<header class="top"><button class="nav" data-top="back" aria-label="Back">← Back</button><div class="ttl">' + esc(title || "Real Life Readiness Academy") + '</div>' +
+    '<button class="icon" data-top="profile" aria-label="Profile menu" aria-haspopup="dialog" aria-controls="profile">' + initial + '</button></header>';
+}
+function tabBar() {
+  const tabs = [["home", "Home"], ["journey", "Journey"], ["toolkit", "Toolkit"], ["gps", "My GPS"], ["lexi", "LEXI"]];
+  return '<nav class="tabbar" aria-label="Primary"><ul>' + tabs.map(([id, label]) => '<li><button type="button" data-tab="' + id + '"' + (id === "home" ? ' data-top="home"' : "") + (S.route.v === id ? ' aria-current="page"' : "") + '>' + label + '</button></li>').join("") + "</ul></nav>";
+}
+function profilePanel() {
+  const links = (R.account && R.account.homeLinks) ? R.account.homeLinks().filter((l) => l.label !== "Sign out") : [];
+  return '<div class="profile" id="profile" role="dialog" aria-modal="true" aria-labelledby="profileTitle" hidden><h2 id="profileTitle">' + esc(S.name || "Profile") + '</h2><p class="note">' + (S.age ? "Ages " + ageL(S.age) : "Your settings") + "</p>" +
+    '<button type="button" data-prof="large">Bigger text: ' + (S.large ? "On" : "Off") + "</button>" +
+    '<button type="button" data-prof="sound">Sound: ' + (S.sound ? "On" : "Off") + "</button>" +
+    '<button type="button" data-prof="rm">Reduce motion: ' + (S.rm ? "On" : "Off") + "</button>" +
+    '<button type="button" data-prof="fb">Feedback</button>' +
+    '<button type="button" data-prof="about">About and disclaimer</button>' +
+    '<button type="button" data-prof="settings">Settings and start over</button>' +
+    links.map((l, i) => '<button type="button" data-switch="' + i + '">' + esc(l.label) + "</button>").join("") +
+    (R.account && R.account.status && R.account.status() === "ready" ? '<button type="button" data-prof="out">Sign out</button>' : "") +
+    '<button type="button" data-prof="close">Close</button></div>';
 }
 function enableMain(on) { const b = document.getElementById("mainBtn"); if (b) b.disabled = !on; }
 let SCR = null;
@@ -126,17 +143,31 @@ function renderUnsafe() {
     h += "</main>";
   }
   if (!sc.raw) h += '<footer class="foot">Educational purposes only. Not legal, tax, financial, insurance or investment advice. <button class="flink" data-top="about">About and disclaimer</button></footer>';
+  h += tabBar() + profilePanel();
   app.innerHTML = h;
   const eo = Object.assign({}, sc.envOpts || {}); if (sc.mood && !eo.mood) eo.mood = sc.mood;
   MO.setScene(sc.raw ? "river" : (sc.env || "river"), sc.raw ? {} : eo);
   app.querySelectorAll("[data-top]").forEach((b) => b.onclick = () => {
     const a = b.dataset.top;
-    if (a === "sound") toggleSound();
-    else if (a === "large") { S.large = !S.large; save(); render(); }
-    else if (!tapOk()) return;
-    else if (a === "back") back(); else if (a === "home") go({ v: "home" }); else if (a === "docs") go({ v: "docs" });
-    else if (a === "help") go({ v: "help" }); else if (a === "about") go({ v: "about" });
+    if (a === "profile") { const p = document.getElementById("profile"); if (p) { p.hidden = !p.hidden; b.setAttribute("aria-expanded", p.hidden ? "false" : "true"); } return; }
+    if (b.hasAttribute("data-tab")) return;
+    if (!tapOk()) return;
+    if (a === "back") back(); else if (a === "home") go({ v: "home" }); else if (a === "about") go({ v: "about" });
   });
+  app.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { if (tapOk()) go({ v: b.dataset.tab }); });
+  app.querySelectorAll("[data-prof]").forEach((b) => b.onclick = () => {
+    const a = b.dataset.prof;
+    if (a === "close") { const p = document.getElementById("profile"); if (p) p.hidden = true; return; }
+    if (a === "large") { S.large = !S.large; save(); render(); }
+    else if (a === "sound") toggleSound();
+    else if (a === "rm") { S.rm = !S.rm; save(); render(); }
+    else if (a === "fb") go({ v: "fb", ctx: "Profile" });
+    else if (a === "about") go({ v: "about" });
+    else if (a === "settings") go({ v: "settings" });
+    else if (a === "out" && R.account) R.account.signOut();
+  });
+  const switches = (R.account && R.account.homeLinks) ? R.account.homeLinks().filter((l) => l.label !== "Sign out") : [];
+  app.querySelectorAll("[data-switch]").forEach((b) => b.onclick = () => { const fn = switches[+b.dataset.switch] && switches[+b.dataset.switch].fn; if (fn) fn(); });
   const mb = document.getElementById("mainBtn"); if (mb && sc.main) mb.onclick = () => { if (tapOk()) sc.main.fn(); };
   app.querySelectorAll("[data-link]").forEach((b) => b.onclick = () => { if (tapOk()) sc.links[+b.dataset.link].fn(); });
   if (sc.bind) sc.bind(app);
@@ -171,7 +202,7 @@ SCREENS.intro = () => {
     '<div class="cap" id="c2" style="top:30%;font-size:1rem">At the river\'s edge, two friends are about to make different decisions…</div>' +
     '<div class="chars"><img id="i1" src="' + R.art.design + '" alt="Design the owl at the river\'s edge" width="305" height="400"><img id="i3" src="' + R.art.lexi + '" alt="LEXI the elephant holding a map" width="303" height="400"><img id="i2" src="' + R.art.legacy + '" alt="Legacy the key at the river\'s edge" width="298" height="400"></div>' +
     '<div class="bubble" id="bub"><b>LEXI</b> ' + mapIcon + ' "What up doe? Life is like a river. It keeps moving whether you have a plan or not. You can\'t control everything that happens, but you can improve the decisions you make."</div>' +
-    '<div class="bottom" id="end" style="opacity:0;transition:opacity 1s"><div class="say" style="text-align:center;background:#fff"><span class="kicker">PRE-GAME</span><br><b style="font-size:1.2rem">Life does not come with a practice round. Now it can.</b><br><span class="motto">Come Build With Us.</span></div><button id="mainBtn" class="main gold">Start the journey</button></div></div></main>',
+    '<div class="bottom" id="end" style="opacity:0;transition:opacity 1s"><div class="say" style="text-align:center;background:#fff"><span class="kicker">PRE-GAME</span><br><b style="font-size:1.2rem">Life does not come with a practice round. Now it can.</b><br><span class="motto">EARN. KEEP. GROW. PROTECT.</span></div><button id="mainBtn" class="main gold">Start the journey</button></div></div></main>',
     bind: (root) => {
       const on = (id) => { const e = root.querySelector("#" + id); if (e) { e.classList.add("on"); if (id === "end") e.style.opacity = 1; } };
       const finish = () => { timers.forEach(clearTimeout); ["c1", "i1", "i2", "i3", "bub", "end"].forEach(on); const c2 = root.querySelector("#c2"); if (c2) c2.classList.remove("on"); root.querySelector("#c1").classList.remove("on"); const s = root.querySelector("#skip"); if (s) s.style.display = "none"; };
@@ -199,11 +230,11 @@ SCREENS.pg = (r) => {
   if (k === "name") return Object.assign(base, { env: "boat", html: pic("lexi", "sm") + "<h1>What should I call you, Captain?</h1><p>Just a first name or a nickname. No last name, email or phone.</p>" + '<input class="txt" id="nm" maxlength="20" autocomplete="off" aria-label="First name or nickname" value="' + esc(S.name) + '"><p id="nmw" class="note"></p><p class="instr">Type your first name or a nickname.</p>',
     main: { label: "That's me", disabled: !S.name, fn: () => { go({ v: "pg", i: i + 1 }); } },
     bind: (root) => { const el = root.querySelector("#nm"); el.oninput = () => { let v = el.value.trim(); const bad = /[@0-9]/.test(v) || v.includes(" "); root.querySelector("#nmw").textContent = bad ? R.lexi.private + " First name only." : ""; v = v.split(/\s+/)[0].replace(/[^\p{L}\p{M}'’\-]/gu, "").slice(0, C.maxLen.name); S.name = v; save(); enableMain(!!v); }; } });
-  if (k === "age") return Object.assign(base, { env: "river", html: "<h1>Choose your life stage</h1><p>It can be your age now, or an age you want to get ready for. Every story will change to fit it.</p>" + '<div class="ages" role="group" aria-label="Life stages">' + R.ages.map((a) => '<button data-age="' + a + '" aria-pressed="' + (S.age === a) + '" aria-label="Ages ' + ageL(a) + '">' + ageL(a) + "</button>").join("") + "</div>" + (S.age ? '<p class="res"><b>Ages ' + ageL(S.age) + ": " + esc(R.stageTitles[S.age]) + "</b><br>" + esc(group().name) + " stage" + (S.age >= 63 ? ". Tip: tap <b>Aa</b> at the top for larger text." : "") + "</p>" : "") + '<p class="instr">Pick the age you want to practice.</p>',
+  if (k === "age") return Object.assign(base, { env: "river", html: "<h1>Choose your life stage</h1><p>It can be your age now, or an age you want to get ready for. Every story will change to fit it.</p>" + '<div class="ages" role="group" aria-label="Life stages">' + R.ages.map((a) => '<button data-age="' + a + '" aria-pressed="' + (S.age === a) + '" aria-label="Ages ' + ageL(a) + '">' + ageL(a) + "</button>").join("") + "</div>" + (S.age ? '<p class="res"><b>Ages ' + ageL(S.age) + ": " + esc(R.stageTitles[S.age]) + "</b><br>" + esc(group().name) + " stage" + (S.age >= 63 ? ". Tip: open Profile for larger text." : "") + "</p>" : "") + '<p class="instr">Pick the age you want to practice.</p>',
     main: { label: "Use this life stage", disabled: !S.age, fn: nextPg(i) }, bind: (root) => root.querySelectorAll("[data-age]").forEach((b) => b.onclick = () => { S.age = +b.dataset.age; save(); render(); }) });
   if (k === "crew") return Object.assign(base, { env: "river", html: pic("lexi", "lg") + "<h1>Same river. Different decisions.</h1>" + say("LEXI", "\"This is Design. He's an owl who designs his own reality. This is Legacy. She's a key who unlocks what's next. Same river. Different decisions. Different destinations.\"") + '<p class="instr">Meet the crew at the river\'s edge.</p>', main: { label: "Nice to meet you", fn: nextPg(i) } });
-  if (k === "where") return Object.assign(base, { env: "gold", envOpts: { gold: true }, html: "<h1>Where you're going</h1><p>Here's your river map. Eight stops. Then graduation.</p>" + '<div class="map">' + R.weeks.map((w) => '<div class="stop"><span class="dot">' + w.n + '</span><span><b>' + esc(w.ep + " · " + w.title) + "</b></span></div>").join("") + '<div class="stop done"><span class="dot">★</span><span><b>Graduation: Ownership and Legacy — The End Is Only the Beginning</b><small>Graduation and your certificate</small></span></div></div>' +
-    '<div class="res"><b>At the end of the river you carry out:</b><br>Your Financial GPS · a 30-day project · an app you built · your growth report · your certificate</div><p class="instr">Look at your destination.</p>', main: { label: "Why does it matter?", fn: nextPg(i) } });
+  if (k === "where") return Object.assign(base, { env: "gold", envOpts: { gold: true }, html: "<h1>What you'll learn</h1><p>Eight weeks. Each card is one idea.</p>" + learnCards(false) +
+    '<div class="res"><b>At the end of the river you carry out:</b><br>Your Financial GPS · a 30-day project · an app you built · your growth report · your certificate</div><p class="instr">Look at the eight weeks.</p>', main: { label: "Why does it matter?", fn: nextPg(i) } });
   const chipScreen = (h, p, list, field, btn, env) => Object.assign(base, { env, html: pic("lexi", "sm") + "<h1>" + h + "</h1><p>" + p + "</p>" + chips(list, S[field]) + '<p class="instr">Tap one or more.</p>', main: { label: btn, disabled: !S[field].length, fn: nextPg(i) },
     bind: (root) => root.querySelectorAll("[data-chip]").forEach((b) => b.onclick = () => { toggleIn(S[field], b.dataset.chip); save(); render(); }) });
   if (k === "why") return chipScreen("Why are you going?", "Your why is the reason you keep going when the water gets rough. What matters most?", WHY, "why", "Next", "river");
@@ -713,17 +744,154 @@ function nextStep() {
   if (finOpen() && !S.post.done) return { label: "Start Graduation", r: { v: "fin", i: 0 } };
   return { label: "See my certificate", r: { v: "fin", i: 7 } };
 }
+function isoPrev(iso) {
+  const p = iso.split("-").map(Number), dt = new Date(p[0], p[1] - 1, p[2]);
+  dt.setDate(dt.getDate() - 1);
+  return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+}
+function streakDates() {
+  const dates = new Set();
+  Object.keys(S.days || {}).forEach((k) => { const v = S.days[k]; if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) dates.add(v); });
+  if (S.streak && Array.isArray(S.streak.dates)) S.streak.dates.forEach((d) => { if (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)) dates.add(d); });
+  return dates;
+}
+function streakCount() {
+  const dates = streakDates();
+  const now = today();
+  let cursor = dates.has(now) ? now : isoPrev(now);
+  if (!dates.has(cursor)) return 0;
+  let n = 0;
+  while (dates.has(cursor) && n < 4000) { n++; cursor = isoPrev(cursor); }
+  return n;
+}
+function rememberStreak() {
+  const dates = Array.from(streakDates());
+  S.streak = { n: streakCount(), asOf: today(), dates: dates };
+}
+function progressStats() {
+  const eps = R.weeks.filter((w) => wk(w.n).done).length;
+  const days = Object.keys(S.days || {}).filter((k) => S.days[k]).length;
+  return { eps: eps, days: days, pct: Math.round(days / C.days * 100), streak: streakCount() };
+}
+function focusWeek() {
+  if (!S.preDone) return null;
+  for (const w of R.weeks) if (weekOpen(w.n) && !wk(w.n).done) return w;
+  return R.weeks[R.weeks.length - 1];
+}
+function dayButtons(n) {
+  const w = R.weeks[n - 1];
+  let marked = false;
+  return '<div class="dots" aria-label="Days for ' + esc(w.title) + '">' + w.daily.map((name, i) => {
+    const d = (n - 1) * 7 + i + 1, done = !!S.days[d], open = dayOpen(d);
+    const todayMark = open && !done && !marked;
+    if (todayMark) marked = true;
+    const cls = done ? "done" : todayMark ? "today" : "";
+    return '<button type="button" class="' + cls + '"' + (open ? ' data-go=\'' + JSON.stringify({ v: "day", d: d, i: 0 }) + "'" : " disabled") + ' aria-label="Day ' + (i + 1) + " " + esc(name) + (done ? ", done" : todayMark ? ", today" : ", locked") + '">' + (i + 1) + "</button>";
+  }).join("") + "</div>";
+}
+function outcomeList(w) {
+  return (w.outcomes || []).map((o) => "<li>" + esc(o) + "</li>").join("");
+}
+function learnCards(tappable) {
+  return (R.overview || []).map((row) => {
+    const done = wk(row.n).done, open = weekOpen(row.n);
+    const state = done ? "Done" : open ? "Now" : "Locked";
+    const body = "<b>" + row.n + " · " + esc(row.short) + "</b><span>" + esc(row.title) + "</span><ul>" + row.outcomes.map((o) => "<li>" + esc(o) + "</li>").join("") + "</ul><small>" + state + "</small>";
+    if (!tappable) return '<article class="learn">' + body + "</article>";
+    return '<button type="button" class="learn" data-go=\'' + JSON.stringify({ v: "stop", n: row.n }) + '\'>' + body + "</button>";
+  }).join("");
+}
+let lexiMood = 0;
+const LEXI_MOODS = [
+  ["Welcoming", "Hey. I am LEXI. You make the call."],
+  ["Teaching", "One idea at a time. I will walk the next step with you."],
+  ["Thinking", "I am thinking it through with you."],
+  ["Encouraging", "You can do the next small step."],
+  ["Celebrating", "Look how far you have come."]
+];
+function bindGo(root) { root.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => go(JSON.parse(b.dataset.go))); }
+function riverItems() {
+  const items = [{ kind: "pre" }];
+  R.weeks.forEach((w) => {
+    items.push({ kind: "ep", n: w.n });
+    (R.bonuses || []).filter((b) => b.after === w.n).forEach((b) => items.push({ kind: "bonus", id: b.id }));
+  });
+  items.push({ kind: "grad" });
+  return items;
+}
+function riverButton(item) {
+  if (item.kind === "pre") {
+    const done = !!S.preDone;
+    return '<button type="button" class="stop' + (done ? " done" : "") + '" data-go=\'{"v":"stop","kind":"pre"}\'><span class="dot">P</span><span><b>Start</b><small>Pre-Game' + (done ? " · Done" : " · Start here") + "</small></span></button>";
+  }
+  if (item.kind === "grad") {
+    const open = finOpen();
+    return '<button type="button" class="stop' + (open ? "" : " lock") + '" data-go=\'{"v":"stop","kind":"grad"}\'><span class="dot">★</span><span><b>Graduation</b><small>' + esc(R.titles.grad) + (open ? "" : " · Locked") + "</small></span></button>";
+  }
+  if (item.kind === "bonus") {
+    const b = R.bonuses.find((x) => x.id === item.id);
+    const open = S.unlockAll || !!(S.weeks[b.after] && S.weeks[b.after].done);
+    const done = !!S.bonus[b.id];
+    return '<button type="button" class="stop' + (done ? " done" : "") + (open ? "" : " lock") + '" data-go=\'' + JSON.stringify({ v: "stop", kind: "bonus", id: b.id }) + '\'><span class="dot">B</span><span><b>' + esc(R.bonusShort[b.id] || "Bonus") + "</b><small>" + esc(b.title) + (done ? " · Done" : open ? "" : " · Locked") + "</small></span></button>";
+  }
+  const w = R.weeks[item.n - 1], open = weekOpen(w.n), done = wk(w.n).done, now = open && !done;
+  return '<button type="button" class="stop' + (done ? " done" : "") + (open ? "" : " lock") + (now ? " now" : "") + '" data-go=\'' + JSON.stringify({ v: "stop", n: w.n }) + '\'><span class="dot">' + w.n + '</span><span><b>' + esc(w.short || w.topic) + "</b><small>" + esc(w.title) + (done ? " · Done" : now ? " · Now" : " · Locked") + "</small></span></button>";
+}
 SCREENS.home = () => {
-  const ns = nextStep(), g16 = S.age ? R.ageGroupOf(S.age) : null;
-  const stops = '<div class="map">' + '<button class="stop ' + (S.preDone ? "done" : "") + '" data-go=\'{"v":"pg","i":0}\'><span class="dot">P</span><span><b>Pre-Game · Every River Has a Beginning</b><small>' + (S.preDone ? "Complete" : "Start here") + "</small></span></button>" +
-    R.weeks.map((w) => { const o = weekOpen(w.n), d = wk(w.n).done; return '<button class="stop ' + (d ? "done" : "") + (o ? "" : " lock") + '"' + (o ? " data-go='" + JSON.stringify({ v: "wk", n: w.n, i: d ? 0 : wk(w.n).i || 0 }) + "'" : " disabled") + '><span class="dot">' + w.n + '</span><span><b>' + esc(w.ep + " · " + w.title) + "</b><small>Week " + w.n + ": " + esc(w.topic) + (d ? " · Complete" : o ? "" : " · Locked") + "</small></span></button>"; }).join("") +
-    '<button class="stop' + (finOpen() ? "" : " lock") + '"' + (finOpen() ? " data-go='{\"v\":\"fin\",\"i\":0}'" : " disabled") + '><span class="dot">★</span><span><b>Graduation · Ownership and Legacy — The End Is Only the Beginning</b><small>12 questions again, growth report, graduation</small></span></button></div>';
-  const days = '<div class="dots">' + Array.from({ length: C.days }, (_, j) => { const d = j + 1, o = dayOpen(d); return '<button class="' + (S.days[d] ? "done" : "") + '"' + (o ? ' data-go=\'{"v":"day","d":' + d + ',"i":0}\'' : " disabled") + ' aria-label="Day ' + d + '">' + d + "</button>"; }).join("") + "</div>";
-  const bon = R.bonuses.map((b) => { const o = S.unlockAll || !!(S.weeks[b.after] && S.weeks[b.after].done); return '<button class="stop' + (S.bonus[b.id] ? " done" : "") + (o ? "" : " lock") + '"' + (o ? " data-go='" + JSON.stringify({ v: "bonus", id: b.id, i: 0 }) + "'" : " disabled") + '><span class="dot">B</span><span><b>' + esc(b.num + " · " + b.title) + "</b><small>" + esc(b.topic) + " · " + (o ? esc(b.deliverable) : "Opens after Week " + b.after) + '</small><small class="val">Included with the Academy · $46 if bought alone ($' + b.value + " value)</small></span></button>"; }).join("");
-  return { title: "Home · Your river map", env: "river", kicker: "Home", html: pic("lexi", "sm") + "<h1>" + (S.name ? "Welcome back, " + esc(S.name) + "!" : "Welcome, Captain!") + "</h1>" + (S.age ? "<p>Ages " + ageL(S.age) + " · " + esc(R.stageTitles[S.age]) + "<br><span class=\"note\">Stories tuned for ages " + g16[0] + "–" + (g16[0] === 88 ? "93+" : g16[1]) + ": " + esc(g16[2]) + "</span></p>" : "") +
-    '<div class="res"><b>Your next step:</b> ' + esc(ns.label) + "</div>", main: { label: "Continue my journey", fn: () => go(ns.r) },
-    links: [{ label: "Financial Document Library", fn: () => go({ v: "docs" }) }, { label: "Grand River Life Simulator", fn: () => go({ v: "sim" }) }, { label: "Are You Ready for Ownership?", fn: () => go({ v: "own" }) }, { label: "My Yearbook", fn: () => go({ v: "yb" }) }, { label: "My Records and Documentation Playbook", fn: () => go({ v: "rec", n: 0 }) }, { label: "Glossary", fn: () => go({ v: "gloss" }) }, { label: "Give Feedback (opens a new tab)", fn: () => openFb() }, { label: "Quick rating in the app", fn: () => go({ v: "fb", ctx: "Home" }) }, { label: "About and disclaimer", fn: () => go({ v: "about" }) }, { label: "Settings", fn: () => go({ v: "settings" }) }].concat(R.account ? R.account.homeLinks() : []),
-    bind: (root) => { const c = root.querySelector(".card"); c.insertAdjacentHTML("beforeend", "<h2 style=\"margin-top:18px\">Your river map</h2>" + stops + "<h2>Daily 10-minute lessons</h2>" + days + "<h2>Bonuses</h2>" + bon + (S.choices.length ? "<h2>My decisions</h2><p class=\"note\">" + S.choices.slice(-6).map((c) => esc(c.label)).join("<br>") + "</p>" : "")); c.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => go(JSON.parse(b.dataset.go))); } };
+  const ns = nextStep(), st = progressStats(), fw = focusWeek(), mood = LEXI_MOODS[lexiMood % LEXI_MOODS.length];
+  const preview = riverItems().slice(0, 4).map(riverButton).join("");
+  const weekCard = fw ? "<h2>This week</h2><p><b>" + esc(fw.short) + "</b> · " + esc(fw.title) + "</p>" + (outcomeList(fw) ? "<ul class=\"outs\">" + outcomeList(fw) + "</ul>" : "") + dayButtons(fw.n) + '<p class="note">' + Object.keys(S.days || {}).filter((k) => { const d = +k; return d > (fw.n - 1) * 7 && d <= fw.n * 7 && S.days[k]; }).length + " of 7 days done this week.</p>" : "<h2>This week</h2><p>Pre-Game comes first. Then Week 1 opens.</p>";
+  return { title: "Home", env: "river", kicker: "Home", html: '<button type="button" class="lexi-hi" id="lexihi">' + pic("lexi", "sm") + "<span><b>" + esc(mood[0]) + "</b><br>" + esc(mood[1]) + "</span></button><h1>Hey, " + esc(S.name || "Captain") + "!</h1>" +
+    '<div class="stats"><div class="stat"><b>' + st.streak + '</b><span>Day streak</span></div><div class="stat"><b>' + st.eps + '/8</b><span>Episodes</span></div><div class="stat"><b>' + st.days + '/56</b><span>' + st.pct + '%</span></div></div>' +
+    '<section class="softcard"><b>Your next move</b><p>' + esc(ns.label) + "</p></section>" + weekCard +
+    "<h2>Grand River</h2><div class=\"map preview\">" + preview + "</div><h2>Toolkit</h2><div class=\"shortcuts\">" +
+    [["docs", "Documents"], ["sim", "Simulator"], ["own", "Ownership"], ["yb", "Yearbook"]].map(([v, label]) => '<button type="button" class="shortcut" data-go=\'' + JSON.stringify({ v: v }) + '\'>' + label + "</button>").join("") +
+    "</div><div class=\"strip\"><b>" + esc(R.motto) + "</b><p>" + esc(R.mindset) + "</p></div>",
+    main: { label: "Continue my journey", fn: () => go(ns.r) },
+    bind: (root) => { bindGo(root); const hi = root.querySelector("#lexihi"); if (hi) hi.onclick = () => { lexiMood = (lexiMood + 1) % LEXI_MOODS.length; render(); }; } };
+};
+SCREENS.journey = () => ({ title: "Journey", env: "river", kicker: "Journey", html: "<h1>Your river</h1><p>Short names on the path. Tap a stop for the full title.</p><div class=\"map river\">" + riverItems().map(riverButton).join("") + "</div><h2>All 56 days</h2>" + R.weeks.map((w) => "<h2>" + esc(w.short) + "</h2>" + dayButtons(w.n)).join(""),
+  main: { label: "What you'll learn", fn: () => go({ v: "learn" }) }, bind: bindGo });
+SCREENS.learn = () => ({ title: "What you'll learn", env: "river", kicker: "Eight weeks", html: "<h1>What you'll learn</h1><p>One week. Three things you will be able to do.</p>" + learnCards(true),
+  main: { label: "Back to Journey", fn: () => go({ v: "journey" }) }, bind: bindGo });
+SCREENS.stop = (r) => {
+  if (r.kind === "pre") return { title: "Pre-Game", env: "river", kicker: "Start", html: "<h1>" + esc(R.titles.pregame) + "</h1><p>" + (S.preDone ? "You finished the Pre-Game." : "This is where you begin.") + "</p>", main: { label: S.preDone ? "Review the Pre-Game" : "Start the Pre-Game", fn: () => go(S.preDone ? { v: "pg", i: 0 } : nextStep().r) } };
+  if (r.kind === "grad") { const open = finOpen(); return { title: "Graduation", env: "gold", kicker: "Graduation", html: "<h1>" + esc(R.titles.grad) + "</h1><p>" + (open ? "Same 12 questions. Then your growth report." : "Finish Episode 008 first.") + "</p>", main: { label: open ? "Open Graduation" : "Locked", disabled: !open, fn: () => go({ v: "fin", i: 0 }) } }; }
+  if (r.kind === "bonus") {
+    const b = R.bonuses.find((x) => x.id === r.id), open = S.unlockAll || !!(b && S.weeks[b.after] && S.weeks[b.after].done);
+    return { title: b.title, env: b.env, kicker: b.num, html: "<h1>" + esc(b.title) + "</h1><p>" + esc(b.so) + "</p><p class=\"note\">" + (open ? "Optional. It does not block graduation." : "Opens after Week " + b.after + ".") + "</p>", main: { label: open ? "Open this bonus" : "Locked", disabled: !open, fn: () => go({ v: "bonus", id: b.id, i: 0 }) } };
+  }
+  const w = R.weeks[(r.n || 1) - 1], open = weekOpen(w.n), done = wk(w.n).done;
+  return { title: w.title, env: w.env, kicker: w.ep, html: "<h1>" + esc(w.title) + "</h1><p><b>" + esc(w.short) + "</b></p>" + (w.outcomes ? "<p><b>This week you will:</b></p><ul class=\"outs\">" + outcomeList(w) + "</ul>" : "") + dayButtons(w.n),
+    main: { label: open ? (done ? "Replay this episode" : "Start this episode") : "Locked", disabled: !open, fn: () => go({ v: "wk", n: w.n, i: done ? 0 : (wk(w.n).i || 0) }) }, bind: bindGo };
+};
+SCREENS.toolkit = (r) => {
+  const cats = [["docs", "Documents", "Weeks 1–8 library"], ["calc", "Calculators", "Practice math"], ["sim", "Simulators", "Grand River life"], ["own", "Ownership", "Ready check"], ["gloss", "Glossary", "One word at a time"], ["bonus", "Bonus lessons", "Optional episodes"]];
+  if (r.id === "calc") {
+    const names = Object.keys(R.calcs || {}).map((id) => '<article class="learn"><b>' + esc(R.calcs[id].title) + "</b><span>Opens inside the week that teaches it.</span></article>");
+    return { title: "Calculators", env: "nav", kicker: "Toolkit", html: "<h1>Calculators</h1><p>These stay with the lesson that introduces them. No prices on this list.</p>" + names.join(""), main: { label: "Back to Toolkit", fn: () => go({ v: "toolkit" }) } };
+  }
+  if (r.id === "bonus") return { title: "Bonus lessons", env: "river", kicker: "Toolkit", html: "<h1>Bonus lessons</h1><p>They also sit on the river, after the week that unlocks them.</p>" + R.bonuses.map((b) => '<button type="button" class="learn" data-go=\'' + JSON.stringify({ v: "stop", kind: "bonus", id: b.id }) + "'><b>" + esc(b.title) + "</b><span>" + esc(b.topic) + "</span></button>").join(""), main: { label: "Back to Toolkit", fn: () => go({ v: "toolkit" }) }, bind: bindGo };
+  if (!r.id) return { title: "Toolkit", env: "river", kicker: "Toolkit", html: "<h1>Toolkit</h1><p>Tools for learning. Prices stay off this list.</p><div class=\"shortcuts two\">" + cats.map(([id, name, note]) => '<button type="button" class="shortcut" data-go=\'' + JSON.stringify(id === "docs" || id === "sim" || id === "own" || id === "gloss" ? { v: id } : { v: "toolkit", id: id }) + "'><b>" + name + "</b><small>" + note + "</small></button>").join("") + "</div>", main: { label: "Back to Home", fn: () => go({ v: "home" }) }, bind: bindGo };
+  return SCREENS.home({});
+};
+SCREENS.gps = (r) => {
+  const rows = [["rec", "Records", "What you have and where it is kept"], ["assess", "Assessments", "Your starting point"], ["growth", "Growth report", "You vs you, at the end"], ["cert", "Certificate", "Opens when the records are complete"], ["plans", "Financial plans", "Your 90-day plan"], ["year", "Yearbook", "Chapters you finish"], ["family", "Family legacy conversations", "Questions, not private papers"]];
+  if (r.id === "rec") return { title: "Records", env: "nav", kicker: "My GPS", html: "<h1>Records</h1><p>Status only. No account numbers.</p>", main: { label: "Open my records", fn: () => go({ v: "rec", n: 0 }) } };
+  if (r.id === "assess") return { title: "Assessments", env: "nav", kicker: "My GPS", html: "<h1>Assessments</h1><p>" + (S.pre.score ? "Starting point: " + S.pre.score.total + " of 12." : "Your 12 questions set the starting point.") + "</p>", main: { label: S.pre.done ? "See my starting point" : "Not yet", disabled: !S.pre.done, fn: () => go({ v: "res", i: 0 }) } };
+  if (r.id === "growth") return { title: "Growth report", env: "gold", kicker: "My GPS", html: "<h1>Growth report</h1><p>" + (S.post.done ? "Your before and after are ready." : "This opens after Graduation.") + "</p>", main: { label: S.post.done ? "Open my growth report" : "Locked", disabled: !S.post.done, fn: () => go({ v: "fin", i: 1 }) } };
+  if (r.id === "cert") return { title: "Certificate", env: "river", kicker: "My GPS", html: "<h1>Certificate</h1><p>The certificate follows the records. It is not issued early.</p>", main: { label: "See my certificate", fn: () => go({ v: "fin", i: 7 }) } };
+  if (r.id === "plans") return { title: "Financial plans", env: "bridge", kicker: "My GPS", html: "<h1>Financial plans</h1><p>" + (S.lane ? "Your Day 30 project: " + esc(lane().project) + "." : "You pick a lane in the Pre-Game.") + "</p>", main: { label: S.post.done ? "Open my 90-day plan" : "Back to My GPS", fn: () => go(S.post.done ? { v: "fin", i: 3 } : { v: "gps" }) } };
+  if (r.id === "year") return { title: "Yearbook", env: "bridge", kicker: "My GPS", html: "<h1>Yearbook</h1><p>Every finished episode adds a chapter.</p>", main: { label: "Open my Yearbook", fn: () => go({ v: "yb" }) } };
+  if (r.id === "family") return { title: "Family conversations", env: "bridge", kicker: "My GPS", html: "<h1>Family legacy conversations</h1><p>One kind question you could ask about where important papers are kept. No private details.</p>", main: { label: (S.unlockAll || (S.weeks[5] && S.weeks[5].done)) ? "Open Who Inherits the River?" : "Locked until Week 5", disabled: !(S.unlockAll || (S.weeks[5] && S.weeks[5].done)), fn: () => go({ v: "bonus", id: "estate", i: 0 }) } };
+  return { title: "My GPS", env: "nav", kicker: "My GPS", html: "<h1>My GPS</h1><p>Your records. You vs you.</p>" + rows.map(([id, name, note]) => '<button type="button" class="learn" data-go=\'' + JSON.stringify({ v: "gps", id: id }) + "'><b>" + name + "</b><span>" + note + "</span></button>").join(""), main: { label: "Back to Home", fn: () => go({ v: "home" }) }, bind: bindGo };
+};
+SCREENS.lexi = () => {
+  const mood = LEXI_MOODS[lexiMood % LEXI_MOODS.length];
+  return { title: "LEXI", env: "river", kicker: "LEXI", html: pic("lexi", "lg") + "<h1>" + esc(mood[0]) + "</h1><p>" + esc(mood[1]) + "</p><div class=\"shortcuts two\">" + LEXI_MOODS.map((m, i) => '<button type="button" class="shortcut" data-mood="' + i + '" aria-pressed="' + (i === lexiMood % LEXI_MOODS.length) + '">' + esc(m[0]) + "</button>").join("") + "</div><p class=\"note\">On a check, LEXI cheers you on and does not give the answer.</p>",
+    main: { label: "Ask LEXI", fn: () => { if (window.RLRA_LEXI) window.RLRA_LEXI.open(); } },
+    links: [{ label: "Contact the Team", fn: () => { if (window.RLRA_LEXI) window.RLRA_LEXI.openContact(); } }, { label: "Short answers", fn: () => go({ v: "help" }) }],
+    bind: (root) => root.querySelectorAll("[data-mood]").forEach((b) => b.onclick = () => { lexiMood = +b.dataset.mood; render(); }) };
 };
 SCREENS.yb = () => ({ title: "My Personal Legacy Yearbook", env: "bridge", kicker: "You vs. You", html: '<div class="flip"><h1>My Personal Legacy Yearbook</h1>' + '<table class="t"><tr><th>Chapter</th><th>Deliverable</th><th>Status</th></tr>' + YB.map((c) => "<tr><td>" + esc(c[1]) + "</td><td>" + esc(c[2]) + "</td><td>" + (S.yb[c[0]] ? "Added " + esc(S.yb[c[0]]) : "Not finished yet") + "</td></tr>").join("") + "</table>" +
   (Object.keys(S.notes || {}).length ? "<h2>My saved answers</h2><p class=\"small\">" + Object.entries(S.notes).slice(0, 30).map(([k, v]) => "<b>" + esc(k) + ":</b> " + esc(Array.isArray(v) ? v.join(", ") : v)).join("<br>") + "</p>" : "") + '<p class="note">Built only from what you entered. Nothing is made up.</p></div><p class="instr">Every finished episode adds a chapter.</p>', main: { label: "Back to Home", fn: () => go({ v: "home" }) }, links: [{ label: "Open My Records and Documentation Playbook", fn: () => go({ v: "rec", n: 0 }) }] });
@@ -782,7 +950,7 @@ function dialogue(lines, all) {
 }
 /* M-01: each scene type is its own small renderer; scene() only prepares the shared context and dispatches. */
 const SCENES = {};
-SCENES.titlecard = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return { env: w.env, envOpts: { lowerDam: true }, letterbox: true, dark: true, titlecard: '<div class="titlecard"><span class="ep">' + esc(w.ep.toUpperCase()) + " · WEEK " + w.n + '</span><h1>' + esc(w.title) + '</h1>' + (w.so ? '<p class="so">' + esc(w.so) + '</p>' : "") + '<div class="goldline"></div><p class="topic">' + esc(w.topic) + "</p></div>", html: "<p><b>Essential question:</b> " + esc(w.power) + '</p><p class="note">90 minutes · 18 snippets · 7 acts. Stop anytime; your place is saved.</p>', main: { label: "Play episode", gold: true, fn: next }, links: [{ label: "Words", fn: () => go({ v: "gloss", w: w.n }) }] }; };
+SCENES.titlecard = (sc, ctx, X) => { const { w, next, key, ep, nm, kick, env, base, head, cliffH } = X; return { env: w.env, envOpts: { lowerDam: true }, letterbox: true, dark: true, titlecard: '<div class="titlecard"><span class="ep">' + esc(w.ep.toUpperCase()) + " · WEEK " + w.n + '</span><h1>' + esc(w.title) + '</h1>' + (w.so ? '<p class="so">' + esc(w.so) + '</p>' : "") + '<div class="goldline"></div><p class="topic">' + esc(w.topic) + "</p></div>", html: "<p><b>Essential question:</b> " + esc(w.power) + "</p>" + ((w.outcomes && w.outcomes.length) ? "<p><b>This week you will:</b></p><ul class=\"outs\">" + w.outcomes.map((o) => "<li>" + esc(o) + "</li>").join("") + "</ul>" : "") + '<p class="note">90 minutes · 18 snippets · 7 acts. Stop anytime; your place is saved.</p>', main: { label: "Play episode", gold: true, fn: next }, links: [{ label: "Words", fn: () => go({ v: "gloss", w: w.n }) }] }; };
 const W4_STEPS = [
   { id: "all", h: "What is a W-4?", say: "A W-4 is a form you fill out when you start a job. It tells your boss how much tax to take out of each paycheck." },
   { id: "s1", h: "Step 1: Your information", say: "Step 1 is your name, address, and filing status. Design is single and has one job, so he checks Single or Married filing separately. Most first-job teens only fill out Step 1 and Step 5." },
@@ -1305,7 +1473,7 @@ SCREENS.day = (r) => {
       bind: (root) => { const t = root.querySelector("#dt"); t.oninput = () => { D.turn = t.value.slice(0, 240); save(); }; const p = root.querySelector("#dp"); if (p) p.oninput = () => { D.proj = p.value.slice(0, 120); save(); }; } }; }
   if (i === 2) { const n = D.log.filter((x) => x && x.trim()).length;
     return { title: ttl, env: "nav", kicker: kick + " · My Daily Captain's Log", html: "<h1>My Daily Captain's Log</h1><p class=\"note\">Real-Life Readiness Academy · reusable learner worksheet · Day " + d + ": " + esc(title) + "</p>" + LOG.map(([a, q], j) => '<label class="f" for="lg' + j + '"><span class="kicker" style="margin:0 6px 0 0">' + a + "</span>" + (j + 1) + ". " + esc(q) + '</label><input class="txt" id="lg' + j + '" maxlength="160" value="' + esc(D.log[j] || "") + '">').join("") + '<p id="lgc"><b>' + n + " of 10 reflections completed</b></p>" + (T.cp === 1 ? '<p class="fb-ok">Copied.</p>' : T.cp === 2 ? '<p class="fb-no">Couldn\'t copy on this device.</p>' : "") + '<p class="instr">Answer what you can, then finish.</p>',
-      main: { label: "Finish today", fn: () => { S.days[d] = today(); save(); go({ v: "home" }); } }, links: [{ label: "Copy my responses", fn: () => { const txt = "Captain's Log · Day " + d + ": " + title + "\n" + LOG.map(([, q], j) => (j + 1) + ". " + q + " " + (D.log[j] || "")).join("\n"); copyText(txt).then((ok) => { T.cp = ok ? 1 : 2; render(); }); } }],
+      main: { label: "Finish today", fn: () => { S.days[d] = today(); rememberStreak(); save(); go({ v: "home" }); } }, links: [{ label: "Copy my responses", fn: () => { const txt = "Captain's Log · Day " + d + ": " + title + "\n" + LOG.map(([, q], j) => (j + 1) + ". " + q + " " + (D.log[j] || "")).join("\n"); copyText(txt).then((ok) => { T.cp = ok ? 1 : 2; render(); }); } }],
       tools: null,
       bind: (root) => LOG.forEach((_, j) => { const el = root.querySelector("#lg" + j); el.oninput = () => { D.log[j] = el.value.slice(0, 160); save(); root.querySelector("#lgc").innerHTML = "<b>" + D.log.filter((x) => x && x.trim()).length + " of 10 reflections completed</b>"; }; }) }; }
   return SCREENS.home({});

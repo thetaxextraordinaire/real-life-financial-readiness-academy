@@ -46,7 +46,7 @@ RLRA.weeks.push(
   cliff: [["LEXI", "Several years later, in Rosedale Park, a rent sign says $900 a month."], ["LEXI", "A mortgage sign says $850 a month."], ["LEXI", "The payment is not the whole cost. Property taxes, insurance, upkeep, utilities, and emergencies sit under the surface."]],
   trailer: ["Next time…", "What Lies Beneath the Surface.", "Rent $900 or a mortgage $850.", "The monthly number is not the whole cost."] },
 
-{ n: 4, ep: "Episode 004", title: "What Lies Beneath the Surface", so: "So You Know What It Really Costs to Live, Not Just the Monthly Payment", topic: "Housing and Ownership", env: "levee", deliverable: "Independent Living and Ownership Playbook",
+{ n: 4, ep: "Episode 004", title: "What Lies Beneath the Surface", so: "So You Calculate the True Cost Before You Commit", topic: "Housing, Assets, Liabilities and Ownership", env: "levee", deliverable: "My True Cost of Living and Ownership Plan",
   power: "Can you afford the lifestyle you want, or just the monthly payment?", belief: "Ownership requires understanding the complete cost of responsibility.",
   analogy: "Going ashore creates new opportunities, but maintaining a home, vehicle or other asset requires ongoing resources.",
   lanes: "Money · Systems · Protection · Legacy Ready", comps: "M04, M05, M07, S03, S04, S06, P02, P04, L02",

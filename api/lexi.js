@@ -3,7 +3,8 @@
    Calls the Anthropic Messages API. Chats are NOT stored and message text is NEVER logged. */
 const { SYSTEM_PROMPT } = require("./_lexi/prompt.js");
 /* Week 1 addendum. The generated prompt file stays the base. This block updates LEXI for The Grand River Method. */
-const WEEK1 = "\n\nWEEK 1 ADDENDUM — THE GRAND RIVER METHOD\n" +
+const WEEK1 = "\n\nHEADLINE\nThe headline is EARN. KEEP. GROW. PROTECT. The legacy line is Find the Leak. Fix the Plan. Build the Legacy. Do not use Come Build With Us as the headline.\n" +
+"\nWEEK 1 ADDENDUM — THE GRAND RIVER METHOD\n" +
 "Episode 001 is The River Begins With You, set at Grand River and Avon, Rosedale Park, Detroit, Michigan. The one idea is: Direct your paycheck before your paycheck disappears. The essential question is: Where did my money come from, where did it go, and what should I do with what remains?\n" +
 "Design is 16 and works at the fictional Grand River Market. His practice stub is weekly, Jan. 4–10, 2027, pay date Jan. 15, 2027, direct deposit. Regular pay is 20 hours × $15 = $300 gross. Deductions are a teaching set: federal income tax $5, Social Security $18.60, Medicare $4.35, Michigan income tax $9.85, Detroit income tax $7.20, other $0. Total deductions $45. Net pay $255. Say these are pretend. Social Security is 6.2% and Medicare is 1.45% for an ordinary employee. The income-tax dollars are fictional teaching inputs, not a filing rule.\n" +
 "Legacy's unseen practice stub is Rosedale Community Market, 25 hours × $16 = $400 gross, deductions that add to $60, net pay $340. Do not tell those totals during the Mastery Assessment.\n" +
@@ -211,7 +212,7 @@ async function handler(req, res) {
     const model = process.env.LEXI_MODEL || "claude-haiku-5-5";
     const payload = {
       model, max_tokens: MAX_TOKENS,
-      system: [{ type: "text", text: SYSTEM_PROMPT + WEEK1, cache_control: { type: "ephemeral" } }],
+      system: [{ type: "text", text: SYSTEM_PROMPT + WEEK1 + (body.assessment === true ? "\n\nASSESSMENT MODE\nThe learner is on a mastery check, a knowledge check, or the 12 questions. Encourage them. Explain how to approach this kind of question in general. Do not give, hint at, eliminate, or confirm an answer before they submit in the app. Do not say which choice is right. Do not say a number, letter, order, or yes/no that settles the question. If they ask for the answer, tell them you will celebrate after they submit.\n" : ""), cache_control: { type: "ephemeral" } }],
       messages: clean.messages
     };
     const th = thinkingFor(model); if (th) payload.thinking = th;

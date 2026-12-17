@@ -18,7 +18,7 @@ const want = new Set((process.env.WANT || "").split(",").filter(Boolean));
 async function check() {
   const r = await page.evaluate(() => {
     const st = RLRA._state(); const txt = document.body.innerText;
-    return { route: JSON.stringify(st.route), sel: document.querySelectorAll("select").length, sw: document.documentElement.scrollWidth, back: !!document.querySelector('[data-top="back"]'), home: !!document.querySelector('[data-top="home"]'), kicker: (document.querySelector("#app .kicker") || {}).textContent || "", txt: txt.slice(0, 4000) };
+    return { route: JSON.stringify(st.route), sel: document.querySelectorAll("select").length, sw: document.documentElement.scrollWidth, back: !!document.querySelector('[data-top="back"]'), home: !!document.querySelector('[data-top="home"], [data-tab="home"]'), kicker: (document.querySelector("#app .kicker") || {}).textContent || "", txt: txt.slice(0, 4000) };
   });
   out.screens++; out.dropdowns += r.sel; if (r.sw > 391) out.hscroll.push(r.route + " " + r.sw); if (!r.back || !r.home) out.noBackHome.push(r.route);
   const rv = JSON.parse(r.route);
@@ -26,13 +26,13 @@ async function check() {
   return { ...r, rv };
 }
 const ev = (f, a) => page.evaluate(f, a);
-const clickMain = async () => { await page.click("#mainBtn", { force: true, timeout: 5000 }); await page.waitForTimeout(265); };
-const clickLink = async (j) => { await page.click("#app [data-link='" + j + "']", { force: true, timeout: 5000 }); await page.waitForTimeout(265); };
+const clickMain = async () => { await page.evaluate(() => { const b = document.getElementById("mainBtn"); if (b) b.click(); }); await page.waitForTimeout(265); };
+const clickLink = async (j) => { await page.locator("#app [data-link='" + j + "']").evaluate((el) => el.click()); await page.waitForTimeout(265); };
 const mainEnabled = () => ev(() => { const b = document.getElementById("mainBtn"); return !!b && !b.disabled; });
 const fill = async (sel, v) => { await page.fill(sel, String(v)); };
-const clickOpt = async (j) => { await page.click('[data-opt="' + j + '"]', { force: true, timeout: 5000 }); await page.waitForTimeout(30); };
+const clickOpt = async (j) => { await page.locator('[data-opt="' + j + '"]').first().evaluate((el) => el.click()); await page.waitForTimeout(30); };
 let guard = 0, lastRoute = "", same = 0;
-while (guard++ < 4000) {
+while (guard++ < 5000) {
   const c = await check(); const rv = c.rv; if (process.env.TRACE) console.error(c.route, c.kicker.slice(0,60)); out.visited[rv.v] = (out.visited[rv.v] || 0) + 1;
   if (c.route === lastRoute) { same++; if (same > 80) { out.issues.push("stuck at " + c.route + " :: " + c.kicker); break; } } else { same = 0; lastRoute = c.route; }
   const key = rv.v + (rv.n ? rv.n : "") + (rv.i != null ? "_" + rv.i : "");
@@ -44,6 +44,10 @@ while (guard++ < 4000) {
     if (await page.$("[data-age]") && !(await mainEnabled())) { await page.click('[data-age="' + AGE + '"]'); continue; }
     if (await page.$("#bt") && !(await mainEnabled())) { await page.click("[data-chip]"); await fill("#bt", rv.i === 7 ? "I don't have a plan" : "Own my first home"); continue; }
     if ((await page.$("[data-chip]")) && !(await mainEnabled())) { await page.click("[data-chip]"); continue; }
+    if (rv.i === 4) {
+      const miss = await ev(() => { const t = document.body.innerText; return (RLRA.overview || []).filter((row) => row.outcomes.some((o) => t.indexOf(o) < 0) || t.indexOf(row.title) < 0).map((row) => row.n); });
+      if (miss.length) out.issues.push("pregame overview missing weeks " + miss.join(","));
+    }
     if (rv.i === 9) await shot("02_pregame_visualization");
     await clickMain(); continue;
   }
@@ -87,12 +91,26 @@ while (guard++ < 4000) {
     await clickMain();
     continue;
   }
+  if (rv.v === "learn") {
+    const miss = await ev(() => { const t = document.body.innerText; return (RLRA.overview || []).filter((row) => row.outcomes.some((o) => t.indexOf(o) < 0) || t.indexOf(row.title) < 0).map((row) => row.n); });
+    if (miss.length) out.issues.push("learn screen missing weeks " + miss.join(","));
+    out.learn = 1;
+    await clickMain(); continue;
+  }
+  if (rv.v === "journey") {
+    const st = await ev(() => { const s = RLRA._state(); return { pre: s.preDone, w: Object.values(s.weeks).filter((x) => x.done).length, days: Object.keys(s.days).length }; });
+    if (st.pre && st.w >= 1 && st.days < 56) {
+      const open = await ev(() => { const b = [...document.querySelectorAll(".dots [data-go]")].map((x) => JSON.parse(x.dataset.go)).find((g) => !RLRA._state().days[g.d]); return b ? b.d : null; });
+      if (open) { out.noDay = false; await ev((d) => RLRA._go({ v: "day", d, i: 0 }), open); continue; }
+      out.noDay = true;
+    }
+    await ev(() => RLRA._go({ v: "home" })); continue;
+  }
   if (rv.v === "home" || rv.v === "resume") {
     const st = await ev(() => { const s = RLRA._state(); return { pre: s.preDone, w: Object.values(s.weeks).filter((x) => x.done).length, days: Object.keys(s.days).length, post: s.post.done, bonus: Object.keys(s.bonus).length }; });
-    if (st.pre && st.w >= 1 && st.days < 56) { // walk all daily lessons that are open
-      const open = await ev(() => { const b = [...document.querySelectorAll(".dots [data-go]")].map((x) => JSON.parse(x.dataset.go)).find((g) => !RLRA._state().days[g.d]); return b ? b.d : null; });
-      if (open) { await ev((d) => RLRA._go({ v: "day", d, i: 0 }), open); continue; }
-    }
+    if (out.dayWeek !== st.w) { out.dayWeek = st.w; out.noDay = false; }
+    if (st.pre && st.w >= 1 && !out.learn) { await ev(() => RLRA._go({ v: "learn" })); continue; }
+    if (st.pre && st.w >= 1 && st.days < 56 && !out.noDay) { await ev(() => RLRA._go({ v: "journey" })); continue; }
     if (st.post && st.bonus < 4) { const b = await ev(() => { const s = RLRA._state(); const x = RLRA.bonuses.find((b) => !s.bonus[b.id]); return x && x.id; }); if (b) { await ev((id) => RLRA._go({ v: "bonus", id, i: 0 }), b); continue; } }
     if (st.post && st.bonus >= 4) {
       if (SHOTS) { await page.evaluate(() => { const h = [...document.querySelectorAll("h2")].find((x) => x.textContent === "Bonuses"); if (h) h.scrollIntoView(); }); await page.waitForTimeout(400); await page.screenshot({ path: OUT + "v53_02_bonus_cards.png" }); }
@@ -107,6 +125,11 @@ while (guard++ < 4000) {
     if (rv.i === 1) { await fill("#dt", "Pretend answer for day " + rv.d); if (await page.$("#dp")) await fill("#dp", "Project line"); }
     if (rv.i === 2) { for (let j = 0; j < 3; j++) await fill("#lg" + j, "Reflection " + (j + 1)); if (rv.d === 9) await shot("14_captains_log"); }
     await clickMain(); continue;
+  }
+  if (rv.v === "wk" && rv.i === 0 && !out["out" + rv.n]) {
+    const miss = await ev((n) => { const w = RLRA.weeks[n - 1]; const t = document.body.innerText; return (w.outcomes || []).filter((o) => t.indexOf(o) < 0); }, rv.n);
+    if (miss.length) out.issues.push("episode " + rv.n + " intro missing outcomes");
+    out["out" + rv.n] = 1;
   }
   if (rv.v === "wk" || rv.v === "bonus") {
     const need = await page.$("#mainBtn[data-need]");
@@ -129,7 +152,7 @@ while (guard++ < 4000) {
         const lib = p.n === 8 ? RLRA.architect : p.n === 7 ? RLRA.dam : p.n === 6 ? RLRA.bridge : p.n === 5 ? RLRA.levee : p.n === 4 ? RLRA.depth : p.n === 3 ? RLRA.streams : p.n === 2 ? RLRA.current : RLRA.grand;
         return lib.walk(p.t === "mastery" ? "mastery" : p.id, RLRA._T());
       }, { n: rv.n, t: s.t, id: s.id });
-      if (act && act.sel) { await page.click(act.sel, { force: true }); await page.waitForTimeout(265); continue; }
+      if (act && act.sel) { await page.locator(act.sel).first().evaluate((el) => el.click()); await page.waitForTimeout(265); continue; }
       if (act && act.fill) { await page.fill(act.fill, act.value); await page.waitForTimeout(120); continue; }
       await clickMain(); continue;
     }
