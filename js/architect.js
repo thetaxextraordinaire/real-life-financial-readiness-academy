@@ -37,6 +37,7 @@ function view(id, api) {
   if (!T.even) T.even = Object.assign({}, A.BE);
   if (!T.fun) T.fun = Object.assign({}, A.FUN);
   const i = Math.min(T.step || 0, ch.beats.length - 1), beat = ch.beats[i], last = i === ch.beats.length - 1, ok = ready(beat, T);
+  if (beat.k === "kind" || beat.k === "ready") return R.storyTeach(beat, i, ch, api);
   return {
     kicker: ch.act + " · Chapter " + String(ch.no).padStart(2, "0"),
     html: api.pic("lexi", "sm") + "<h1>" + api.esc(ch.title) + "</h1>" + htmlBeat(beat, api) + '<p class="instr">' + (ok ? "Tap Next." : "Answer, then the button turns on.") + "</p><p class=\"note\">Practice build. Not a promise of sales. Not a filed document.</p>",

@@ -45,15 +45,33 @@ function readyBeat(b, T) {
   if (b.k === "mission") return T.missionOk !== false;
   return true;
 }
-function kindIcon(id) {
+function kindIcon(id, motif) {
   const person = '<circle cx="28" cy="16" r="8" fill="none" stroke="#111" stroke-width="2.5"/><path d="M28 24 v18 M28 30 h-12 M28 30 h12 M28 42 l-8 16 M28 42 l8 16" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>';
   const extra = {
     job: '<path d="M58 22 h36 v28 h-36 z" fill="none" stroke="#B69A45" stroke-width="2.5"/><path d="M58 30 h36" stroke="#B69A45" stroke-width="2.5"/>',
     self: '<circle cx="78" cy="48" r="8" fill="none" stroke="#B69A45" stroke-width="2.5"/><path d="M70 40 h16 M86 28 v14" fill="none" stroke="#B69A45" stroke-width="2.5" stroke-linecap="round"/>',
     biz: '<path d="M62 28 h28 l-4 22 h-20 z" fill="none" stroke="#B69A45" stroke-width="2.5"/><path d="M70 28 v-6 h12 v6" fill="none" stroke="#B69A45" stroke-width="2.5"/>',
-    gift: '<rect x="60" y="28" width="28" height="22" rx="2" fill="none" stroke="#B69A45" stroke-width="2.5"/><path d="M60 36 h28 M74 28 v22 M68 28 q6 8 6 0 M80 28 q-6 8 -6 0" fill="none" stroke="#B69A45" stroke-width="2.5"/>'
+    gift: '<rect x="60" y="28" width="28" height="22" rx="2" fill="none" stroke="#B69A45" stroke-width="2.5"/><path d="M60 36 h28 M74 28 v22 M68 28 q6 8 6 0 M80 28 q-6 8 -6 0" fill="none" stroke="#B69A45" stroke-width="2.5"/>',
+    stream: '<circle cx="78" cy="40" r="8" fill="#B69A45"/>',
+    leak: '<path d="M70 28 v16" stroke="#9bb7c9" stroke-width="3" class="drip"/><circle cx="70" cy="50" r="3" fill="#9bb7c9"/>',
+    current: '<path d="M62 40 H96" stroke="#9bb7c9" stroke-width="3"/><path d="M70 34 L62 40 L70 46" fill="none" stroke="#9bb7c9" stroke-width="3"/>',
+    bridge: '<path d="M58 44 H98" stroke="#B69A45" stroke-width="3"/><path d="M66 44 v10 M90 44 v10" stroke="#111" stroke-width="2.5"/>',
+    dam: '<rect x="70" y="24" width="10" height="28" fill="#111"/><path d="M58 36 H70" stroke="#9bb7c9" stroke-width="3"/>',
+    shield: '<path d="M78 22 l12 5 v10 c0 8 -12 12 -12 12 s-12 -4 -12 -12 v-10 z" fill="none" stroke="#B69A45" stroke-width="2.5"/>',
+    paper: '<rect x="58" y="24" width="28" height="22" fill="none" stroke="#B69A45" stroke-width="2.5"/>',
+    house: '<path d="M60 40 L78 26 L96 40 V54 H60 Z" fill="none" stroke="#B69A45" stroke-width="2.5"/>',
+    steer: '<path d="M62 48 Q78 28 96 48" fill="none" stroke="#B69A45" stroke-width="2.5"/>'
   };
-  return '<svg class="kind-bob" viewBox="0 0 110 70" aria-hidden="true">' + person + (extra[id] || "") + "</svg>";
+  return '<svg class="kind-bob" viewBox="0 0 110 70" aria-hidden="true">' + person + (extra[id] || extra[motif] || extra.stream) + "</svg>";
+}
+function riverBand(motif) {
+  const mark = motif === "leak" ? '<g class="drip"><circle cx="168" cy="46" r="3" fill="#9bb7c9"/></g>'
+    : motif === "bridge" ? '<path class="draw" d="M36 30 H284" stroke="#B69A45" stroke-width="4" fill="none"/><path d="M70 30 v14 M250 30 v14" stroke="#111" stroke-width="3"/>'
+    : motif === "dam" ? '<rect x="230" y="12" width="14" height="28" fill="#111"/>'
+    : motif === "shield" ? '<path d="M250 10 l14 5 v10 c0 8 -14 14 -14 14 s-14 -6 -14 -14 v-10 z" fill="none" stroke="#B69A45" stroke-width="2.5"/>'
+    : motif === "current" ? '<path class="flow back" d="M300 22 H24" stroke="#9bb7c9" stroke-width="3" fill="none"/>'
+    : "";
+  return '<svg class="river-band" viewBox="0 0 320 52" aria-hidden="true"><path class="flow" d="M0 24 Q40 14 80 24 T160 24 T240 24 T320 24" fill="none" stroke="#9bb7c9" stroke-width="3"/><path class="flow slow" d="M0 36 Q50 46 100 36 T200 36 T320 36" fill="none" stroke="#B69A45" stroke-width="2"/><circle class="coin" cx="18" cy="24" r="5" fill="#B69A45"/>' + mark + "</svg>";
 }
 function kindView(b, i, ch, api) {
   const T = api.T, esc = api.esc;
@@ -64,31 +82,44 @@ function kindView(b, i, ch, api) {
     if (!last) { T.step = i + 1; api.render(); } else api.next();
   };
   if (b.k === "ready") {
-    const icons = ["job", "self", "biz", "gift"].map(function (id) {
-      const card = ch.beats.filter(function (x) { return x.id === id; })[0];
-      return '<div class="kind-mini">' + kindIcon(id) + "<b>" + esc(card.label) + "</b></div>";
+    const cards = ch.beats.filter(function (x) { return x.k === "kind"; });
+    const icons = cards.map(function (card) {
+      return '<div class="kind-mini">' + kindIcon(card.icon || card.id, card.motif) + "<b>" + esc(card.label) + "</b></div>";
     }).join("");
     return {
       fit: true, cardClass: "kindcard",
       kicker: ch.act + " · Chapter " + String(ch.no).padStart(2, "0") + " · Teaching",
-      html: "<h1>Design's week</h1><p>Four kinds of money showed up.</p><div class=\"kind-row\">" + icons + "</div>" + api.say("LEXI", "\"" + esc(b.say) + "\"") +
+      html: riverBand("stream") + "<h1>" + esc(b.title || "On the river") + "</h1><div class=\"kind-row\">" + icons + "</div>" + api.say("LEXI", "\"" + esc(b.say) + "\"") +
         '<button type="button" class="kind-back" data-back="1">Back</button>',
-      main: { label: "Ready to sort?", fn: go },
-      bind: function (root) { bind(root, b, api); }
+      main: { label: b.btn || "Ready to try?", fn: go },
+      bind: function (root) { bindStory(root, b, api); }
     };
   }
   const open = T.flip === b.id;
-  const dots = [1, 2, 3, 4].map(function (n) { return '<i class="' + (n === b.n ? "on" : "") + '"></i>'; }).join("");
+  const total = b.of || ch.beats.filter(function (x) { return x.k === "kind"; }).length || 4;
+  const dots = [];
+  for (let n = 1; n <= total; n++) dots.push('<i class="' + (n === b.n ? "on" : "") + '"></i>');
   return {
     fit: true, cardClass: "kindcard",
     kicker: ch.act + " · Chapter " + String(ch.no).padStart(2, "0") + " · Teaching",
-    html: "<h1>" + esc(b.day) + "</h1><p>" + esc(b.story) + "</p>" +
-      '<button type="button" class="kind-flip" data-flip="1" aria-pressed="' + open + '" aria-label="Tap Design or the money to see what kind this is">' + kindIcon(b.id) + "</button>" +
-      (open ? '<p class="kind-label">' + esc(b.label) + "</p><p><b>How you can tell:</b> " + esc(b.clue) + "</p>" + api.say("LEXI", "\"" + esc(b.say) + "\"") : '<p class="note">Tap Design or the money.</p>') +
-      '<p class="ovdots" aria-hidden="true">' + dots + '</p><p class="note">' + b.n + " of 4</p>" +
+    html: riverBand(b.motif) + "<h1>" + esc(b.day) + "</h1><p>" + esc(b.story) + "</p>" +
+      '<button type="button" class="kind-flip' + (open ? " is-on" : "") + '" data-flip="1" aria-pressed="' + open + '" aria-label="Tap the picture to name this part of the river">' + kindIcon(b.icon || b.id, b.motif) + "</button>" +
+      (open ? '<p class="kind-label">' + esc(b.label) + "</p><p><b>" + esc(b.clueLabel || "How you can tell") + ":</b> " + esc(b.clue) + "</p>" + api.say("LEXI", "\"" + esc(b.say) + "\"") : '<p class="note">Tap the picture.</p>') +
+      '<p class="ovdots" aria-hidden="true">' + dots.join("") + '</p><p class="note">' + b.n + " of " + total + "</p>" +
       '<button type="button" class="kind-back" data-back="1">Back</button>',
     main: { label: "Next", fn: go },
-    bind: function (root) { bind(root, b, api); }
+    bind: function (root) { bindStory(root, b, api); }
+  };
+}
+function bindStory(root, b, api) {
+  const T = api.T;
+  const flip = root.querySelector("[data-flip]");
+  if (flip) flip.onclick = function () { T.flip = T.flip === b.id ? "" : b.id; api.render(); };
+  const back = root.querySelector("[data-back]");
+  if (back) back.onclick = function () {
+    T.flip = ""; T.pick = null; T.bad = "";
+    const step = T.step || 0;
+    if (step > 0) { T.step = step - 1; api.render(); }
   };
 }
 function view(id, api) {
@@ -362,4 +393,5 @@ function mastery(api) {
     } };
 }
 R.grmView = view;
+R.storyTeach = kindView;
 })();

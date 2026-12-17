@@ -263,6 +263,31 @@ for (let n = 0; n < 6; n++) {
   if (sorted) break;
 }
 if (!sorted) issues.push("Ready to sort did not open the grocery question");
-console.log(JSON.stringify({ issues, errors, leak, pay, river, pause, teach }, null, 1));
+const c02 = await page.evaluate(() => {
+  const list = RLRA._buildWeek(1);
+  const i = list.findIndex((s) => s.t === "grm" && s.id === "c02");
+  RLRA._go({ v: "wk", n: 1, i: i });
+  const main = document.getElementById("mainBtn");
+  if (main) main.click();
+  const river = !!document.querySelector(".river-band");
+  const flip = document.querySelector("[data-flip]");
+  if (flip) flip.click();
+  const text = document.body.innerText;
+  return {
+    i, river,
+    story: text.indexOf("Grand River") >= 0 && text.indexOf("offer") >= 0,
+    label: /job offer/i.test(text),
+    count: /1 of \d/.test(text),
+    hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    sh: document.documentElement.scrollHeight,
+    ch: document.documentElement.clientHeight,
+    chapters: RLRA.storyChapters
+  };
+});
+if (!c02.river || !c02.story || !c02.label) issues.push("Chapter 02 story did not teach the offer");
+if (c02.hscroll) issues.push("Chapter 02 story scrolls sideways");
+if (c02.sh > c02.ch + 8) issues.push("Chapter 02 story scrolls vertically " + c02.sh + ">" + c02.ch);
+if (!c02.chapters || c02.chapters < 100) issues.push("story chapters " + c02.chapters);
+console.log(JSON.stringify({ issues, errors, leak, pay, river, pause, teach, c02 }, null, 1));
 await browser.close();
 if (issues.length || errors.length) process.exit(1);

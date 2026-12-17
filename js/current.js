@@ -9,7 +9,7 @@ function cards(opts, picked) {
   }).join("") + "</div>";
 }
 function ready(b, T) {
-  if (!b || b.k === "story" || b.k === "flash" || b.k === "cost" || b.k === "amort" || b.k === "save" || b.k === "util" || b.k === "trade" || b.k === "audience" || b.k === "lab" || b.k === "mission") return true;
+  if (!b || b.k === "story" || b.k === "kind" || b.k === "ready" || b.k === "flash" || b.k === "cost" || b.k === "amort" || b.k === "save" || b.k === "util" || b.k === "trade" || b.k === "audience" || b.k === "lab" || b.k === "mission") return true;
   if (b.k === "pick") return T.pick === b.ans;
   if (b.k === "decide") return T.pick === 0 || T.pick === 1 || T.pick === 2 || T.pick === 3;
   if (b.k === "report") return C.REPORT.every(function (s) { return T.seen && T.seen[s[0]]; });
@@ -36,6 +36,7 @@ function view(id, api) {
   const i = Math.min(T.step || 0, ch.beats.length - 1);
   const b = ch.beats[i];
   const last = i === ch.beats.length - 1;
+  if (b.k === "kind" || b.k === "ready") return R.storyTeach(b, i, ch, api);
   if (b.k === "mission" && !T.mission) T.mission = { a: 1045, b: 1320, avail: 150, pick: 2, concern: "An unfamiliar address and an unknown collection.", how: "Verify them with the bureau and the company before paying.", why: "Saving first avoids the larger total cost. The emergency fund stays separate." };
   if (b.k === "mission") T.missionOk = Number(T.mission.a) === 1045 && Number(T.mission.b) === 1320 && Number(T.mission.avail) === 150 && T.mission.pick != null && String(T.mission.concern).trim() && String(T.mission.how).trim() && String(T.mission.why).trim();
   const ok = ready(b, T);

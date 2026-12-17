@@ -16,7 +16,7 @@ function ledger(api) {
 }
 function saveLedger(api, o) { api.S.notes["GRM books"] = JSON.stringify(o); api.save(); }
 function ready(b, T) {
-  if (!b || b.k === "story" || b.k === "skills" || b.k === "offer" || b.k === "cash" || b.k === "balance" || b.k === "even" || b.k === "thou" || b.k === "blue" || b.k === "prd" || b.k === "lab") return true;
+  if (!b || b.k === "story" || b.k === "kind" || b.k === "ready" || b.k === "skills" || b.k === "offer" || b.k === "cash" || b.k === "balance" || b.k === "even" || b.k === "thou" || b.k === "blue" || b.k === "prd" || b.k === "lab") return true;
   if (b.k === "pick") return T.pick === b.ans;
   if (b.k === "quiz") return !!T.qpass;
   if (b.k === "invoice") return T.seen && T.seen.bill && T.seen.qty && T.seen.price && T.seen.status;
@@ -30,6 +30,7 @@ function view(id, api) {
   const T = api.T;
   if (!T.seen) T.seen = {};
   const i = Math.min(T.step || 0, ch.beats.length - 1), b = ch.beats[i], last = i === ch.beats.length - 1, ok = ready(b, T);
+  if (b.k === "kind" || b.k === "ready") return R.storyTeach(b, i, ch, api);
   return {
     kicker: ch.act + " · Chapter " + String(ch.no).padStart(2, "0"),
     html: api.pic("lexi", "sm") + "<h1>" + api.esc(ch.title) + "</h1>" + htmlBeat(b, api) + '<p class="instr">' + (ok ? "Tap Next." : "Answer, then the button turns on.") + "</p>",

@@ -48,6 +48,7 @@ function view(id, api) {
   if (!T.marks) T.marks = {};
   if (!T.qaMark) T.qaMark = {};
   const i = Math.min(T.step || 0, ch.beats.length - 1), b = ch.beats[i], last = i === ch.beats.length - 1, ok = ready(b, T);
+  if (b.k === "kind" || b.k === "ready") return R.storyTeach(b, i, ch, api);
   return {
     kicker: ch.act + " · Chapter " + String(ch.no).padStart(2, "0"),
     html: api.pic("lexi", "sm") + "<h1>" + api.esc(ch.title) + "</h1>" + htmlBeat(b, api) + '<p class="instr">' + (ok ? "Tap Next." : "Answer, then the button turns on.") + "</p><p class=\"note\">Fictional offer. Not for signature. Not legal advice.</p>",
