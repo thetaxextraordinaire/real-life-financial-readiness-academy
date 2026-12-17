@@ -1,7 +1,41 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://srgubknzyucpyxirvyqj.supabase.co; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://srgubknzyucpyxirvyqj.supabase.co; base-uri 'self'; form-action 'none'">
+<script>
+(function () {
+  function cls(node) {
+    var c = node.className;
+    return (typeof c === "string" ? c : (c && c.baseVal) || "");
+  }
+  function drop(node) {
+    if (!node || node.nodeType !== 1) return;
+    var src = "";
+    try { src = node.getAttribute("src") || node.getAttribute("href") || ""; } catch (e) { src = ""; }
+    var tag = (node.tagName || "").toLowerCase();
+    var mark = tag + " " + (node.id || "") + " " + cls(node);
+    if (src.indexOf("vercel.live") !== -1 || /vercel-live-feedback|vercel-toolbar|vercel-live/i.test(mark)) {
+      if (node.parentNode) node.parentNode.removeChild(node);
+    }
+  }
+  function sweep(root) {
+    if (!root || !root.querySelectorAll) return;
+    var list = root.querySelectorAll("script,iframe,link,vercel-live-feedback,[id*='vercel-live'],[class*='vercel-live'],[data-vercel-toolbar]");
+    for (var i = 0; i < list.length; i++) drop(list[i]);
+  }
+  function boot() {
+    sweep(document);
+    if (!window.MutationObserver || !document.documentElement) return;
+    new MutationObserver(function (recs) {
+      for (var i = 0; i < recs.length; i++) {
+        var nodes = recs[i].addedNodes;
+        for (var j = 0; j < nodes.length; j++) { drop(nodes[j]); sweep(nodes[j]); }
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  boot();
+})();
+</script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0f2a3d">
 <title>Real Life Readiness Academy | Building Wealth With AI</title>
@@ -22,7 +56,7 @@
 <meta name="twitter:description" content="Practice real-life money decisions before they get expensive. 8 weekly lessons, daily challenges and LEXI the elephant.">
 <meta name="twitter:image" content="https://real-life-financial-readiness-acade.vercel.app/og-image.png">
 <link rel="preload" as="image" href="art/lexi.webp?v=5.7.0" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="css/app.css?v=5.9.19"><link rel="stylesheet" href="css/motion.css?v=5.7.0"><link rel="stylesheet" href="css/lexi-live.css?v=5.7.0"></head>
+<link rel="stylesheet" href="css/app.css?v=5.9.20"><link rel="stylesheet" href="css/motion.css?v=5.7.0"><link rel="stylesheet" href="css/lexi-live.css?v=5.7.0"></head>
 <body><div id="bgroot" aria-hidden="true"></div><div id="app"></div><div id="ghost" aria-hidden="true"></div><div id="sr-status" class="sr" role="status" aria-live="polite"></div>
 <noscript>Please turn on JavaScript to use the tryout.</noscript>
 <script src="data/core.js?v=5.9.18"></script><script src="data/stages.js?v=5.5.0"></script><script src="data/calcs.js?v=5.9.0"></script><script src="data/labs.js?v=5.5.0"></script>
@@ -38,5 +72,5 @@
 <script src="js/bridge.js?v=5.9.14"></script>
 <script src="js/dam.js?v=5.9.15"></script>
 <script src="js/architect.js?v=5.9.16"></script>
-<script src="js/app.js?v=5.9.19"></script>
+<script src="js/app.js?v=5.9.20"></script>
 <script src="js/lexi-live.js?v=5.9.18"></script></body></html>

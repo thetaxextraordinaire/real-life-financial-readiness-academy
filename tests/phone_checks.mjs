@@ -3,7 +3,7 @@ import { chromium } from "playwright-core";
 import { readFileSync } from "fs";
 const issues = [];
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-if (/vercel\.live/i.test(html)) issues.push("index.html still loads vercel.live");
+if (/src=["'][^"']*vercel\.live/i.test(html)) issues.push("index.html still loads vercel.live");
 const browser = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 const errors = [];
@@ -54,6 +54,20 @@ const price = await page.evaluate(() => /\$46|\$146|\$496|if bought alone/.test(
 if (price) issues.push("bonus title card still shows a purchase price");
 const toolbar = await page.evaluate(() => !!document.querySelector('script[src*="vercel.live"], iframe[src*="vercel.live"], [data-vercel-toolbar]'));
 if (toolbar) issues.push("vercel toolbar element is in the page");
+await page.evaluate(() => {
+  const s = document.createElement("script");
+  s.src = "https://vercel.live/_next-live/feedback/feedback.js";
+  document.body.appendChild(s);
+  const host = document.createElement("div");
+  host.id = "vercel-live-feedback";
+  document.body.appendChild(host);
+});
+await page.waitForTimeout(50);
+const stripped = await page.evaluate(() => ({
+  script: !!document.querySelector('script[src*="vercel.live"]'),
+  host: !!document.getElementById("vercel-live-feedback")
+}));
+if (stripped.script || stripped.host) issues.push("toolbar guard left a vercel.live element in the page");
 await page.setViewportSize({ width: 375, height: 667 });
 await page.evaluate(() => RLRA._go({ v: "learn" }));
 await page.waitForTimeout(200);
