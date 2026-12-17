@@ -288,6 +288,25 @@ if (!c02.river || !c02.story || !c02.label) issues.push("Chapter 02 story did no
 if (c02.hscroll) issues.push("Chapter 02 story scrolls sideways");
 if (c02.sh > c02.ch + 8) issues.push("Chapter 02 story scrolls vertically " + c02.sh + ">" + c02.ch);
 if (!c02.chapters || c02.chapters < 100) issues.push("story chapters " + c02.chapters);
-console.log(JSON.stringify({ issues, errors, leak, pay, river, pause, teach, c02 }, null, 1));
+await page.waitForTimeout(280);
+const tools = await page.evaluate(() => {
+  RLRA._go({ v: "home" });
+  const cards = [...document.querySelectorAll(".toolgrid .toolcard")];
+  const clip = cards.filter((el) => el.scrollWidth > el.clientWidth + 1 || [...el.querySelectorAll("b,span")].some((n) => n.scrollWidth > n.clientWidth + 1));
+  const labels = cards.map((el) => (el.innerText || "").replace(/\s+/g, " ").trim());
+  const hscroll = document.documentElement.scrollWidth > document.documentElement.clientWidth + 1;
+  const first = cards[0];
+  const h = first ? first.getBoundingClientRect().height : 0;
+  if (first) first.click();
+  const intro = document.body.innerText;
+  const onDocs = !!document.querySelector("[data-doc]");
+  return { n: cards.length, labels, clip: clip.length, hscroll, intro: intro.indexOf("Open documents") >= 0 && intro.indexOf("practice papers") >= 0, onDocs, h };
+});
+if (tools.n !== 4) issues.push("home toolkit cards " + tools.n);
+if (tools.clip) issues.push("toolkit card text is clipped");
+if (tools.hscroll) issues.push("home toolkit scrolls sideways");
+if (tools.h < 44) issues.push("toolkit card under 44px");
+if (!tools.intro || tools.onDocs) issues.push("toolkit opened the tool before the intro");
+console.log(JSON.stringify({ issues, errors, leak, pay, river, pause, teach, c02, tools }, null, 1));
 await browser.close();
 if (issues.length || errors.length) process.exit(1);

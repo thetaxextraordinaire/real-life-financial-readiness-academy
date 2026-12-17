@@ -819,6 +819,35 @@ const LEXI_MOODS = [
   ["Celebrating", "Look how far you have come."]
 ];
 function bindGo(root) { root.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => go(JSON.parse(b.dataset.go))); }
+const TOOLS = {
+  docs: { title: "Documents", sub: "Read practice forms from class", blurb: "Open the teaching copies of pay stubs, W-4s, and other papers from each week.", about: "These are practice papers from the lessons. You can read a form here before you use it in class.", tip: "They are pretend. Never type a real Social Security number.", go: { v: "docs" }, start: "Open documents" },
+  sim: { title: "Simulator", sub: "Try a pretend money life", blurb: "Practice Grand River choices with made-up dollars and see what changes.", about: "The simulator lets you try a made-up life on the river. The dollars are not a real account.", tip: "Change one choice at a time so you can see the current move.", go: { v: "sim" }, start: "Start simulator" },
+  own: { title: "Ownership", sub: "Check if you are ready", blurb: "Walk through what ownership asks of you before you say yes to a payment.", about: "This check helps you see if you can name the real costs of owning. It does not approve a loan.", tip: "Ready means you can name the costs, not just the monthly number.", go: { v: "own" }, start: "Open the check" },
+  yb: { title: "Yearbook", sub: "See chapters you finished", blurb: "Look at the chapters saved from episodes you have already finished.", about: "Your yearbook keeps one chapter for each episode you finish. Empty chapters stay empty until the work is done.", tip: "It is built only from what you entered. Nothing is added for you.", go: { v: "yb" }, start: "Open yearbook" },
+  gloss: { title: "Glossary", sub: "Learn one money word", blurb: "Read one money word at a time, with a plain meaning and a short example.", about: "Each card is one word, what it means, and an example. Pick a week and read slowly.", tip: "If a word is new, read the example before you move on.", go: { v: "gloss" }, start: "Open the glossary" },
+  calc: { title: "Calculators", sub: "Math that lives in class", blurb: "See the names of the math tools. They open inside the lesson that teaches them.", about: "These calculators stay with the week that introduces them. This list names them. It does not run the math by itself.", tip: "Go to that week's lesson when you want to use the numbers.", go: { v: "toolkit", id: "calc" }, start: "See the list" },
+  bonus: { title: "Bonus lessons", sub: "Optional stories after a week", blurb: "Extra lessons that open after a week. They never block graduation.", about: "Bonus lessons are optional stories. They unlock after a week, and you can skip them and still finish.", tip: "No price is shown here. A bonus is for learning, not for sale.", go: { v: "toolkit", id: "bonus" }, start: "See bonus lessons" }
+};
+function toolIcon(id) {
+  const p = {
+    docs: '<rect x="7" y="4" width="18" height="24" rx="2" fill="none" stroke="#B69A45" stroke-width="2"/><path d="M11 11h10M11 16h10M11 21h6" stroke="#111" stroke-width="1.6"/>',
+    sim: '<circle cx="16" cy="16" r="10" fill="none" stroke="#B69A45" stroke-width="2"/><path d="M16 8v8l5 3" stroke="#111" stroke-width="1.8" stroke-linecap="round"/>',
+    own: '<path d="M6 14 L16 6 L26 14 V26 H6 Z" fill="none" stroke="#B69A45" stroke-width="2"/>',
+    yb: '<path d="M7 6h14a3 3 0 013 3v17H10a3 3 0 00-3 3V6z" fill="none" stroke="#B69A45" stroke-width="2"/>',
+    gloss: '<circle cx="14" cy="14" r="7" fill="none" stroke="#B69A45" stroke-width="2"/><path d="M19 19l6 6" stroke="#111" stroke-width="2" stroke-linecap="round"/>',
+    calc: '<rect x="6" y="4" width="20" height="24" rx="2" fill="none" stroke="#B69A45" stroke-width="2"/><path d="M10 10h4M18 10h4M10 16h4M18 16h4M10 22h12" stroke="#111" stroke-width="1.6"/>',
+    bonus: '<path d="M16 5l2.5 6H25l-5 4 2 7-6-4-6 4 2-7-5-4h6.5z" fill="none" stroke="#B69A45" stroke-width="1.8"/>'
+  };
+  return '<svg class="tool-ico" viewBox="0 0 32 32" aria-hidden="true">' + (p[id] || p.docs) + "</svg>";
+}
+function toolCard(id) {
+  const t = TOOLS[id];
+  return '<button type="button" class="toolcard" data-go=\'' + JSON.stringify({ v: "tool", id: id }) + '\'>' + toolIcon(id) + "<b>" + esc(t.title) + "</b><span>" + esc(t.sub) + "</span></button>";
+}
+function toolBlurb(id) {
+  const t = TOOLS[id];
+  return '<button type="button" class="toolcard" data-go=\'' + JSON.stringify({ v: "tool", id: id }) + '\'>' + toolIcon(id) + "<b>" + esc(t.title) + "</b><span>" + esc(t.blurb) + "</span></button>";
+}
 function riverItems() {
   const items = [{ kind: "pre" }];
   R.weeks.forEach((w) => {
@@ -853,8 +882,8 @@ SCREENS.home = () => {
   return { title: "Home", env: "river", kicker: "Home", html: '<button type="button" class="lexi-hi" id="lexihi">' + pic("lexi", "sm") + "<span><b>" + esc(mood[0]) + "</b><br>" + esc(mood[1]) + "</span></button><h1>Hey, " + esc(S.name || "Captain") + "!</h1>" +
     '<div class="stats"><div class="stat"><b>' + st.streak + '</b><span>Day streak</span></div><div class="stat"><b>' + st.eps + '/8</b><span>Episodes</span></div><div class="stat"><b>' + st.days + '/56</b><span>' + st.pct + '%</span></div></div>' +
     '<section class="softcard"><b>Your next move</b><p>' + esc(ns.label) + "</p></section>" + weekCard +
-    "<h2>Grand River</h2><div class=\"map preview\">" + preview + "</div><h2>Toolkit</h2><div class=\"shortcuts\">" +
-    [["docs", "Documents"], ["sim", "Simulator"], ["own", "Ownership"], ["yb", "Yearbook"]].map(([v, label]) => '<button type="button" class="shortcut" data-go=\'' + JSON.stringify({ v: v }) + '\'>' + label + "</button>").join("") +
+    "<h2>Grand River</h2><div class=\"map preview\">" + preview + "</div><h2>Toolkit</h2><div class=\"toolgrid\">" +
+    ["docs", "sim", "own", "yb"].map(toolCard).join("") +
     "</div><div class=\"strip\"><b>" + esc(R.motto) + "</b><p>" + esc(R.mindset) + "</p></div>",
     main: { label: "Continue my journey", fn: () => go(ns.r) },
     bind: (root) => { bindGo(root); const hi = root.querySelector("#lexihi"); if (hi) hi.onclick = () => { lexiMood = (lexiMood + 1) % LEXI_MOODS.length; render(); }; } };
@@ -878,14 +907,19 @@ SCREENS.stop = (r) => {
   return { title: w.title, env: w.env, kicker: w.ep, html: "<h1>" + esc(w.title) + "</h1><p><b>" + esc(w.short) + "</b></p>" + (w.outcomes ? "<p><b>This week you will:</b></p><ul class=\"outs\">" + outcomeList(w) + "</ul>" : "") + dayButtons(w.n),
     main: { label: open ? (done ? "Replay this episode" : "Start this episode") : "Locked", disabled: !open, fn: () => go({ v: "wk", n: w.n, i: done ? 0 : (wk(w.n).i || 0) }) }, bind: bindGo };
 };
+SCREENS.tool = (r) => {
+  const t = TOOLS[r.id] || TOOLS.docs;
+  return { title: t.title, env: "river", kicker: "Toolkit", fit: true, html: toolIcon(r.id) + "<h1>" + esc(t.title) + "</h1><p>" + esc(t.about) + "</p>" + say("LEXI", "\"" + esc(t.tip) + "\""),
+    main: { label: t.start, fn: () => go(t.go) } };
+};
 SCREENS.toolkit = (r) => {
-  const cats = [["docs", "Documents", "Weeks 1–8 library"], ["calc", "Calculators", "Practice math"], ["sim", "Simulators", "Grand River life"], ["own", "Ownership", "Ready check"], ["gloss", "Glossary", "One word at a time"], ["bonus", "Bonus lessons", "Optional episodes"]];
+  const cats = ["docs", "calc", "sim", "own", "gloss", "bonus"];
   if (r.id === "calc") {
     const names = Object.keys(R.calcs || {}).map((id) => '<article class="learn"><b>' + esc(R.calcs[id].title) + "</b><span>Opens inside the week that teaches it.</span></article>");
     return { title: "Calculators", env: "nav", kicker: "Toolkit", html: "<h1>Calculators</h1><p>These stay with the lesson that introduces them. No prices on this list.</p>" + names.join(""), main: { label: "Back to Toolkit", fn: () => go({ v: "toolkit" }) } };
   }
   if (r.id === "bonus") return { title: "Bonus lessons", env: "river", kicker: "Toolkit", html: "<h1>Bonus lessons</h1><p>They also sit on the river, after the week that unlocks them.</p>" + R.bonuses.map((b) => '<button type="button" class="learn" data-go=\'' + JSON.stringify({ v: "stop", kind: "bonus", id: b.id }) + "'><b>" + esc(b.title) + "</b><span>" + esc(b.topic) + "</span></button>").join(""), main: { label: "Back to Toolkit", fn: () => go({ v: "toolkit" }) }, bind: bindGo };
-  if (!r.id) return { title: "Toolkit", env: "river", kicker: "Toolkit", html: "<h1>Toolkit</h1><p>Tools for learning. Prices stay off this list.</p><div class=\"shortcuts two\">" + cats.map(([id, name, note]) => '<button type="button" class="shortcut" data-go=\'' + JSON.stringify(id === "docs" || id === "sim" || id === "own" || id === "gloss" ? { v: id } : { v: "toolkit", id: id }) + "'><b>" + name + "</b><small>" + note + "</small></button>").join("") + "</div>", main: { label: "Back to Home", fn: () => go({ v: "home" }) }, bind: bindGo };
+  if (!r.id) return { title: "Toolkit", env: "river", kicker: "Toolkit", html: "<h1>Toolkit</h1><p>Each card says what the tool does. Tap one to read a short intro before it opens.</p><div class=\"toolgrid\">" + cats.map(toolBlurb).join("") + "</div>", main: { label: "Back to Home", fn: () => go({ v: "home" }) }, bind: bindGo };
   return SCREENS.home({});
 };
 SCREENS.gps = (r) => {
