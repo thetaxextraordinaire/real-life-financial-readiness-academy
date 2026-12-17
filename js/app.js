@@ -117,6 +117,7 @@ function syncSheetLock() {
   }
 }
 function renderUnsafe() {
+  closeAnsCalc();
   clearHoistedSheets();
   document.documentElement.classList.toggle("large", !!S.large);
   document.documentElement.classList.toggle("rm", !!S.rm);
@@ -171,6 +172,7 @@ function renderUnsafe() {
   const mb = document.getElementById("mainBtn"); if (mb && sc.main) mb.onclick = () => { if (tapOk()) sc.main.fn(); };
   app.querySelectorAll("[data-link]").forEach((b) => b.onclick = () => { if (tapOk()) sc.links[+b.dataset.link].fn(); });
   if (sc.bind) sc.bind(app);
+  mountAnswerCalcs(app);
   if (sc.tools) bindPayTools(app);
   hoistSheets();
   fitPay(document);
@@ -270,7 +272,7 @@ SCREENS.qa = (r) => {
   const set = (v) => { P.ans[q.id] = v; save(); };
   const last = r.i === 11, nextR = r.ret || last ? { v: "qreview", ph } : { v: "qa", ph, i: r.i + 1 };
   let body = "";
-  if (q.type === "num") body = numInput("qn", a === "unsure" ? "" : a, "Your answer ($)") + '<button class="link" id="calcT">' + (T.calc ? "Hide calculator" : "Open calculator") + "</button>" + (T.calc ? calcPad() : "");
+  if (q.type === "num") body = numInput("qn", a === "unsure" ? "" : a, "Your answer ($)");
   else if (q.type === "one") body = opts(q.opts.map(esc), a);
   else if (q.type === "many") body = opts(q.opts.map(esc), a || [], true);
   else if (q.type === "order") { const o = Array.isArray(a) ? a : []; body = '<div class="opts">' + q.opts.map((t, j) => '<button class="opt" data-opt="' + j + '" aria-pressed="' + o.includes(j) + '">' + (o.includes(j) ? '<span class="n">' + (o.indexOf(j) + 1) + "</span>" : "") + esc(t) + "</button>").join("") + "</div>"; }
@@ -279,24 +281,41 @@ SCREENS.qa = (r) => {
   return { title: ph === "pre" ? "Pre-Game · Navigation Station" : "Graduation · Navigation Station", env: "nav", kicker: "Question " + (r.i + 1) + " of 12", html: "<h1>" + esc(q.q) + "</h1>" + body + '<p class="instr">' + (q.type === "order" ? "Tap the steps in order." : q.type === "many" ? "Tap all that apply." : "Answer on your own.") + "</p><p class=\"note\">" + R.lexi.quiet + "</p>",
     main: { label: last && !r.ret ? "Review my answers" : r.ret ? "Back to review" : "Next", disabled: !answered(a), fn: () => go(nextR) }, links,
     bind: (root) => {
-      if (q.type === "num") { const el = root.querySelector("#qn"); el.oninput = () => { set(el.value.trim()); enableMain(!!el.value.trim()); }; root.querySelector("#calcT").onclick = () => { T.calc = !T.calc; render(); }; bindPad(root); }
+      if (q.type === "num") { const el = root.querySelector("#qn"); el.oninput = () => { set(el.value.trim()); enableMain(!!el.value.trim()); }; }
       onOpt(root, (j) => { if (q.type === "one") set(j); else if (q.type === "many") { const x = Array.isArray(a) ? a.slice() : []; const p = x.indexOf(j); if (p >= 0) x.splice(p, 1); else x.push(j); set(x); } else { const x = Array.isArray(a) ? a.slice() : []; if (!x.includes(j)) x.push(j); set(x); } render(); });
     } };
 };
 function calcPad() {
-  const keys = [["7", "Seven"], ["8", "Eight"], ["9", "Nine"], ["÷", "Divide"], ["4", "Four"], ["5", "Five"], ["6", "Six"], ["×", "Multiply"], ["1", "One"], ["2", "Two"], ["3", "Three"], ["−", "Subtract"], ["0", "Zero"], [".", "Decimal point"], ["C", "Clear"], ["+", "Add"], ["=", "Equals"]];
-  return '<div class="calcbox"><div class="txt" id="cdisp" aria-live="polite" style="min-height:44px;font-weight:800">' + esc(T.cexp || "0") + '</div><div class="calcpad">' + keys.map(([k, lab]) => '<button type="button" data-k="' + k + '" aria-label="' + lab + '">' + k + "</button>").join("") + "</div></div>";
+  const keys = [["7", "Seven"], ["8", "Eight"], ["9", "Nine"], ["÷", "Divide"], ["4", "Four"], ["5", "Five"], ["6", "Six"], ["×", "Multiply"], ["1", "One"], ["2", "Two"], ["3", "Three"], ["−", "Subtract"], ["0", "Zero"], [".", "Decimal point"], ["bs", "Backspace"], ["+", "Add"], ["C", "Clear"], ["=", "Equals"]];
+  return '<div class="calcbox"><div class="txt" id="cdisp" aria-live="polite">' + esc(T.cexp || "0") + '</div><p class="calc-err" id="cerr">' + (T.cerr || "") + '</p><div class="calcpad">' + keys.map(([k, lab]) => '<button type="button" data-k="' + k + '" aria-label="' + lab + '">' + (k === "bs" ? "⌫" : k) + "</button>").join("") + "</div></div>";
 }
 /* Small arithmetic parser (no eval): numbers, + − × ÷, left to right with × ÷ first */
 function calcEval(e) {
   const toks = String(e).match(/\d+\.?\d*|\.\d+|[+−×÷-]/g); if (!toks || toks.join("") !== String(e).replace(/\s/g, "")) return null;
   const out = [], ops = [], prec = { "+": 1, "−": 1, "-": 1, "×": 2, "÷": 2 };
-  const apply = () => { const o = ops.pop(), b = out.pop(), a = out.pop(); if (a == null || b == null) throw 0; out.push(o === "+" ? a + b : o === "×" ? a * b : o === "÷" ? a / b : a - b); };
+  const apply = () => { const o = ops.pop(), b = out.pop(), a = out.pop(); if (a == null || b == null) throw 0; if (o === "÷" && b === 0) throw "zero"; out.push(o === "+" ? a + b : o === "×" ? a * b : o === "÷" ? a / b : a - b); };
   try { toks.forEach((t, i) => { if (prec[t]) { if (i === 0 || prec[toks[i - 1]]) { if (t === "−" || t === "-") { out.push(0); ops.push("-"); return; } throw 0; } while (ops.length && prec[ops[ops.length - 1]] >= prec[t]) apply(); ops.push(t); } else out.push(parseFloat(t)); }); while (ops.length) apply(); }
-  catch (x) { return null; }
+  catch (x) { return x === "zero" ? { error: "zero" } : null; }
   return out.length === 1 && Number.isFinite(out[0]) ? out[0] : null;
 }
-function bindPad(root) { root.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => { const k = b.dataset.k; let e = T.cexp || ""; if (k === "C") e = ""; else if (k === "=") { const v = calcEval(e); e = v == null ? "" : String(Math.round(v * 100) / 100); } else e += k; T.cexp = e; root.querySelector("#cdisp").textContent = e || "0"; }); }
+function calcShown(v) {
+  if (v && v.error === "zero") return { err: "You can't divide by zero." };
+  if (v == null || typeof v !== "number" || !Number.isFinite(v)) return { err: "Check the math." };
+  return { text: String(Math.round(v * 100) / 100) };
+}
+function bindPad(root) { root.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => { const k = b.dataset.k; pressCalcKey(k); const d = root.querySelector("#cdisp"); if (d) d.textContent = T.cexp || "0"; const err = root.querySelector("#cerr"); if (err) err.textContent = T.cerr || ""; }); }
+function pressCalcKey(k) {
+  let e = T.cexp || "";
+  T.cerr = "";
+  if (k === "C") e = "";
+  else if (k === "bs") e = e.slice(0, -1);
+  else if (k === "=") {
+    const shown = calcShown(calcEval(e));
+    if (shown.err) T.cerr = shown.err;
+    else e = shown.text;
+  } else e += k;
+  T.cexp = e;
+}
 SCREENS.qreview = (r) => {
   if (S[r.ph].done) return frozen(r.ph);
   const P = S[r.ph];
@@ -577,7 +596,7 @@ function bindPayTools(root) {
     e.preventDefault();
     if (k === "bs") T.cexp = String(T.cexp || "").slice(0, -1);
     else if (k === "C") T.cexp = "";
-    else if (k === "=") { const v = calcEval(T.cexp || ""); T.cexp = v == null ? "" : String(Math.round(v * 100) / 100); }
+    else if (k === "=") { const shown = calcShown(calcEval(T.cexp || "")); T.cerr = shown.err || ""; T.cexp = shown.text || T.cexp; }
     else T.cexp = (T.cexp || "") + k;
     const d = root.querySelector("#cdisp"); if (d) d.textContent = T.cexp || "0";
   };
@@ -609,7 +628,7 @@ function bindAids(root) {
       if (k === "bs") { T.cexp = String(T.cexp || "").slice(0, -1); }
       else if (k === "esc") { T.calc = 0; render(); return; }
       else if (k === "C") T.cexp = "";
-      else if (k === "=") { const v = calcEval(T.cexp || ""); T.cexp = v == null ? "" : String(Math.round(v * 100) / 100); }
+      else if (k === "=") { const shown = calcShown(calcEval(T.cexp || "")); T.cerr = shown.err || ""; T.cexp = shown.text || T.cexp; }
       else T.cexp = (T.cexp || "") + k;
       const d = root.querySelector("#cdisp"); if (d) d.textContent = T.cexp || "0";
     };
@@ -1537,6 +1556,67 @@ const wake = () => { if (S.sound && !R.audio.isOn()) R.audio.start(); };
 document.addEventListener("click", wake); document.addEventListener("keydown", wake);
 if (S.route && !["intro", "home", "resume", "disc"].includes(S.route.v) && S.name) { S.resumeTo = S.route; S.route = { v: "resume" }; }
 R._T = () => T; R._buildWeek = buildWeek; R._expandList = expandList; R._certGaps = certGaps; /* test hooks (read-only; see CODE_REVIEW M-13) */
+let calcTarget = "";
+function paintAnsCalc() {
+  const d = document.getElementById("ansDisp"), err = document.getElementById("ansErr");
+  if (d) d.textContent = T.cexp || "0";
+  if (err) err.textContent = T.cerr || "";
+}
+function closeAnsCalc() {
+  const sheet = document.getElementById("ans-calc");
+  if (sheet) sheet.hidden = true;
+  document.body.classList.remove("ans-on");
+  calcTarget = "";
+}
+function ensureAnsCalc() {
+  let sheet = document.getElementById("ans-calc");
+  if (sheet) return sheet;
+  sheet = document.createElement("div");
+  sheet.id = "ans-calc";
+  sheet.className = "ans-calc";
+  sheet.hidden = true;
+  sheet.setAttribute("role", "dialog");
+  sheet.setAttribute("aria-modal", "true");
+  sheet.setAttribute("aria-labelledby", "ansCalcTitle");
+  const keys = [["7", "7"], ["8", "8"], ["9", "9"], ["÷", "Divide"], ["4", "4"], ["5", "5"], ["6", "6"], ["×", "Multiply"], ["1", "1"], ["2", "2"], ["3", "3"], ["−", "Subtract"], ["0", "0"], [".", "Decimal point"], ["bs", "Backspace"], ["+", "Add"]];
+  sheet.innerHTML = '<div class="ans-bar"><h2 id="ansCalcTitle">Calculator</h2><button type="button" id="ansCalcClose">Close</button></div><p class="ans-help">Work out the number. Then tap Use this answer.</p><div class="ans-disp" id="ansDisp" aria-live="polite">0</div><p class="calc-err" id="ansErr"></p><div class="calcpad">' + keys.map(([k, lab]) => '<button type="button" data-ak="' + k + '" aria-label="' + lab + '">' + (k === "bs" ? "⌫" : k) + "</button>").join("") + '<button type="button" class="wide" data-ak="C" aria-label="Clear">Clear</button><button type="button" class="wide eq" data-ak="=" aria-label="Equals">=</button></div><button type="button" id="ansUse">Use this answer</button>';
+  document.body.appendChild(sheet);
+  sheet.querySelector("#ansCalcClose").onclick = closeAnsCalc;
+  sheet.querySelector("#ansUse").onclick = () => {
+    const shown = calcShown(calcEval(T.cexp || ""));
+    if (shown.err || !shown.text) { T.cerr = shown.err || "Check the math."; paintAnsCalc(); return; }
+    const input = document.getElementById(calcTarget);
+    if (input) { input.value = shown.text; input.dispatchEvent(new Event("input", { bubbles: true })); }
+    closeAnsCalc();
+  };
+  sheet.querySelectorAll("[data-ak]").forEach((b) => b.onclick = () => { pressCalcKey(b.dataset.ak); paintAnsCalc(); });
+  return sheet;
+}
+function openAnsCalc(id) {
+  calcTarget = id;
+  T.cexp = "";
+  T.cerr = "";
+  const sheet = ensureAnsCalc();
+  sheet.hidden = false;
+  document.body.classList.add("ans-on");
+  paintAnsCalc();
+  const close = document.getElementById("ansCalcClose");
+  if (close) close.focus();
+}
+function mountAnswerCalcs(root) {
+  if (!root) return;
+  root.querySelectorAll('input[inputmode="decimal"]').forEach((input) => {
+    if (!input.id || input.closest("#ans-calc, .calc-sheet, .tool-sheet, .sheet")) return;
+    if (input.nextElementSibling && input.nextElementSibling.classList.contains("calc-open")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "calc-open";
+    btn.setAttribute("aria-label", "Calculator");
+    btn.innerHTML = ICON_CALC + "<span>Calculator</span>";
+    btn.onclick = () => openAnsCalc(input.id);
+    input.insertAdjacentElement("afterend", btn);
+  });
+}
 window.RLRA_render = () => render();
 window.RLRA_applyState = (state) => { S = ST.normalize(state); save(); curKey = ""; render(); };
 if (window.RLRA_ACCOUNT_PENDING && window.RLRA_ACCOUNT_PENDING !== true) window.RLRA_applyState(window.RLRA_ACCOUNT_PENDING);

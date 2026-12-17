@@ -140,8 +140,23 @@ table.t th{background:var(--gold);color:#000}
 .sandbox{border:3px solid #111;border-radius:22px;padding:12px;background:#fff;max-width:330px;margin:8px auto}
 .calm{width:110px;height:110px;border-radius:50%;background:radial-gradient(#cfe9f2,#7fc4d8);margin:12px auto;animation:breathe 8s ease-in-out infinite}
 @keyframes breathe{0%,100%{transform:scale(.8)}50%{transform:scale(1.1)}}
-.calcpad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
-.calcpad button{min-height:44px;border:1px solid #bbb;border-radius:10px;background:#fff;font-weight:700;cursor:pointer}
+.calcpad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.calcpad button{min-height:48px;border:1px solid #111;border-radius:12px;background:#fff;color:#111;font-weight:800;font-size:18px;cursor:pointer}
+.calcpad .wide{grid-column:span 2}
+.calcpad .eq{background:#B69A45}
+.calc-err{min-height:1.2em;margin:4px 0;color:#8a1c1c;font-size:14px;font-weight:700}
+.calc-open{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:8px;border:2px solid #111;border-radius:14px;background:#fff;color:#111;font-weight:800;font-size:16px}
+.calc-open svg{width:22px;height:22px;flex:none}
+body.ans-on{overflow:hidden}
+.ans-calc{position:fixed;z-index:70;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:#fff;color:#111;border-radius:18px 18px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.28);padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+.ans-calc[hidden]{display:none}
+.ans-bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ans-bar h2{margin:0;font-size:18px}
+.ans-bar button,#ansUse{min-height:44px;border-radius:12px;font-weight:800;font-size:16px}
+.ans-bar button{border:2px solid #111;background:#fff;padding:8px 14px}
+#ansUse{display:block;width:100%;margin-top:8px;border:0;background:#111;color:#fff}
+.ans-help{margin:6px 0;font-size:14px}
+.ans-disp{min-height:48px;border:2px solid #111;border-radius:12px;padding:8px 12px;font-size:22px;font-weight:800;background:#fff}
 .calcbox{border:1px solid #ccc;border-radius:12px;padding:8px;margin-top:10px}
 .homegrid{display:grid;gap:8px;margin-top:10px}
 .small{font-size:.85rem}
