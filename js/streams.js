@@ -306,7 +306,10 @@ function screen(kind, api) {
   return own(api);
 }
 function docArticle(title, sub, note) {
-  return '<article class="phone-doc"><header class="phone-doc-h"><b>' + title + "</b><span>" + sub + "</span></header><p class=\"phone-note\">" + note + "</p></article>";
+  const rows = String(note).split(/\s*·\s*/).filter(Boolean).map(function (bit) {
+    return '<p class="phone-line static"><span>' + bit + "</span></p>";
+  }).join("");
+  return '<article class="phone-doc"><header class="phone-doc-h"><b>' + title + "</b><span>" + sub + "</span></header>" + rows + "</article>";
 }
 function docs(api) {
   const b = S3.books(ledger(api));

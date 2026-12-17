@@ -21,6 +21,13 @@
   ],
   "headers": [
     {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "x-vercel-skip-toolbar", "value": "1" },
+        { "key": "x-vercel-enable-toolbar", "value": "false" }
+      ]
+    },
+    {
       "source": "/api/(.*)",
       "headers": [
         {

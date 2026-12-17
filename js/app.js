@@ -132,7 +132,7 @@ function renderUnsafe() {
   let h = header(sc.title);
   if (sc.raw) { h += sc.raw; }
   else {
-    h += '<main class="stage' + (sc.letterbox ? " letterbox" : "") + (sc.dark ? " dark" : "") + '" data-env="' + esc(sc.env || "river") + '">' + noticeHtml(key);
+    h += '<main class="stage' + (sc.fit ? " fit" : "") + (sc.letterbox ? " letterbox" : "") + (sc.dark ? " dark" : "") + '" data-env="' + esc(sc.env || "river") + '">' + noticeHtml(key);
     if (sc.titlecard) h += sc.titlecard;
     if (sc.html != null) {
       h += '<section class="card' + (changed ? " enter" : "") + '">' + (sc.kicker ? '<span class="kicker">' + esc(sc.kicker) + "</span>" : "") + (sc.tools ? payToolsHtml(sc.tools) : "") + sc.html;
@@ -142,7 +142,7 @@ function renderUnsafe() {
     }
     h += "</main>";
   }
-  if (!sc.raw) h += '<footer class="foot">Educational purposes only. Not legal, tax, financial, insurance or investment advice. <button class="flink" data-top="about">About and disclaimer</button></footer>';
+  if (!sc.raw && !sc.fit) h += '<footer class="foot">Educational purposes only. Not legal, tax, financial, insurance or investment advice. <button class="flink" data-top="about">About and disclaimer</button></footer>';
   h += tabBar() + profilePanel();
   app.innerHTML = h;
   const eo = Object.assign({}, sc.envOpts || {}); if (sc.mood && !eo.mood) eo.mood = sc.mood;
@@ -233,8 +233,11 @@ SCREENS.pg = (r) => {
   if (k === "age") return Object.assign(base, { env: "river", html: "<h1>Choose your life stage</h1><p>It can be your age now, or an age you want to get ready for. Every story will change to fit it.</p>" + '<div class="ages" role="group" aria-label="Life stages">' + R.ages.map((a) => '<button data-age="' + a + '" aria-pressed="' + (S.age === a) + '" aria-label="Ages ' + ageL(a) + '">' + ageL(a) + "</button>").join("") + "</div>" + (S.age ? '<p class="res"><b>Ages ' + ageL(S.age) + ": " + esc(R.stageTitles[S.age]) + "</b><br>" + esc(group().name) + " stage" + (S.age >= 63 ? ". Tip: open Profile for larger text." : "") + "</p>" : "") + '<p class="instr">Pick the age you want to practice.</p>',
     main: { label: "Use this life stage", disabled: !S.age, fn: nextPg(i) }, bind: (root) => root.querySelectorAll("[data-age]").forEach((b) => b.onclick = () => { S.age = +b.dataset.age; save(); render(); }) });
   if (k === "crew") return Object.assign(base, { env: "river", html: pic("lexi", "lg") + "<h1>Same river. Different decisions.</h1>" + say("LEXI", "\"This is Design. He's an owl who designs his own reality. This is Legacy. She's a key who unlocks what's next. Same river. Different decisions. Different destinations.\"") + '<p class="instr">Meet the crew at the river\'s edge.</p>', main: { label: "Nice to meet you", fn: nextPg(i) } });
-  if (k === "where") return Object.assign(base, { env: "gold", envOpts: { gold: true }, html: "<h1>What you'll learn</h1><p>Eight weeks. Each card is one idea.</p>" + learnCards(false) +
-    '<div class="res"><b>At the end of the river you carry out:</b><br>Your Financial GPS · a 30-day project · an app you built · your growth report · your certificate</div><p class="instr">Look at the eight weeks.</p>', main: { label: "Why does it matter?", fn: nextPg(i) } });
+  if (k === "where") {
+    const n = Math.min(T.ov || 0, 7), row = (R.overview || [])[n], last = n === 7;
+    return Object.assign(base, { env: "gold", envOpts: { gold: true }, fit: true, html: overviewSlide(row, n), main: { label: last ? "Why does it matter?" : "Next", fn: () => { if (last) { T.ov = 0; nextPg(i)(); } else { T.ov = n + 1; render(); } } },
+      links: [{ label: "Back", fn: () => { if (n === 0) go({ v: "pg", i: i - 1 }); else { T.ov = n - 1; render(); } } }, { label: "Skip to start", fn: () => { T.ov = 0; nextPg(i)(); } }] });
+  }
   const chipScreen = (h, p, list, field, btn, env) => Object.assign(base, { env, html: pic("lexi", "sm") + "<h1>" + h + "</h1><p>" + p + "</p>" + chips(list, S[field]) + '<p class="instr">Tap one or more.</p>', main: { label: btn, disabled: !S[field].length, fn: nextPg(i) },
     bind: (root) => root.querySelectorAll("[data-chip]").forEach((b) => b.onclick = () => { toggleIn(S[field], b.dataset.chip); save(); render(); }) });
   if (k === "why") return chipScreen("Why are you going?", "Your why is the reason you keep going when the water gets rough. What matters most?", WHY, "why", "Next", "river");
@@ -439,40 +442,28 @@ function payStubHtml(step, model) {
   const income = '<table class="earn"><caption>Income</caption><thead><tr><th scope="col">Earnings</th><th scope="col">Rate</th><th scope="col">Hours</th><th scope="col">Current</th><th scope="col" class="ytd ' + mark("ytd") + '" data-ps="ytd">YTD</th></tr></thead><tbody>' + incRows + '<tr class="' + mark("gross") + '" data-ps="gross"><th scope="row">Gross pay</th><td></td><td></td><td>' + cell("gross", gross) + '</td><td class="ytd">' + cell("gross", gross) + "</td></tr></tbody></table>";
   const deductions = '<table class="ded"><caption>Deductions</caption><thead><tr><th scope="col">Deduction</th><th scope="col">Current</th><th scope="col" class="ytd">YTD</th></tr></thead><tbody>' + dedRows.map((r) => '<tr class="' + mark(r[0]) + '" data-ps="' + r[0] + '"><th scope="row">' + esc(r[1]) + "</th><td>" + cell(r[0], r[2]) + '</td><td class="ytd">' + cell(r[0], r[2]) + "</td></tr>").join("") + '<tr class="' + mark("ded") + '" data-ps="ded"><th scope="row">Total deductions</th><td>' + dedShow + '</td><td class="ytd">' + dedShow + "</td></tr></tbody></table>";
   const summary = '<div class="sumbar" role="group" aria-label="Pay summary"><span class="' + mark("gross") + '" data-ps="gross"><small>Gross pay</small><b>' + cell("gross", gross) + '</b></span><span data-ps="ded"><small>Total deductions</small><b>' + dedShow + '</b></span><span class="' + mark("net") + '" data-ps="net"><small>Net pay</small><b>' + netShow + "</b></span></div>";
-  return '<div class="pay-fit"><button type="button" class="pay-zoom" aria-pressed="false">Zoom in</button><div class="pay-view"><article class="paycheck ps' + (spot ? " is-spot" : "") + (m.tap ? " can-tap" : "") + '" data-spot="' + esc(on) + '" aria-label="Design paycheck and earnings statement">' + check + '<section class="stmt" aria-label="Earnings statement"><h2 class="stmt-title">Earnings statement</h2>' + head + '<div class="stmt-cols">' + income + deductions + "</div>" + summary + "</section></article></div></div>";
+  const line = (id, label, value) => '<button type="button" class="phone-line' + mark(id) + '" data-ps="' + id + '"><span>' + esc(label) + "</span><b>" + esc(value) + "</b></button>";
+  const read = '<article class="paycheck phone-read' + (spot ? " is-spot" : "") + (m.tap ? " can-tap" : "") + '" data-spot="' + esc(on) + '" aria-label="Design paycheck and earnings statement"><header class="phone-doc-h"><b>Big Box Store</b><span>Design · Mar 1–Mar 14 · Pay date Mar 20, 2026</span></header>' +
+    "<h2>Earnings</h2>" + (m.noRate ? "" : line("rate", "Regular · " + Number(hours).toFixed(2) + " hours", money2(rate) + " / hour")) + line("gross", "Gross pay", cell("gross", gross)) + line("ytd", "Year to date gross", cell("gross", gross)) + line("period", "Pay period", "Mar 1–Mar 14") +
+    "<h2>Taxes and deductions</h2>" + dedRows.map((r) => line(r[0], r[1], cell(r[0], r[2]))).join("") + line("ded", "Total deductions", dedShow) +
+    "<h2>Net pay</h2>" + line("net", "Net pay", netShow) + "</article>";
+  const wide = '<article class="paycheck-full" aria-hidden="true">' + check + '<section class="stmt" aria-label="Earnings statement"><h2 class="stmt-title">Earnings statement</h2>' + head + '<div class="stmt-cols">' + income + deductions + "</div>" + summary + "</section></article>";
+  return docShell(read, wide, "See the full form");
+}
+function docShell(read, wide, label) {
+  return '<div class="doc-shell">' + read + '<button type="button" class="pay-zoom" aria-pressed="false">' + esc(label || "See the full form") + '</button><div class="pay-full" hidden>' + wide + "</div></div>";
 }
 function fitPay(root) {
-  root.querySelectorAll(".pay-fit").forEach((fit) => {
-    const view = fit.querySelector(".pay-view"), card = fit.querySelector(".paycheck, .docsheet"), btn = fit.querySelector(".pay-zoom");
-    if (!view || !card) return;
-    const apply = (zoom) => {
-      card.style.transform = "none";
-      card.style.marginRight = "";
-      const natural = card.offsetWidth || 720;
-      const avail = view.clientWidth || natural;
-      const scale = zoom ? 1 : Math.min(1, avail / natural);
-      card.style.transformOrigin = "top left";
-      card.style.transform = scale === 1 ? "none" : "scale(" + scale + ")";
-      card.style.marginRight = scale === 1 ? "" : (-(natural * (1 - scale))) + "px";
-      view.style.height = scale === 1 ? "auto" : Math.ceil((card.offsetHeight || card.scrollHeight) * scale) + "px";
-      view.style.overflow = "visible";
-      if (btn) { btn.textContent = zoom ? "Fit to screen" : "Zoom in"; btn.setAttribute("aria-pressed", zoom ? "true" : "false"); btn.setAttribute("aria-label", zoom ? "Fit the document to the screen" : "Zoom the document"); }
-      fit.dataset.zoom = zoom ? "1" : "0";
+  root.querySelectorAll(".doc-shell").forEach((shell) => {
+    const btn = shell.querySelector(".pay-zoom"), full = shell.querySelector(".pay-full");
+    if (!btn || !full || btn.dataset.bound) return;
+    btn.dataset.bound = "1";
+    btn.onclick = () => {
+      const open = full.hidden;
+      full.hidden = !open;
+      btn.textContent = open ? "See the readable form" : "See the full form";
+      btn.setAttribute("aria-pressed", open ? "true" : "false");
     };
-    fit._apply = apply;
-    apply(fit.dataset.zoom === "1");
-    if (!view.clientWidth) requestAnimationFrame(() => apply(fit.dataset.zoom === "1"));
-    if (btn && !btn.dataset.bound) { btn.dataset.bound = "1"; btn.onclick = () => apply(fit.dataset.zoom !== "1"); }
-    if (!window.__payRefit) {
-      window.__payRefit = () => document.querySelectorAll(".pay-fit").forEach((el) => { if (el._apply) el._apply(el.dataset.zoom === "1"); });
-      window.addEventListener("resize", window.__payRefit);
-    }
-    if (!view.dataset.pinch) {
-      view.dataset.pinch = "1";
-      let start = 0;
-      view.addEventListener("touchstart", (e) => { if (e.touches.length === 2) start = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }, { passive: true });
-      view.addEventListener("touchend", () => { if (start > 40) apply(true); start = 0; });
-    }
   });
 }
 function linkTerms(s) {
@@ -792,14 +783,12 @@ function dayButtons(n) {
 function outcomeList(w) {
   return (w.outcomes || []).map((o) => "<li>" + esc(o) + "</li>").join("");
 }
-function learnCards(tappable) {
-  return (R.overview || []).map((row) => {
-    const done = wk(row.n).done, open = weekOpen(row.n);
-    const state = done ? "Done" : open ? "Now" : "Locked";
-    const body = "<b>" + row.n + " · " + esc(row.short) + "</b><span>" + esc(row.title) + "</span><ul>" + row.outcomes.map((o) => "<li>" + esc(o) + "</li>").join("") + "</ul><small>" + state + "</small>";
-    if (!tappable) return '<article class="learn">' + body + "</article>";
-    return '<button type="button" class="learn" data-go=\'' + JSON.stringify({ v: "stop", n: row.n }) + '\'>' + body + "</button>";
-  }).join("");
+function overviewSlide(row, n) {
+  if (!row) return "<p>Eight weeks are loading.</p>";
+  const done = wk(row.n).done, open = weekOpen(row.n);
+  const state = done ? "Done" : open ? "Now" : "Locked";
+  const dots = (R.overview || []).map((_, j) => '<i class="' + (j === n ? "on" : "") + '"></i>').join("");
+  return '<article class="ovcard"><p class="ovnum">' + (n + 1) + " of 8</p><h1>" + esc(row.short) + "</h1><p class=\"ovtitle\">" + esc(row.title) + "</p><ul class=\"outs\">" + row.outcomes.map((o) => "<li>" + esc(o) + "</li>").join("") + "</ul><p>" + state + '</p><div class="ovdots" aria-hidden="true">' + dots + "</div></article>";
 }
 let lexiMood = 0;
 const LEXI_MOODS = [
@@ -852,8 +841,12 @@ SCREENS.home = () => {
 };
 SCREENS.journey = () => ({ title: "Journey", env: "river", kicker: "Journey", html: "<h1>Your river</h1><p>Short names on the path. Tap a stop for the full title.</p><div class=\"map river\">" + riverItems().map(riverButton).join("") + "</div><h2>All 56 days</h2>" + R.weeks.map((w) => "<h2>" + esc(w.short) + "</h2>" + dayButtons(w.n)).join(""),
   main: { label: "What you'll learn", fn: () => go({ v: "learn" }) }, bind: bindGo });
-SCREENS.learn = () => ({ title: "What you'll learn", env: "river", kicker: "Eight weeks", html: "<h1>What you'll learn</h1><p>One week. Three things you will be able to do.</p>" + learnCards(true),
-  main: { label: "Back to Journey", fn: () => go({ v: "journey" }) }, bind: bindGo });
+SCREENS.learn = () => {
+  const n = Math.min(T.ov || 0, 7), row = (R.overview || [])[n], last = n === 7;
+  return { title: "What you'll learn", env: "river", kicker: "Eight weeks", fit: true, html: overviewSlide(row, n),
+    main: { label: last ? "Back to Journey" : "Next", fn: () => { if (last) { T.ov = 0; go({ v: "journey" }); } else { T.ov = n + 1; render(); } } },
+    links: [{ label: "Back", fn: () => { if (n === 0) go({ v: "journey" }); else { T.ov = n - 1; render(); } } }, { label: "Skip to start", fn: () => { T.ov = 0; go({ v: "journey" }); } }] };
+};
 SCREENS.stop = (r) => {
   if (r.kind === "pre") return { title: "Pre-Game", env: "river", kicker: "Start", html: "<h1>" + esc(R.titles.pregame) + "</h1><p>" + (S.preDone ? "You finished the Pre-Game." : "This is where you begin.") + "</p>", main: { label: S.preDone ? "Review the Pre-Game" : "Start the Pre-Game", fn: () => go(S.preDone ? { v: "pg", i: 0 } : nextStep().r) } };
   if (r.kind === "grad") { const open = finOpen(); return { title: "Graduation", env: "gold", kicker: "Graduation", html: "<h1>" + esc(R.titles.grad) + "</h1><p>" + (open ? "Same 12 questions. Then your growth report." : "Finish Episode 008 first.") + "</p>", main: { label: open ? "Open Graduation" : "Locked", disabled: !open, fn: () => go({ v: "fin", i: 0 }) } }; }
@@ -1283,7 +1276,7 @@ SCREENS.bonus = (r) => {
   const b = R.bonuses.find((x) => x.id === r.id), scenes = expandList(b.scenes), i = r.i || 0, n = scenes.length, nx = () => go({ v: "bonus", id: b.id, i: i + 1 }), ttl = b.num + " · " + b.title;
   if (i >= n) return { title: ttl, env: "gold", envOpts: { gold: true }, kicker: b.num + " · Complete", html: keySvg() + "<h1>" + esc(b.deliverable) + "</h1><p>Bonus complete. It's in your Yearbook (Volume II). Bonuses are optional and never block graduation.</p><p class=\"motto\">" + esc(R.motto) + "</p>", main: { label: "Back to Home", fn: () => { S.bonus[b.id] = true; addYb("b:" + b.id); save(); go({ v: "home" }); } } };
   const sc = scenes[i], kick = b.num + (sc.k ? " · " + sc.k : "") + " · " + (i + 1) + " of " + n;
-  if (sc.t === "btitle") return { title: ttl, env: b.env, letterbox: true, dark: true, titlecard: '<div class="titlecard"><span class="ep">' + esc(b.num.toUpperCase()) + " · " + esc(b.topic.toUpperCase()) + "</span><h1>" + esc(b.title) + '</h1><p class="so">' + esc(b.so) + '</p><div class="goldline"></div><p class="topic">Included with the Academy · $46 if bought alone ($' + b.value + " value)</p></div>", html: "<p><b>Power question:</b> " + esc(b.power) + '</p><p class="note">90-minute episode plus 7 daily lessons. Optional. Your place is saved.</p>', main: { label: "Play the bonus", gold: true, fn: nx } };
+  if (sc.t === "btitle") return { title: ttl, env: b.env, letterbox: true, dark: true, titlecard: '<div class="titlecard"><span class="ep">' + esc(b.num.toUpperCase()) + " · " + esc(b.topic.toUpperCase()) + "</span><h1>" + esc(b.title) + '</h1><p class="so">' + esc(b.so) + '</p><div class="goldline"></div><p class="topic">Included with the Academy. Optional.</p></div>', html: "<p><b>Power question:</b> " + esc(b.power) + '</p><p class="note">90-minute episode plus 7 daily lessons. Optional. Your place is saved.</p>', main: { label: "Play the bonus", gold: true, fn: nx } };
   if (sc.t === "bpower") return { title: ttl, env: b.env, kicker: kick + " · Pause", html: '<h1>Power question</h1><p style="font-size:1.2rem;font-weight:800">' + esc(b.power) + "</p><p><b>One belief:</b> " + esc(b.belief) + "</p><p><b>One problem:</b> " + esc(b.problem) + '</p><table class="t"><tr><th>Before</th><th>After</th></tr>' + b.before.map((x) => "<tr><td>" + esc(x[0]) + "</td><td>" + esc(x[1]) + "</td></tr>").join("") + '</table><p class="instr">Picture your After.</p>', main: { label: "Let's go", fn: nx } };
   if (sc.t === "share") return { title: ttl, env: "gold", envOpts: { gold: true }, kicker: kick, html: pic("lexi", "sm") + "<h1>Share your challenge results</h1><p>Tell Adriane and Enyka how your challenge went and what you think of this bonus. The form opens in a new tab.</p>" + '<p class="note">Share only what you choose. Never include personal details, account numbers or passwords.</p><p class="instr">Tap Share My Results.</p>', main: { label: "Share My Results", gold: true, fn: () => { openFb(); S.shared[b.id] = 1; save(); nx(); } }, links: [{ label: "Skip for now", fn: nx }] };
   if (sc.t === "bdeliv") { const done = b.scenes.slice(0, i).filter((x) => x.k && /Daily|Snippet|Knowledge|Challenge/.test(x.k)).length; return { title: ttl, env: "night", kicker: kick, html: '<div class="flip">' + keySvg() + "<h1>" + esc(b.deliverable) + '</h1><p>Added to your Personal Legacy Yearbook, Volume II.</p></div><h2>' + esc(sc.title) + "</h2>" + dialogue(sc.d) + '<table class="t"><tr><th>#</th><th>Section</th></tr>' + b.sections.map((x, j) => "<tr><td>" + pad(j + 1) + "</td><td>" + esc(x) + "</td></tr>").join("") + '</table><p class="note">' + esc(b.sectionNote) + " Built only from what you entered (" + done + " steps finished).</p>", main: { label: "Finish the bonus", gold: true, fn: nx } }; }
@@ -1294,7 +1287,7 @@ SCREENS.bonus = (r) => {
 
 /* ---------- Real-document tours: Form 1040, credit report, mortgage ---------- */
 function docFit(inner, label) {
-  return '<div class="pay-fit"><button type="button" class="pay-zoom" aria-pressed="false">Zoom in</button><div class="pay-view"><article class="docsheet" aria-label="' + esc(label) + '">' + inner + "</article></div></div>";
+  return docShell('<article class="docsheet readable" aria-label="' + esc(label) + '">' + inner + "</article>", '<article class="docsheet fullform" aria-label="' + esc(label) + ' full form">' + inner + "</article>", "See the full form");
 }
 function docTour(key, steps, draw) {
   return (sc, ctx, X) => {

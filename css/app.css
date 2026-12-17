@@ -305,16 +305,35 @@ body.sheet-lock{overflow:hidden;position:fixed;width:100%;max-width:100vw;left:0
 .w4-top b{white-space:normal}
 .srcard,.paper,.doc,.form1040,.report{max-width:100%;min-width:0}
 .w4-top{display:flex;justify-content:space-between;gap:8px;border-bottom:3px solid #111;padding-bottom:4px}
-.w4-top b{display:block;white-space:nowrap}
+.w4-top b{display:block;white-space:normal}
 .w4-top small{display:block;font-weight:500}
 .w4-title{text-align:right}
 .w4-purpose{margin:6px 0}
-.w4-body{display:grid;grid-template-columns:1.4fr .7fr;gap:6px}
+.w4-body{display:flex;flex-direction:column;gap:8px}
+.w4-amts{padding-top:0}
+.w4,.w4step,.w4-purpose,.w4 small,.w4-top small,.crnote,.crkey,.frow,.fblock,.crsec,.mfour,.srcard{font-size:16px}
+.phist{display:flex;flex-wrap:wrap;gap:4px}
+.ph{font-size:14px;min-width:44px;min-height:32px;display:inline-flex;align-items:center;justify-content:center}
+.docsheet.readable{width:100%;max-width:100%;font-size:16px}
+.docsheet.fullform,.paycheck-full{width:720px;max-width:none;font-size:16px;background:#fff}
+.pay-full{max-width:100%;overflow-x:auto;touch-action:pan-x pinch-zoom}
+.phone-read h2{font-size:16px;margin:12px 12px 0}
+.phone-line.is-on,.phone-read .is-on{background:#fffdf4;box-shadow:inset 4px 0 0 #B69A45}
+.phone-line.static{cursor:default}
+.stage.fit{padding:58px 12px 72px}
+.stage.fit .card{padding:8px 12px 10px}
+.ovcard h1{font-size:1.8rem;margin:0}
+.ovnum,.ovtitle{font-size:16px;margin:2px 0}
+.ovcard .outs{margin:6px 0 6px 18px}
+.ovcard .outs li{font-size:16px;margin:2px 0}
+.ovdots{display:flex;gap:6px;justify-content:center;margin:6px 0 0}
+.ovdots i{width:8px;height:8px;border-radius:50%;background:#ccc;display:block}
+.ovdots i.on{background:#B69A45}
 .w4step{border:1px solid #ddd;padding:4px;margin-bottom:4px}
 .w4step.is-on,.w4box.is-on{outline:3px solid #B69A45;background:#fff8e8}
 .w4.is-spot .w4step,.w4.is-spot .w4box{opacity:.45}
 .w4-amts{display:flex;flex-direction:column;gap:6px;padding-top:72px}
-.w4box{border:2px solid #111;min-height:36px;padding:4px;text-align:right}
+.w4box{border:2px solid #111;min-height:44px;padding:8px;text-align:left;font-size:16px}
 .w4box b{display:block;font-size:.95rem}
 .w4chk{margin:2px 0}
 .tick{display:inline-block;width:14px;color:#111;font-weight:900}

@@ -44,9 +44,14 @@ while (guard++ < 5000) {
     if (await page.$("[data-age]") && !(await mainEnabled())) { await page.click('[data-age="' + AGE + '"]'); continue; }
     if (await page.$("#bt") && !(await mainEnabled())) { await page.click("[data-chip]"); await fill("#bt", rv.i === 7 ? "I don't have a plan" : "Own my first home"); continue; }
     if ((await page.$("[data-chip]")) && !(await mainEnabled())) { await page.click("[data-chip]"); continue; }
-    if (rv.i === 4) {
-      const miss = await ev(() => { const t = document.body.innerText; return (RLRA.overview || []).filter((row) => row.outcomes.some((o) => t.indexOf(o) < 0) || t.indexOf(row.title) < 0).map((row) => row.n); });
-      if (miss.length) out.issues.push("pregame overview missing weeks " + miss.join(","));
+    if (rv.i === 4 && !out.ov) {
+      out.ov = 1;
+      for (let n = 0; n < 8; n++) {
+        const bad = await ev((n) => { const row = RLRA.overview[n]; const t = document.body.innerText; return !row || row.outcomes.some((o) => t.indexOf(o) < 0) || t.indexOf(row.title) < 0; }, n);
+        if (bad) out.issues.push("pregame card " + (n + 1));
+        await clickMain();
+      }
+      continue;
     }
     if (rv.i === 9) await shot("02_pregame_visualization");
     await clickMain(); continue;
@@ -92,11 +97,14 @@ while (guard++ < 5000) {
     continue;
   }
   if (rv.v === "learn") {
-    const miss = await ev(() => { const t = document.body.innerText; return (RLRA.overview || []).filter((row) => row.outcomes.some((o) => t.indexOf(o) < 0) || t.indexOf(row.title) < 0).map((row) => row.n); });
-    if (miss.length) out.issues.push("learn screen missing weeks " + miss.join(","));
-    out.learn = 1;
-    await clickMain(); continue;
+  for (let n = 0; n < 8; n++) {
+    const bad = await ev((n) => { const row = RLRA.overview[n]; const t = document.body.innerText; return !row || row.outcomes.some((o) => t.indexOf(o) < 0) || t.indexOf(row.title) < 0; }, n);
+    if (bad) out.issues.push("learn card " + (n + 1));
+    await clickMain();
   }
+  out.learn = 1;
+  continue;
+}
   if (rv.v === "journey") {
     const st = await ev(() => { const s = RLRA._state(); return { pre: s.preDone, w: Object.values(s.weeks).filter((x) => x.done).length, days: Object.keys(s.days).length }; });
     if (st.pre && st.w >= 1 && st.days < 56) {
