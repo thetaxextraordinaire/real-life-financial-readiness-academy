@@ -53,6 +53,39 @@ const DISC = "EDUCATIONAL SIMULATION ONLY. NOT A REAL PAYROLL DOCUMENT. Income t
 function pick(q, opts, ans, hint, ok, before) { return { k: "pick", before: before || "", q: q, opts: opts, ans: ans, hint: hint, ok: ok }; }
 function story(html) { return { k: "story", html: html }; }
 
+const BANNER = "EDUCATIONAL SIMULATION ONLY — NEVER ENTER A REAL SSN";
+const PAPERS = {
+  i9: { title: "Form I-9", sub: "Employment Eligibility Verification · OMB 1615-0047 · Expires 05/31/2027 · Training copy", parts: [
+    ["i9-notice", "Anti-discrimination notice", "You choose which documents to show", "The employee chooses which acceptable documents to show. The employer cannot demand one specific document."],
+    ["i9-s1", "Section 1 · Your information", "Design · Detroit, MI · XXX-XX-0000", "Section 1 is the employee's name, address, date of birth, Social Security number, and email or phone. Fill it no later than the first day of work, and not before you accept the job."],
+    ["i9-attest", "Section 1 · Attestation", "Status boxes 1 to 4 · Sign and date", "You check one box for citizenship or immigration status, then sign and date. This says the information is true."],
+    ["i9-s2", "Section 2 · Employer review", "Original documents · Within 3 business days", "The employer looks at your original documents and completes Section 2 within 3 business days of your start date."],
+    ["i9-a", "List A", "Proves identity and work authorization", "List A proves both who you are and that you may work. A U.S. passport is one example. If you use List A, you do not also need List B and List C."],
+    ["i9-bc", "List B and List C", "Identity plus work authorization", "List B proves identity, such as a state driver's license or ID. List C proves work authorization, such as a Social Security card or a birth certificate. Use one from each list if you do not use List A."]
+  ] },
+  w4: { title: "Form W-4", sub: "Employee's Withholding Certificate · 2026 · OMB 1545-0074 · Training copy", parts: [
+    ["w4-s1", "Step 1 · Personal information", "Design · Detroit, MI · XXX-XX-0000 · Single", "Step 1 is your name, address, Social Security number, and filing status. Design checks Single or Married filing separately."],
+    ["w4-s2", "Step 2 · Multiple jobs", "Blank · Design has one job", "Step 2 is for more than one job, or a spouse who also works. One job can leave this step blank."],
+    ["w4-s3", "Step 3 · Dependents and credits", "No dependents on this practice form", "Step 3 is where you claim dependents and other credits. Those credits can lower the tax held out of each paycheck."],
+    ["w4-s4", "Step 4 · Other adjustments", "Other income, deductions, extra withholding", "Step 4 is for other income, deductions, and any extra tax you want held back. Extra withholding makes the paycheck smaller."],
+    ["w4-s5", "Step 5 · Sign here", "Design · March 1, 2026", "Step 5 is your signature and the date. Give this form to your employer, not to the IRS."],
+    ["w4-emp", "Employers only", "The employer keeps this section", "The employer fills in their own information. You do not send this practice copy to the IRS."]
+  ] },
+  mi: { title: "Form MI-W4", sub: "Michigan withholding exemption certificate · Rev. 12-20 · Training copy", parts: [
+    ["mi-who", "Employee information", "Design · Detroit, MI · XXX-XX-0000", "This block is your name, address, and Social Security number for Michigan withholding."],
+    ["mi-hire", "New hire date", "First day at the Grand River store", "The new-hire date tells Michigan when this job started."],
+    ["mi-l6", "Line 6 · Exemptions", "Personal and dependent exemptions", "Line 6 is the number of personal and dependent exemptions. More exemptions can mean less Michigan tax held back."],
+    ["mi-l7", "Line 7 · Extra withholding", "Extra Michigan tax, if you ask for it", "Line 7 is extra Michigan tax you want taken out of each paycheck."],
+    ["mi-l8", "Line 8 · Exemption claim", "Claim only if you truly qualify", "Line 8 is for someone who claims to be exempt from Michigan withholding. Do not claim it unless you qualify."],
+    ["mi-sign", "Line 9 and employer", "Employee signs · Employer completes the rest", "Line 9 is your signature. The employer section is for the business, not for you to send to the state yourself."]
+  ] },
+  dw: { title: "Form DW-4", sub: "City of Detroit withholding certificate · Training copy", parts: [
+    ["dw-who", "Name, SSN, and address", "Design · Detroit, MI · XXX-XX-0000", "The top is who you are and where you live for Detroit income tax."],
+    ["dw-place", "Where you work", "Grand River, Detroit · Earnings in the city", "This part names the main place you work and the share of pay earned in Detroit. Design works in the city."],
+    ["dw-ex", "Lines 4 to 7 · Exemptions", "Withholding exemptions for the city", "These lines are the exemptions that change how much Detroit tax is held back."],
+    ["dw-sign", "Signature and date", "Design · March 1, 2026", "You sign and date the form so the employer can withhold Detroit tax."]
+  ] }
+};
 const chapters = {
   c01: { no: 1, act: "Act I", title: "Where the River Begins", beats: [
     story("<p class=\"quote-ad\"><b>Adriane Mayes and Enyka Gaines</b></p><p>Adriane Mayes and Enyka Gaines grew up traveling Grand River in Detroit, Michigan often. Every day, people traveled these streets on their way to earn money. But earning money and understanding money are two completely different things.</p><p>The one thing this week: <b>Direct your paycheck before your paycheck disappears.</b></p>"),
@@ -68,7 +101,10 @@ const chapters = {
     pick("Design, age 16, works 20 hours for Grand River Market. What kind of income is that?", ["Employment", "Self-employment", "Business", "Gift"], 0, "He works for an employer. He does not own the market, and this is not a gift.", "Yes. Hours for an employer are employment income.")
   ] },
   c02: { no: 2, act: "Act I", title: "Before the First Dollar", beats: [
-    story("<p>Before the first dollar, Design gets an onboarding packet.</p><ul><li>Employment offer</li><li>Form I-9</li><li>Federal Form W-4</li><li>Michigan MI-W4</li><li>Detroit DW-4</li><li>Direct deposit authorization</li><li>A work permit when it is required</li></ul><p>In Michigan, many jobs can start at age 14 with rules. Design is 16. A work permit may still be required. A parent helps with real papers. We use no real Social Security numbers here.</p>"),
+    { k: "paper", form: "i9" },
+    { k: "paper", form: "w4" },
+    { k: "paper", form: "mi" },
+    { k: "paper", form: "dw" },
     pick("Which paper tells the employer how much federal income tax to hold back?", ["Employment offer", "Form I-9", "Form W-4", "Direct deposit form"], 2, "Look for the federal withholding form, not the ID form or the bank form.", "Yes. Form W-4 is the federal withholding form.")
   ] },
   c03: { no: 3, act: "Act I", title: "Show Me the Money", beats: [
@@ -217,6 +253,11 @@ function walk(id, T) {
     const left = SECTIONS.map(function (s) { return s[0]; }).filter(function (sid) { return !(T.seen && T.seen[sid]); })[0];
     return left ? { sel: "[data-line='" + left + "']" } : null;
   }
+  if (b.k === "paper") {
+    const form = PAPERS[b.form];
+    const left = form && form.parts.filter(function (p) { return !(T.seen && T.seen[p[0]]); })[0];
+    return left ? { sel: "[data-line='" + left[0] + "']" } : null;
+  }
   if (b.k === "taps") {
     const left = b.items.filter(function (it) { return !(T.seen && T.seen[it[0]]); })[0];
     return left ? { sel: "[data-line='" + left[0] + "']" } : null;
@@ -226,5 +267,5 @@ function walk(id, T) {
   return null;
 }
 
-R.grand = { chapters: chapters, mastery: mastery, DESIGN: DESIGN, LEGACY: LEGACY, SECTIONS: SECTIONS, MEANS: MEANS, DISC: DISC, fica: fica, withOt: withOt, ytd: ytd, cents: cents, walk: walk };
+R.grand = { chapters: chapters, mastery: mastery, DESIGN: DESIGN, LEGACY: LEGACY, SECTIONS: SECTIONS, MEANS: MEANS, DISC: DISC, PAPERS: PAPERS, BANNER: BANNER, fica: fica, withOt: withOt, ytd: ytd, cents: cents, walk: walk };
 })();

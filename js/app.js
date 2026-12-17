@@ -1752,7 +1752,6 @@ function closePart() {
   if (back) back.hidden = true;
   if (pop) pop.hidden = true;
   document.querySelectorAll(".phone-line.hot").forEach((el) => el.classList.remove("hot"));
-  T.hot = "";
 }
 function openPart(text, lineId) {
   if (!text) return;

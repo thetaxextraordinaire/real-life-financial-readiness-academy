@@ -39,6 +39,7 @@ function readyBeat(b, T) {
   if (b.k === "cliff") return T.pick === 0 || T.pick === 1 || T.pick === 2;
   if (b.k === "pick") return T.pick === b.ans;
   if (b.k === "explore") return G.SECTIONS.every(function (s) { return T.seen && T.seen[s[0]]; });
+  if (b.k === "paper") { const form = G.PAPERS[b.form]; return !!(form && form.parts.every(function (p) { return T.seen && T.seen[p[0]]; })); }
   if (b.k === "taps") return b.items.every(function (it) { return T.seen && T.seen[it[0]]; });
   if (b.k === "extra") return true;
   if (b.k === "ytd") return (T.checks || 1) >= 1;
@@ -135,6 +136,7 @@ function view(id, api) {
   const last = i === ch.beats.length - 1;
   const ok = readyBeat(b, T);
   if (b.k === "kind" || b.k === "ready") return kindView(b, i, ch, api);
+  if (b.k === "paper") return paperView(b, i, ch, api);
   let body = "";
   if (b.before === "stub" || b.k === "explore") body += stubHtml(G.DESIGN, T.hot, { seen: T.seen, zoom: T.zoom });
   if (b.k === "story") body += b.html;
@@ -205,13 +207,16 @@ function bind(root, b, api) {
       api.render();
     };
   });
+  root.querySelectorAll("[data-pstep]").forEach(function (btn) {
+    btn.onclick = function () { stepPaper(root, api, +btn.dataset.pstep); };
+  });
   root.querySelectorAll("[data-line]").forEach(function (btn) {
     btn.onclick = function (e) {
       e.stopPropagation();
       const id = btn.getAttribute("data-line");
       T.seen[id] = 1;
       T.hot = id;
-      const text = G.MEANS[id] || "";
+      const text = btn.getAttribute("data-mean") || G.MEANS[id] || "";
       if (text) T.mean = text;
       api.render();
       if (text && window.RLRA.openPart) window.RLRA.openPart(text, id);
@@ -392,6 +397,71 @@ function mastery(api) {
       });
     } };
 }
+function paperHtml(formId, T) {
+  const form = G.PAPERS[formId];
+  if (!form) return "";
+  if (!T.seen) T.seen = {};
+  const ids = form.parts.map(function (p) { return p[0]; });
+  if (ids.indexOf(T.hot) < 0) T.hot = ids[0];
+  T.seen[T.hot] = 1;
+  const seen = T.seen;
+  const hot = T.hot;
+  const idx = ids.indexOf(hot);
+  const n = form.parts.filter(function (p) { return seen[p[0]]; }).length;
+  const rows = form.parts.map(function (p) {
+    const cls = "phone-line" + (hot === p[0] ? " hot" : "") + (seen[p[0]] ? " seen" : "");
+    return '<button type="button" class="' + cls + '" data-line="' + p[0] + '" data-mean="' + String(p[3]).replace(/&/g, "&amp;").replace(/"/g, "&quot;") + '"><span>' + p[1] + "</span><b>" + p[2] + "</b></button>";
+  }).join("");
+  const full = form.parts.map(function (p) { return "<p><b>" + p[1] + "</b><br>" + p[2] + "</p>"; }).join("");
+  const zoom = T && T.zoom;
+  return '<p class="paper-banner">' + G.BANNER + "</p>" +
+    '<div class="part-nav"><button type="button" data-pstep="-1"' + (idx <= 0 ? " disabled" : "") + ">Previous part</button><button type=\"button\" data-pstep=\"1\"" + (idx >= ids.length - 1 ? " disabled" : "") + ">Next part</button></div>" +
+    '<article class="phone-doc" data-form="' + formId + '" aria-label="' + form.title + '"><header class="phone-doc-h"><b>' + form.title + "</b><span>" + form.sub + "</span></header>" + rows + "</article>" +
+    '<p class="note">' + n + " of " + form.parts.length + " parts opened.</p>" +
+    '<button type="button" class="phone-zoom" data-zoom="1">' + (zoom ? "Hide the full form" : "See the full form") + "</button>" +
+    (zoom ? '<div class="pay-full"><article class="phone-doc">' + full + "</article></div>" : "");
+}
+function revealPaper(api) {
+  const hot = api.T.hot;
+  const ids = Object.keys(G.PAPERS);
+  let part = null;
+  for (let i = 0; i < ids.length; i++) {
+    part = G.PAPERS[ids[i]].parts.filter(function (p) { return p[0] === hot; })[0] || part;
+  }
+  if (part && window.RLRA.openPart) window.RLRA.openPart(part[3], part[0]);
+}
+function stepPaper(root, api, dir) {
+  const box = root.querySelector("[data-form]");
+  const form = box && G.PAPERS[box.getAttribute("data-form")];
+  if (!form) return;
+  const ids = form.parts.map(function (p) { return p[0]; });
+  let i = ids.indexOf(api.T.hot);
+  if (i < 0) i = 0;
+  i = Math.max(0, Math.min(ids.length - 1, i + dir));
+  if (!api.T.seen) api.T.seen = {};
+  api.T.seen[ids[i]] = 1;
+  api.T.hot = ids[i];
+  api.render();
+}
+function paperView(b, i, ch, api) {
+  const T = api.T;
+  const form = G.PAPERS[b.form];
+  return {
+    fit: true,
+    kicker: ch.act + " · Chapter " + String(ch.no).padStart(2, "0"),
+    html: (b.form === "i9" ? "<p>Design accepts a job at a store on Grand River. The offer names the work and the pay. It does not hold tax back.</p>" : "") + "<h1>" + (form ? form.title : "Form") + "</h1><p>Tap each part. A short explanation opens on this screen.</p>" + paperHtml(b.form, T),
+    main: { label: "Next", disabled: !readyBeat(b, T), fn: function () {
+      if (!readyBeat(b, T)) return;
+      T.pick = null; T.bad = ""; T.mean = ""; T.zoom = false; T.hot = "";
+      const last = i === ch.beats.length - 1;
+      if (!last) { T.step = i + 1; api.render(); } else api.next();
+    } },
+    bind: function (root) { bind(root, b, api); revealPaper(api); }
+  };
+}
+R.paperHtml = paperHtml;
+R.revealPaper = revealPaper;
+R.stepPaper = stepPaper;
 R.grmView = view;
 R.storyTeach = kindView;
 })();

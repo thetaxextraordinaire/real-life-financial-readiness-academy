@@ -365,14 +365,37 @@ function docs(api) {
       docArticle("Revenue blueprint", "A plan, not cash received", "20 × $19 + 8 × $49 + 1 × $249 = $1,021 gross. Costs $275.63. Pre-tax profit $745.37. A 25% reserve leaves $559.03. Graduation does not require a real sale.") +
       docArticle("Personal Legacy Yearbook and graduation portfolio", "Eight chapters", "The yearbook holds the plans from each episode. A Certificate of Completion follows the records. It is not a claim that a public launch is ready.")
   };
-  const order = [["w1", "Week 1 · Employee"], ["w2", "Week 2 · Borrower"], ["w3", "Week 3 · Business owner"], ["w4", "Week 4 · Owner and resident"], ["w5", "Week 5 · Protection"], ["w6", "Week 6 · The offer"], ["w7", "Week 7 · Taxes"], ["w8", "Week 8 · The build"]];
+  const hireIds = [["i9", "Form I-9"], ["w4", "2026 Form W-4"], ["mi", "Michigan MI-W4"], ["dw", "Detroit DW-4"]];
+  const hireOn = api.T.paper || "i9";
+  cards.hire = hireIds.map(function (x) {
+    return '<button type="button" class="opt" data-paper="' + x[0] + '" aria-pressed="' + (hireOn === x[0]) + '">' + x[1] + "</button>";
+  }).join("") + (window.RLRA.paperHtml ? window.RLRA.paperHtml(hireOn, api.T) : "");
+  const order = [["hire", "Hiring papers · I-9 and withholding"], ["w1", "Week 1 · Employee"], ["w2", "Week 2 · Borrower"], ["w3", "Week 3 · Business owner"], ["w4", "Week 4 · Owner and resident"], ["w5", "Week 5 · Protection"], ["w6", "Week 6 · The offer"], ["w7", "Week 7 · Taxes"], ["w8", "Week 8 · The build"]];
   const open = api.T.doc || "w3";
   const body = order.map(function (c) {
     return '<button type="button" class="opt" data-doc="' + c[0] + '" aria-pressed="' + (open === c[0]) + '"><b>' + c[1] + "</b></button>" + (open === c[0] ? cards[c[0]] : "");
   }).join("");
   return { title: "Financial Document Library", kicker: "Employee · Borrower · Owner", html: api.pic("lexi", "sm") + "<h1>Financial Document Library</h1><p>Three identities, one river: employee, borrower, and business owner. Tap a card. The documents sit on this screen.</p>" + body,
     main: { label: "Back to Home", fn: function () { api.go({ v: "home" }); } },
-    bind: function (root) { root.querySelectorAll("[data-doc]").forEach(function (btn) { btn.onclick = function () { api.T.doc = btn.dataset.doc; api.render(); }; }); } };
+    bind: function (root) {
+      root.querySelectorAll("[data-doc]").forEach(function (btn) { btn.onclick = function () { api.T.doc = btn.dataset.doc; api.render(); }; });
+      root.querySelectorAll("[data-paper]").forEach(function (btn) { btn.onclick = function () { api.T.paper = btn.dataset.paper; api.T.zoom = false; api.render(); }; });
+      root.querySelectorAll("[data-zoom]").forEach(function (btn) { btn.onclick = function () { api.T.zoom = !api.T.zoom; api.render(); }; });
+      root.querySelectorAll("[data-pstep]").forEach(function (btn) {
+        btn.onclick = function () { if (window.RLRA.stepPaper) window.RLRA.stepPaper(root, api, +btn.dataset.pstep); };
+      });
+      root.querySelectorAll("[data-line]").forEach(function (btn) {
+        btn.onclick = function (e) {
+          e.stopPropagation();
+          const id = btn.getAttribute("data-line");
+          if (!api.T.seen) api.T.seen = {};
+          api.T.seen[id] = 1;
+          api.T.hot = id;
+          api.render();
+        };
+      });
+      if (api.T.doc === "hire" && window.RLRA.revealPaper) window.RLRA.revealPaper(api);
+    } };
 }
 function sim(api) {
   const t = api.T.sim || (api.T.sim = { weeks: 8, save: 25, units: 10, paid: 8, price: 15, variable: 2, fixed: 20, reserve: 20 });

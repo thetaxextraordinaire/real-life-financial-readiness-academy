@@ -263,30 +263,41 @@ for (let n = 0; n < 6; n++) {
   if (sorted) break;
 }
 if (!sorted) issues.push("Ready to sort did not open the grocery question");
+await page.waitForTimeout(280);
 const c02 = await page.evaluate(() => {
   const list = RLRA._buildWeek(1);
   const i = list.findIndex((s) => s.t === "grm" && s.id === "c02");
   RLRA._go({ v: "wk", n: 1, i: i });
-  const main = document.getElementById("mainBtn");
-  if (main) main.click();
-  const river = !!document.querySelector(".river-band");
-  const flip = document.querySelector("[data-flip]");
-  if (flip) flip.click();
+  const line = document.querySelector("[data-line='i9-s1']");
+  if (line) line.click();
+  const next = document.querySelector("[data-pstep='1']");
+  const nextH = next ? next.getBoundingClientRect().height : 0;
+  if (next) next.click();
+  const pop = document.getElementById("part-pop");
+  const r = pop ? pop.getBoundingClientRect() : { top: 0, bottom: 0 };
+  const hot = document.querySelector(".phone-line.hot");
   const text = document.body.innerText;
   return {
-    i, river,
-    story: text.indexOf("Grand River") >= 0 && text.indexOf("offer") >= 0,
-    label: /job offer/i.test(text),
-    count: /1 of \d/.test(text),
+    i,
+    first: document.querySelector("h1") && document.querySelector("h1").textContent,
+    form: text.indexOf("Form I-9") >= 0 && text.indexOf("NEVER ENTER A REAL SSN") >= 0,
+    sample: text.indexOf("XXX-XX-0000") >= 0,
+    pop: pop && !pop.hidden && /citizenship or immigration status/i.test(pop.innerText),
+    hot: hot && hot.getAttribute("data-line") === "i9-attest",
+    inView: r.top >= 0 && r.bottom <= window.innerHeight + 1,
+    count: /[123] of 6 parts opened/.test(text),
+    nextH,
     hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
-    sh: document.documentElement.scrollHeight,
-    ch: document.documentElement.clientHeight,
     chapters: RLRA.storyChapters
   };
 });
-if (!c02.river || !c02.story || !c02.label) issues.push("Chapter 02 story did not teach the offer");
-if (c02.hscroll) issues.push("Chapter 02 story scrolls sideways");
-if (c02.sh > c02.ch + 8) issues.push("Chapter 02 story scrolls vertically " + c02.sh + ">" + c02.ch);
+if (c02.first !== "Form I-9") issues.push("Chapter 02 did not open on Form I-9");
+if (!c02.form || !c02.sample) issues.push("Chapter 02 I-9 form missing");
+if (!c02.pop || !c02.inView) issues.push("I-9 definition popover not fully on screen");
+if (!c02.hot) issues.push("Next part did not highlight the attestation");
+if (c02.nextH < 44) issues.push("Next part button under 44px");
+if (!c02.count) issues.push("I-9 parts counter did not move");
+if (c02.hscroll) issues.push("I-9 form scrolls sideways");
 if (!c02.chapters || c02.chapters < 100) issues.push("story chapters " + c02.chapters);
 await page.waitForTimeout(280);
 const tools = await page.evaluate(() => {

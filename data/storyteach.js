@@ -29,9 +29,6 @@ function install(lib, motif, map) {
   return n;
 }
 const G = {
-  c02: [sc("The offer", "Design is hired at a store on Grand River. The offer is the gate that lets a paycheck stream begin.", "Job offer", "It names the work and the pay. It does not hold tax back.", "The offer opens the river. It is not the tax paper."),
-    sc("Who he is", "Next he shows who he is, so the employer knows the worker. That paper checks identity. It does not choose the tax.", "Form I-9", "It is about identity, not the tax taken out of pay.", "The I-9 keeps the stream honest about who is working."),
-    sc("The tax gate", "Then Design fills the paper that tells the employer how much federal income tax to hold back. That gate sits on the stream before payday.", "Form W-4", "Look for the federal tax paper, not the ID form or the bank form.", "The W-4 is the gate that sets federal tax held back.")],
   c03: [sc("The stretch", "Design works a stretch of days on Grand River. That stretch is the pay period, the water still moving.", "Pay period", "It is a span of days, not one payday.", "The pay period is the length of river you already worked."),
     sc("The landing", "Later, the money is sent. That single day is the pay date, when the stream reaches him.", "Pay date", "It is one day, after the days he worked.", "The pay date is when the stream arrives.")],
   c04: [sc("Hours times rate", "Design's stream is hours times the rate. More hours can fill the river even if the rate looks smaller.", "Gross pay", "Multiply hours by the rate. Do not borrow another job's hours.", "Gross pay is the stream before anything is taken out.")],
