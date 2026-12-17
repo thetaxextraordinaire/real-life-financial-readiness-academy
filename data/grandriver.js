@@ -55,7 +55,7 @@ function story(html) { return { k: "story", html: html }; }
 
 const chapters = {
   c01: { no: 1, act: "Act I", title: "Where the River Begins", beats: [
-    story("<p class=\"quote-ad\"><b>Adriane Mayes</b></p><p>I grew up right here. Grand River and Avon. Detroit, Michigan. Every day, people traveled these streets on their way to earn money. But earning money and understanding money are two completely different things.</p><p>The one thing this week: <b>Direct your paycheck before your paycheck disappears.</b></p>"),
+    story("<p class=\"quote-ad\"><b>Adriane Mayes and Enyka Gaines</b></p><p>Adriane Mayes and Enyka Gaines grew up traveling Grand River in Detroit, Michigan often. Every day, people traveled these streets on their way to earn money. But earning money and understanding money are two completely different things.</p><p>The one thing this week: <b>Direct your paycheck before your paycheck disappears.</b></p>"),
     pick("A grocery-store job pays you. What kind of money is that?", ["Employment", "Self-employment", "Business", "Gift"], 0, "Think about who you work for. A store is an employer.", "Yes. A job for an employer is employment income."),
     pick("You mow lawns for neighbors and they pay you. What kind of money is that?", ["Employment", "Self-employment", "Gift", "A loan"], 1, "You work for yourself here, not for one employer.", "Yes. Work you do on your own can be self-employment."),
     pick("You sell a digital product you made. What kind of money is that?", ["Gift", "Employment", "Business", "A tax refund"], 2, "You made something and sold it. That is a kind of business income.", "Yes. Selling something you made can be business income."),

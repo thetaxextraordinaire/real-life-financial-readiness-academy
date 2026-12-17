@@ -157,6 +157,32 @@ const away = await page.evaluate(() => {
 });
 if (!away.hidden) issues.push("tap outside left the popover open");
 if (!away.count) issues.push("second part did not count");
-console.log(JSON.stringify({ issues, errors, leak, pay }, null, 1));
+await page.setViewportSize({ width: 390, height: 844 });
+const river = await page.evaluate(() => {
+  const list = RLRA._buildWeek(1);
+  const i = list.findIndex((s) => s.t === "grm" && s.id === "c01");
+  RLRA._go({ v: "wk", n: 1, i: i });
+  const text = document.body.innerText;
+  const para = [...document.querySelectorAll("p")].find((el) => (el.innerText || "").indexOf("grew up traveling Grand River") >= 0);
+  const box = para ? para.getBoundingClientRect() : null;
+  return {
+    i,
+    byline: text.indexOf("Adriane Mayes and Enyka Gaines") >= 0,
+    body: text.indexOf("Adriane Mayes and Enyka Gaines grew up traveling Grand River in Detroit, Michigan often.") >= 0,
+    old: text.indexOf("I grew up right here") >= 0,
+    one: text.indexOf("Direct your paycheck before your paycheck disappears.") >= 0,
+    next: text.indexOf("Tap Next.") >= 0,
+    hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    paraWide: !!(para && para.scrollWidth > para.clientWidth + 1),
+    paraRight: box ? box.right : 0,
+    vw: window.innerWidth
+  };
+});
+if (river.i < 0) issues.push("Where the River Begins chapter missing");
+if (!river.byline || !river.body) issues.push("new Grand River opening did not render");
+if (river.old) issues.push("old Grand River and Avon paragraph still on screen");
+if (!river.one || !river.next) issues.push("week line or Tap Next missing");
+if (river.hscroll || river.paraWide || river.paraRight > river.vw + 1) issues.push("Where the River Begins overflows at 390px");
+console.log(JSON.stringify({ issues, errors, leak, pay, river }, null, 1));
 await browser.close();
 if (issues.length || errors.length) process.exit(1);
