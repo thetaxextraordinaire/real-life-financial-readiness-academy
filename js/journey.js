@@ -8,6 +8,15 @@
     const S = () => api.state();
     const T = () => api.temp();
     const pic = api.pic, say = api.say;
+    function face(who) {
+      const key = who === "Design" ? "design" : who === "Legacy" ? "legacy" : "lexi";
+      const alt = key === "design" ? "Design the owl" : key === "legacy" ? "Legacy the key" : "LEXI the elephant";
+      return '<div class="pic sm"><img src="' + R.art[key] + '" alt="' + alt + '"></div>';
+    }
+    function bookHtml(book) {
+      if (!book) return "";
+      return '<div class="book"><b>' + esc(book.label || "From the Book") + "</b><p>“" + esc(book.text) + "”</p><p>" + esc(book.by) + " · Building Wealth and Legacy with AI</p></div>";
+    }
     const openPart = (text, id) => { if (R.openPart) R.openPart(text, id); };
 
     function drops(n) {
@@ -86,7 +95,7 @@
         links: [{ label: "Skip intro", fn: () => go({ v: "intro", i: 1 }) }], bind: bindPlayer };
       if (i >= 1 && i <= 4) {
         const c = R.introCards[i - 1];
-        return { title, env: "river", kicker: "Opening · Card " + i + " of 4", cardClass: "duo", html: pic("lexi", "sm") + "<h1>" + esc(c.title) + "</h1>" + say(c.who, esc(c.text)) + '<p class="instr">Tap Continue.</p>',
+        return { title, env: "river", kicker: "Opening · Card " + i + " of 4", cardClass: "duo", html: face(c.who) + "<h1>" + esc(c.title) + "</h1>" + say(c.who, esc(c.text)) + '<p class="instr">Tap Continue.</p>',
           main: { label: "Continue", fn: () => go({ v: "intro", i: i + 1 }) } };
       }
       if (i >= 5 && i <= 7) {
@@ -152,17 +161,26 @@
       const nextR = r.ret || last ? { v: "qreview", ph: r.ph } : { v: "qa", ph: r.ph, i: r.i + 1 };
       const set = (v) => { P.ans[q.id] = v; save(); };
       let body = "", ready = false;
-      if (q.type === "num") { body = '<label class="f" for="qn">Your answer</label><input class="txt" id="qn" inputmode="decimal" autocomplete="off" value="' + esc(a == null || a === "unsure" ? "" : a) + '">'; ready = !!(a && a !== "unsure"); }
+      if (q.type === "num") {
+        const shown = a == null || a === "unsure" ? "" : a;
+        const pct = q.unit === "%";
+        const raw = api.toNum(shown);
+        const cue = pct && raw != null && raw > 0 && raw < 1 ? '<p class="fb-no">0.3 is not a whole percent. 0.3 × 100 = 30. Enter the whole percent.</p>' : "";
+        body = '<label class="f" for="qn">Your answer</label><input class="txt" id="qn" inputmode="decimal" autocomplete="off" value="' + esc(shown) + '">' + (pct ? '<span class="unit">%</span>' : "") + (q.hint ? '<p class="note">' + esc(q.hint) + "</p>" : "") + cue;
+        ready = a === "unsure" || !!(a && a !== "");
+      }
       else if (q.type === "one") { body = opts(q.opts, a); ready = a != null && a !== ""; }
-      else if (q.type === "match") { body = matchHtml(q, a); ready = matchReady(q, a); }
+      else if (q.type === "match") { body = matchHtml(q, a === "unsure" ? {} : a); ready = a === "unsure" || matchReady(q, a); }
       const pillar = (R.pillars.find((p) => p.id === q.lane) || {}).name || "";
+      const links = [];
+      if (q.type === "num" || q.type === "match") links.push({ label: "I'm not sure yet", fn: () => { set("unsure"); go(nextR); } });
       return { title: r.ph === "pre" ? "Pre-Assessment" : "Post-Assessment", env: "nav", kicker: (r.ph === "pre" ? "Pre-Assessment" : "Post-Assessment") + " · Question " + (r.i + 1) + " of 12 · " + pillar, cardClass: "duo",
-        html: "<h1>" + esc(q.q) + "</h1>" + body + '<p class="instr">Answer on your own. You can change this before you submit.</p><p class="note">' + esc(R.lexi.quiet) + "</p>",
-        main: { label: last && !r.ret ? "Review my answers" : "Next", disabled: !ready, fn: () => go(nextR) },
+        html: "<h1>" + esc(q.q) + "</h1>" + body + (a === "unsure" ? '<p class="note">Marked not sure yet. That is okay for a starting point.</p>' : "") + '<p class="instr">Answer on your own. You can change this before you submit.</p><p class="note">' + esc(R.lexi.quiet) + "</p>",
+        main: { label: last && !r.ret ? "Review my answers" : "Next", disabled: !ready, fn: () => go(nextR) }, links,
         bind: (root) => {
           if (q.type === "num") { const el = root.querySelector("#qn"); el.oninput = () => { set(el.value.trim()); api.enable(!!el.value.trim()); }; }
           if (q.type === "one") root.querySelectorAll("[data-opt]").forEach((b) => b.onclick = () => { set(+b.dataset.opt); render(); });
-          if (q.type === "match") bindMatch(root, q, () => P.ans[q.id], set);
+          if (q.type === "match") bindMatch(root, q, () => P.ans[q.id] === "unsure" ? {} : P.ans[q.id], set);
         } };
     };
 
@@ -190,12 +208,19 @@
       const bag = fiveBag(when);
       if (i >= 5) {
         const day = fiveBag("day1"), now = fiveBag("week8");
-        const rows = R.fiveF.map((f) => "<tr><th>" + esc(f.title) + "</th><td>" + esc((day[f.id] && day[f.id].chips || []).join(", ") || "—") + "</td>" + (when === "week8" ? "<td>" + esc((now[f.id] && now[f.id].chips || []).join(", ") || "—") + "</td>" : "") + "</tr>").join("");
         const pre = S().pre.score, post = S().post.score;
+        const cell = (bag, f) => {
+          const row = bag[f.id] || {};
+          let text = (row.chips || []).join(", ");
+          if (f.id === "finance") text = (when === "week8" && pre && post ? pre.total + " of 12 → " + post.total + " of 12" : (pre ? pre.total + " of 12" : "0 of 12"));
+          if (row.note) text += (text ? " · " : "") + "“" + row.note + "”";
+          return text || "—";
+        };
+        const rows = R.fiveF.map((f) => "<tr><th>" + esc(f.title) + "</th><td>" + esc(cell(day, f)) + "</td>" + (when === "week8" ? "<td>" + esc(cell(now, f)) + "</td>" : "") + "</tr>").join("");
         const scores = when === "week8" && pre && post ? R.pillars.map((p) => "<tr><th>" + esc(p.name) + "</th><td>" + (pre.lanes[p.id] || 0) + " of 2</td><td>" + (post.lanes[p.id] || 0) + " of 2</td></tr>").join("") : "";
         return { title: "You vs. You", env: "gold", kicker: when === "week8" ? "Day 1 You vs. Week 8 You" : "My You vs. You Blueprint", cardClass: "duo",
-          html: "<h1>" + (when === "week8" ? "Day 1 You vs. Week 8 You" : "My You vs. You Blueprint") + "</h1><table class=\"t\"><tr><th>F</th><th>Day 1</th>" + (when === "week8" ? "<th>Week 8</th>" : "") + "</tr>" + rows + "</table>" +
-            (scores ? "<h2>Six topics</h2><table class=\"t\"><tr><th>Topic</th><th>Pre</th><th>Post</th></tr>" + scores + "</table><p><b>" + pre.total + " of 12 → " + post.total + " of 12</b></p>" : "<p>Pre-Assessment: " + (pre ? pre.total + " of 12" : "saved") + "</p>") +
+          html: face("LEXI") + "<h1>" + (when === "week8" ? "Day 1 You vs. Week 8 You" : "My You vs. You Blueprint") + "</h1>" + bookHtml({ label: "From the Book · Chapter 9", text: "Find the leak. Fix the plan. Build the legacy.", by: "Adriane Mayes" }) + "<table class=\"t\"><tr><th>F</th><th>Day 1</th>" + (when === "week8" ? "<th>Week 8</th>" : "") + "</tr>" + rows + "</table>" +
+            (scores ? "<h2>Six topics</h2><table class=\"t\"><tr><th>Topic</th><th>Pre</th><th>Post</th></tr>" + scores + "</table><p><b>" + pre.total + " of 12 → " + post.total + " of 12</b></p>" : "<p>Pre-Assessment: " + (pre ? pre.total + " of 12" : "0 of 12") + "</p>") +
             say("LEXI", when === "week8" ? "\"Same river. Look at what changed.\"" : "\"This is Day 1 You. Week 1 is open.\""),
           main: { label: when === "week8" ? "See my growth report" : "Open Week 1", gold: true, fn: () => {
             if (when === "day1") { S().fivef.day1Done = true; S().preDone = true; save(); go({ v: "home" }); }
@@ -206,7 +231,7 @@
       const cur = bag[f.id] || { chips: [], note: "" };
       const scoreBlock = f.id === "finance" ? pillarScores(when) : "";
       return { title: "You vs. You", env: "river", kicker: (when === "day1" ? "Day 1" : "Week 8") + " · " + f.title, cardClass: "duo",
-        html: pic("lexi", "sm") + "<h1>" + esc(f.title) + "</h1><p>" + esc(f.prompt) + "</p>" + scoreBlock +
+        html: face("LEXI") + "<h1>" + esc(f.title) + "</h1><p>" + esc(f.prompt) + "</p>" + (f.id === "finance" && S().pre.score ? "<p><b>Pre-Assessment: " + S().pre.score.total + " of 12</b></p>" : "") + scoreBlock +
           (f.chips.length ? '<div class="chips">' + f.chips.map((c) => '<button type="button" class="chip" data-chip="' + esc(c) + '" aria-pressed="' + cur.chips.includes(c) + '">' + esc(c) + "</button>").join("") + "</div>" : "") +
           '<label class="f" for="fnote">One sentence, if you want</label><input class="txt" id="fnote" maxlength="90" value="' + esc(cur.note || "") + '"><p class="instr">Tap what fits. A note is optional.</p>',
         main: { label: i === 4 ? "Save my blueprint" : "Continue", disabled: f.id !== "finance" && !cur.chips.length, fn: () => { bag[f.id] = cur; save(); go({ v: "fivef", when, i: i + 1 }); } },
@@ -231,7 +256,7 @@
       const lesson = lessonOf(n);
       const i = Math.min(r.i || 0, lesson.cards.length);
       if (i === 0 && !r.started) {
-        return { title: lesson.title, env: "river", kicker: "Week " + n + " · River chapter", cardClass: "duo", html: pic("lexi", "sm") + "<h1>" + esc(lesson.title) + "</h1><p>" + esc(lesson.open) + "</p>" + say("LEXI", "\"Design and Legacy are telling Adriane Mayes and Enyka Gaines's Grand River story. I will guide the practice.\""),
+        return { title: lesson.title, env: "river", kicker: "Week " + n + " · River chapter", cardClass: "duo", html: face("LEXI") + "<h1>" + esc(lesson.title) + "</h1><p>" + esc(lesson.open) + "</p>" + bookHtml(lesson.book) + say("LEXI", "\"Design and Legacy are telling Adriane Mayes and Enyka Gaines's Grand River story. I will guide the practice.\""),
           main: { label: "Start Week " + n, fn: () => go({ v: "lesson", n, i: 0, started: 1 }) } };
       }
       if (i >= lesson.cards.length) {
@@ -243,7 +268,7 @@
       }
       const c = lesson.cards[i];
       const next = () => { const w = api.weekWrite(n); w.i = i + 1; save(); go({ v: "lesson", n, i: i + 1, started: 1 }); };
-      if (c.k === "teach" || c.k === "activity") return { title: lesson.title, env: "river", kicker: "Week " + n + " · Teach", cardClass: "duo", html: pic("lexi", "sm") + "<h1>" + esc(c.title) + "</h1><p>" + esc(c.body) + "</p>" + say("LEXI", "\"" + esc(c.say) + "\""), main: { label: "Continue", fn: next } };
+      if (c.k === "teach" || c.k === "activity") return { title: lesson.title, env: "river", kicker: "Week " + n + " · Teach", cardClass: "duo", html: face(c.who || "LEXI") + "<h1>" + esc(c.title) + "</h1><p>" + esc(c.body) + "</p>" + say(c.who || "LEXI", "\"" + esc(c.say) + "\""), main: { label: "Continue", fn: next } };
       if (c.k === "try") {
         const picked = T().pick, checked = T().checked;
         return { title: lesson.title, env: "river", kicker: "Week " + n + " · Try", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.q) + "</p>" + opts(c.opts, picked) + (checked ? (picked === c.ans ? '<p class="fb-ok">' + esc(c.why) + "</p>" : '<p class="fb-no">Not yet. ' + esc(c.why) + "</p>") : ""),
@@ -259,14 +284,16 @@
           bind: (root) => { const el = root.querySelector("#cn"); el.oninput = () => { T().num = el.value; T().checked = 0; api.enable(!!el.value.trim()); }; } };
       }
       if (c.k === "sort") return sortScreen(lesson, n, c, next);
+      if (c.k === "papers") return papersScreen(lesson, n, c, next);
+      if (c.k === "plans") return plansScreen(lesson, n, c, next);
       if (c.k === "match") {
         const a = T().match || {};
-        return { title: lesson.title, env: "river", kicker: "Week " + n + " · Match", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.q) + "</p>" + matchHtml(c, a),
+        const miss = T().bad ? c.left.filter((p) => a[p[0]] !== c.ans[p[0]]).map((p) => p[1]) : [];
+        return { title: lesson.title, env: "river", kicker: "Week " + n + " · Match", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.q) + "</p>" + matchHtml(c, a) + (miss.length ? '<p class="fb-no">Not a match yet: ' + esc(miss.join(", ")) + ". Undo that pair and try a different meaning.</p>" : ""),
           main: { label: "Check", disabled: !matchReady(c, a), fn: () => {
             const ok = c.left.every((p) => a[p[0]] === c.ans[p[0]]);
             if (ok) { drops(2); next(); } else { T().bad = 1; render(); }
           } },
-          links: T().bad ? [] : [],
           bind: (root) => bindMatch(root, c, () => T().match, (v) => { T().match = v; T().bad = 0; }) };
       }
       if (c.k === "check") return checkScreen(lesson, n, c, i);
@@ -316,13 +343,38 @@
       const left = c.items.filter((it) => !t.sort[it[0]]);
       const current = left[0];
       const rows = c.items.map((it) => "<p><b>" + esc(it[0]) + "</b> · " + esc(t.sort[it[0]] || "not sorted") + "</p>").join("");
-      return { title: lesson.title, env: "river", kicker: "Week " + n + " · Activity", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.prompt) + "</p>" + rows + (current ? "<h2>" + esc(current[0]) + '</h2><div class="opts"><button type="button" class="opt" data-sort="helps">Helps</button><button type="button" class="opt" data-sort="hurts">Hurts</button></div>' : '<p class="fb-ok">Every item is sorted.</p>'),
+      return { title: lesson.title, env: "river", kicker: "Week " + n + " · Activity", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.prompt) + "</p>" + rows + (t.bad ? '<p class="fb-no">Not yet. “' + esc(t.bad) + "” does not go in that group. Read it again and tap the other button.</p>" : "") + (current ? "<h2>" + esc(current[0]) + '</h2><div class="opts"><button type="button" class="opt" data-sort="helps">Helps</button><button type="button" class="opt" data-sort="hurts">Hurts</button></div>' : '<p class="fb-ok">Every item is sorted.</p>'),
         main: { label: "Continue", disabled: !!current, fn: next },
         bind: (root) => root.querySelectorAll("[data-sort]").forEach((b) => b.onclick = () => {
           if (!current) return;
           if (b.dataset.sort !== current[1]) { t.bad = current[0]; render(); return; }
           t.sort[current[0]] = b.dataset.sort; t.bad = ""; drops(1); render();
         }) };
+    }
+    function papersScreen(lesson, n, c, next) {
+      const t = T();
+      if (!t.papers) t.papers = {};
+      const rows = c.items.map((name) => '<button type="button" class="opt" data-paper="' + esc(name) + '" aria-pressed="' + !!t.papers[name] + '">' + esc(name) + (t.papers[name] ? " · " + esc(t.papers[name]) : "") + "</button>").join("");
+      const ready = c.items.every((name) => t.papers[name]);
+      return { title: lesson.title, env: "river", kicker: "Week " + n + " · Checklist", cardClass: "duo", html: face("Legacy") + "<h1>" + esc(c.title) + "</h1><p>" + esc(c.prompt) + "</p>" + (t.paperPick ? "<p><b>" + esc(t.paperPick) + '</b></p><div class="opts"><button type="button" class="opt" data-know="We know the place">We know the place</button><button type="button" class="opt" data-know="We need to ask">We need to ask</button></div>' : "") + '<div class="opts">' + rows + "</div>",
+        main: { label: "Continue", disabled: !ready, fn: next },
+        bind: (root) => {
+          root.querySelectorAll("[data-paper]").forEach((b) => b.onclick = () => { t.paperPick = b.dataset.paper; render(); });
+          root.querySelectorAll("[data-know]").forEach((b) => b.onclick = () => { if (t.paperPick) t.papers[t.paperPick] = b.dataset.know; t.paperPick = ""; render(); });
+        } };
+    }
+    function plansScreen(lesson, n, c, next) {
+      const t = T();
+      const rows = c.plans.map((p) => {
+        const year = p.months ? p.month * p.months : p.month * 12;
+        const detail = p.months ? p.month + " × " + p.months + " months = $" + year : "$" + p.month + " a month · $" + year + " a year · deductible $" + p.ded;
+        return '<button type="button" class="opt" data-plan="' + p.id + '" aria-pressed="' + (t.plan === p.id) + '"><b>' + esc(p.name) + "</b><br>" + esc(detail) + (p.note ? "<br>" + esc(p.note) : "") + "</button>";
+      }).join("");
+      const checked = t.planChecked;
+      const ok = t.plan === c.ans;
+      return { title: lesson.title, env: "river", kicker: "Week " + n + " · Compare", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1>" + (c.repair ? "<p>Pretend repair: $" + c.repair + ".</p>" : "") + '<div class="opts">' + rows + "</div><p>" + esc(c.ask) + "</p>" + (checked ? (ok ? '<p class="fb-ok">' + esc(c.why) + "</p>" : '<p class="fb-no">Not yet. ' + esc(c.why) + "</p>") : ""),
+        main: { label: checked && ok ? "Continue" : "Check", disabled: !t.plan, fn: () => { if (t.planChecked && t.plan === c.ans) { drops(2); next(); } else { t.planChecked = 1; render(); } } },
+        bind: (root) => root.querySelectorAll("[data-plan]").forEach((b) => b.onclick = () => { t.plan = b.dataset.plan; t.planChecked = 0; render(); }) };
     }
     function checkItemOk(it, a) {
       if (it.type === "num") return api.toNum(a) === it.ans;
@@ -338,7 +390,8 @@
         const right = c.items.filter((it, j) => checkItemOk(it, ans[j])).length;
         const pct = Math.round(right / c.items.length * 100);
         const met = pct >= 80;
-        return { title: lesson.title, env: "nav", kicker: "Week " + n + " · Weekly Check", cardClass: "duo", html: "<h1>Check submitted</h1><p>You got " + right + " of " + c.items.length + ".</p><p>" + (met ? "That meets the 80% bar." : "You can try the check again.") + "</p>",
+        const missed = met ? "" : c.items.map((it, j) => checkItemOk(it, ans[j]) ? "" : '<div class="miss"><b>Question ' + (j + 1) + "</b><p>" + esc(it.q) + "</p><p>" + esc(it.why || "Review this week's practice, then try again.") + "</p></div>").join("");
+        return { title: lesson.title, env: "nav", kicker: "Week " + n + " · Weekly Check", cardClass: "duo", html: "<h1>Check submitted</h1><p>You got " + right + " of " + c.items.length + ".</p><p>" + (met ? "That meets the 80% bar." : "These questions need another look before you try again.") + "</p>" + missed,
           main: { label: met ? "Continue" : "Try again", fn: () => {
             S().kcheck["lesson" + n] = { pct, met, right, total: c.items.length };
             save();

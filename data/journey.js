@@ -36,7 +36,7 @@
     { id: 3, lane: "tax", type: "match", q: "Match each tax word to its meaning.", left: [["gross", "Gross pay"], ["net", "Net pay"], ["with", "Withholding"], ["ded", "Deduction"]], right: [["take", "Pay you take home"], ["before", "Pay before anything comes out"], ["held", "Tax held back from pay"], ["minus", "An amount taken out of pay"]] },
     { id: 4, lane: "tax", type: "num", q: "Your gross pay is $240. Taxes and other amounts take out $36. What is your take-home pay?", unit: "$" },
     { id: 5, lane: "systems", type: "one", q: "What does a budget do?", opts: ["It hides your bills", "It gives each dollar a job", "It spends every dollar today", "I'm not sure yet"] },
-    { id: 6, lane: "systems", type: "num", q: "A card has a $150 balance and a $500 limit. What percent of the limit is used?", unit: "%" },
+    { id: 6, lane: "systems", type: "num", q: "A card has a $150 balance and a $500 limit. What percent of the limit is used?", unit: "%", hint: "Enter as a whole percent, like 30. If the calculator shows 0.3, that is 0.3 × 100 = 30%." },
     { id: 7, lane: "legacy", type: "match", q: "Match each estate word to its meaning.", left: [["will", "Will"], ["ben", "Beneficiary"], ["trust", "Trust"], ["exec", "Executor"]], right: [["hold", "A plan that holds things for someone"], ["named", "The person named to receive something"], ["carry", "The person who carries out a will"], ["write", "A written plan for what you leave"]] },
     { id: 8, lane: "legacy", type: "one", q: "Who is a beneficiary?", opts: ["The store that sold the item", "The person named to receive something", "The bank teller on duty", "I'm not sure yet"] },
     { id: 9, lane: "protection", type: "num", q: "A pretend plan costs $15 each month. How much is that for 12 months?", unit: "$" },
@@ -93,7 +93,8 @@
   function check(items) { return { k: "check", title: "Weekly Check", items: items }; }
   R.lessons = {
     1: {
-      title: "Water and Money",
+      title: "Money: Paystub and Paycheck",
+      book: { label: "From the Book", text: "Every wealth journey begins with mindset, not money. If mindset is broken, the money will leak.", by: "Enyka Gaines" },
       open: "The river is the water. Money is the water in your life. Design just got a first paycheck from a market on Grand River.",
       cards: [
         { k: "teach", title: "Active and passive", say: "Active income comes from work you do. Passive income comes from something you already set up. This week we only practice pretend pay.", body: "Design works a shift. That pay is active. A story that pays later, with no shift that day, is passive. Most first paychecks are active." },
@@ -112,7 +113,8 @@
       ]
     },
     2: {
-      title: "The Dam and Taxes",
+      title: "Taxes: The Dam and the Forms",
+      book: { label: "From the Book", text: "Find the leak. Fix the plan. Build the legacy.", by: "Adriane Mayes" },
       open: "Last week the water moved. This week a dam holds some of it back. Taxes and withholdings work like those gates.",
       cards: [
         { k: "teach", title: "The dam", say: "A dam does not steal the river. It holds water and lets some through. Withholding holds some pay so tax can be paid.", body: "Take-home pay is what passes the gate. Forms tell the employer how much to hold." },
@@ -132,7 +134,8 @@
       ]
     },
     3: {
-      title: "Channels and Credit",
+      title: "Systems: Channels and Credit",
+      book: { label: "From the Book · Chapter 8", text: "Your credit score is built on habits, not luck. And habits can be changed in ninety days if you are intentional. Start today.", by: "Enyka Gaines" },
       open: "The river splits into channels. A budget is a channel. A credit report is a gauge that shows how past promises were kept.",
       cards: [
         { k: "teach", title: "Channels", say: "Water that has a channel can reach the garden. Money with a plan can reach the bill, the save jar, and the goal.", body: "Automation means the plan repeats, like a channel that keeps flowing." },
@@ -161,94 +164,122 @@
       ]
     },
     4: {
-      title: "The Bridge",
-      open: "A bridge lets people cross after you. Estate planning is the bridge for papers, wishes, and the people you name.",
+      title: "Estate Planning: The Bridge",
+      book: { label: "From the Book", text: "The person you trust with your documentation is the person you trust with your freedom.", by: "Adriane Mayes" },
+      open: "A bridge lets people cross after you. Estate planning is the bridge for papers, wishes, and the people a family names.",
       cards: [
-        { k: "teach", title: "Wills and names", say: "A will is a written plan. A beneficiary is the person named to receive something. A trust can hold things for someone.", body: "Adults make these papers with qualified help. In this Academy you only learn the words." },
-        { k: "try", title: "Try it", q: "What is a beneficiary?", opts: ["The person named to receive something", "A late fee", "A routing number"], ans: 0, why: "A beneficiary is the person named to receive something." },
-        { k: "activity", title: "Legacy papers", say: "Legacy keeps a list of questions, not private papers. Where is the will? Who is named? Who can help?", body: "You never upload a real will or a real ID here." },
-        { k: "try", title: "Simulation", q: "A family cannot find the papers. What leak is that?", opts: ["The papers have no known place", "The river is too wide", "The score is 700"], ans: 0, why: "If nobody knows where the papers are, the plan cannot be used." },
-        { k: "calc", title: "Bridge math", q: "A pretend gift of $20 is shared by 4 people equally. How much does each person get?", ans: 5, unit: "$", work: "$20 ÷ 4 = $5." },
+        { k: "teach", who: "Legacy", title: "Wills and names", say: "A will is a written plan. A beneficiary is the person named to receive something. A trust can hold things for someone.", body: "Adults make these papers with qualified help. In this Academy you only learn the words and the questions." },
+        { k: "try", title: "Try it", q: "What is a beneficiary?", opts: ["The person named to receive something", "The company that prints a form", "The day a bill is due"], ans: 0, why: "A beneficiary is the person named to receive something." },
+        { k: "papers", title: "Where are the important papers?", prompt: "Tap each item. Mark whether a family knows where it is, or still needs to ask. Do not type a real number.", items: ["Will", "Beneficiary form", "Trusted adult or executor", "Emergency contacts"] },
+        { k: "try", title: "A missing place", q: "A family cannot find the papers. What leak is that?", opts: ["Nobody knows where the papers are kept", "The savings goal is too small", "The paycheck arrived on Friday"], ans: 0, why: "If nobody knows the place, the plan cannot be used." },
+        { k: "activity", who: "Design", title: "Questions, not secrets", say: "Design asks a parent: Who is named? Where is the folder? Who can help if something happens?", body: "You never upload a real will, a real ID, or a password here." },
+        { k: "try", title: "Who carries it out", q: "Who carries out the wishes in a will?", opts: ["The executor", "The store clerk", "The bus driver"], ans: 0, why: "The executor is the person who carries out the will." },
+        { k: "calc", title: "Four-month fund", q: "A family wants a $1,200 emergency fund in 4 months. How much is that each month?", ans: 300, unit: "$", work: "$1,200 ÷ 4 = $300." },
+        { k: "try", title: "Three goals", q: "The same $1,200 is split across 3 equal goals. How much is each goal?", opts: ["$400", "$1,200", "$300"], ans: 0, why: "$1,200 ÷ 3 = $400." },
+        { k: "try", title: "A trust", q: "What can a trust do?", opts: ["Hold things for someone", "Replace every paycheck", "Delete a bill"], ans: 0, why: "A trust can hold things for the person named." },
         check([
-          { type: "one", q: "What is a will?", opts: ["A written plan for what you leave", "A pay stub", "A credit card"], ans: 0 },
-          { type: "one", q: "What can a trust do?", opts: ["Hold things for someone", "Replace a paycheck", "Delete a bill"], ans: 0 },
-          { type: "match", q: "Match each word.", left: [["will", "Will"], ["ben", "Beneficiary"], ["exec", "Executor"]], right: [["named", "Person named to receive"], ["carry", "Person who carries out the will"], ["plan", "Written plan"]], ans: { will: "plan", ben: "named", exec: "carry" } },
-          { type: "num", q: "$20 shared equally by 4 people. How much each?", ans: 5 },
-          { type: "one", q: "In this Academy, estate papers are…", opts: ["Practice words only", "Real papers to upload", "A password list"], ans: 0 }
+          { type: "one", q: "What is a will?", opts: ["A written plan for what you leave", "A pay stub", "A credit card"], ans: 0, why: "A will is a written plan." },
+          { type: "one", q: "What should you never type into this lesson?", opts: ["A real Social Security number", "A pretend first name", "A practice question"], ans: 0, why: "Real ID numbers stay out of the Academy." },
+          { type: "match", q: "Match each word.", left: [["will", "Will"], ["ben", "Beneficiary"], ["exec", "Executor"]], right: [["named", "Person named to receive"], ["carry", "Person who carries out the will"], ["plan", "Written plan"]], ans: { will: "plan", ben: "named", exec: "carry" }, why: "Each estate word has one job." },
+          { type: "num", q: "$1,200 split across 4 months. How much each month?", ans: 300, why: "$1,200 ÷ 4 = $300." },
+          { type: "one", q: "In this Academy, estate papers are…", opts: ["Practice words and questions only", "Real papers to upload", "A password list"], ans: 0, why: "This week is practice. Real papers stay with a trusted adult." }
         ])
       ]
     },
     5: {
-      title: "The Protection Wall",
+      title: "Insurance: The Protection Wall",
+      book: { label: "From the Book", text: "When you know better, you build better. Let’s build together.", by: "Enyka Gaines" },
       open: "A seawall protects the river bank when a storm hits. Insurance is a wall for money emergencies.",
       cards: [
-        { k: "teach", title: "The wall", say: "A premium is what you pay to keep the wall. A deductible is what you pay first when something happens. Coverage is what the plan agrees to help with.", body: "No plan pays for every loss. Read what is covered." },
-        { k: "try", title: "Try it", q: "What is a premium?", opts: ["The price to keep the plan", "The storm itself", "A credit score"], ans: 0, why: "A premium is the price of keeping the plan." },
-        { k: "activity", title: "Storm card", say: "Design lists three risks: a phone crack, a bike theft, and a missed bus. Not every risk needs the same wall.", body: "Name the risk, then ask what the plan covers." },
-        { k: "try", title: "Simulation", q: "The deductible is $100. The repair is $250. If the plan covers the rest, what does Design pay first?", opts: ["$100", "$250", "$0"], ans: 0, why: "The deductible is paid first." },
+        { k: "teach", who: "LEXI", title: "The wall", say: "A premium is what you pay to keep the wall. A deductible is what you pay first when something happens. Coverage is what the plan agrees to help with.", body: "No plan pays for every loss. Read what is covered." },
+        { k: "try", title: "Try it", q: "What is a premium?", opts: ["The price to keep the plan", "The repair bill itself", "A credit score"], ans: 0, why: "A premium is the price of keeping the plan." },
+        { k: "plans", title: "Two phone plans", repair: 400, plans: [{ id: "a", name: "Plan A", month: 12, ded: 100 }, { id: "b", name: "Plan B", month: 8, ded: 250 }], ask: "The phone repair is $400. Which plan costs less in a year with one repair?", ans: "a", why: "Plan A is $144 for the year plus a $100 deductible, or $244. Plan B is $96 plus $250, or $346." },
+        { k: "activity", who: "Design", title: "Storm card", say: "Design lists three risks: a phone crack, a bike theft, and a missed bus. Not every risk needs the same wall.", body: "Name the risk, then ask what the plan covers." },
+        { k: "try", title: "Deductible first", q: "The deductible is $100. The repair is $250. If the plan covers the rest, what does Design pay first?", opts: ["$100", "$250", "$150"], ans: 0, why: "The deductible is paid first." },
+        { k: "try", title: "Coverage limit", q: "Does insurance pay for every kind of loss?", opts: ["No. Coverage has limits", "Yes, every loss", "Only if the premium is low"], ans: 0, why: "A plan pays only what it covers." },
         { k: "calc", title: "Yearly premium", q: "A pretend plan costs $15 a month. How much is 12 months?", ans: 180, unit: "$", work: "$15 × 12 = $180." },
+        { k: "try", title: "Bike repair", q: "A bike repair is $180. The deductible is $50. If the plan covers the rest, what does the rider pay first?", opts: ["$50", "$180", "$130"], ans: 0, why: "The rider pays the $50 deductible first." },
+        { k: "try", title: "A password text", q: "A text asks for a bank password. What do you do?", opts: ["Contact the bank yourself with the official number", "Reply with the password", "Send a photo of the card"], ans: 0, why: "You contact the bank yourself. You do not send a password." },
         check([
-          { type: "one", q: "What is a deductible?", opts: ["What you pay before insurance pays", "A gift", "The company logo"], ans: 0 },
-          { type: "one", q: "Does insurance pay for every kind of loss?", opts: ["No. Coverage has limits", "Yes, always", "Only on Fridays"], ans: 0 },
-          { type: "match", q: "Match each insurance word.", left: [["prem", "Premium"], ["ded", "Deductible"], ["cov", "Coverage"]], right: [["first", "Paid before the plan pays"], ["price", "Price to keep the plan"], ["help", "What the plan agrees to help with"]], ans: { prem: "price", ded: "first", cov: "help" } },
-          { type: "num", q: "$15 × 12 months. What is the yearly cost?", ans: 180 },
-          { type: "one", q: "A text asks for your bank password. What do you do?", opts: ["Send it", "Contact the bank yourself with the official number", "Post it"], ans: 1 }
+          { type: "one", q: "What is a deductible?", opts: ["What you pay before insurance pays", "A gift", "The company logo"], ans: 0, why: "A deductible is paid before the plan pays." },
+          { type: "one", q: "Does the lowest monthly price always mean the lowest cost after a repair?", opts: ["No. Add the deductible too", "Yes, always", "Only in December"], ans: 0, why: "A lower premium can hide a higher deductible." },
+          { type: "match", q: "Match each insurance word.", left: [["prem", "Premium"], ["ded", "Deductible"], ["cov", "Coverage"]], right: [["first", "Paid before the plan pays"], ["price", "Price to keep the plan"], ["help", "What the plan agrees to help with"]], ans: { prem: "price", ded: "first", cov: "help" }, why: "Premium, deductible, and coverage are three different jobs." },
+          { type: "num", q: "$15 × 12 months. What is the yearly cost?", ans: 180, why: "$15 × 12 = $180." },
+          { type: "one", q: "Plan A costs $12 a month and has a $100 deductible. What is 12 months of premiums?", opts: ["$144", "$100", "$12"], ans: 0, why: "$12 × 12 = $144." }
         ])
       ]
     },
     6: {
-      title: "The Engine",
+      title: "AI: The Engine",
+      book: { label: "From the Book", text: "AI does not replace the expert. It makes the expert more efficient.", by: "Adriane Mayes" },
       open: "A waterwheel uses the river to do work. AI can be an engine that works faster. It still needs a careful hand.",
       cards: [
-        { k: "teach", title: "The wheel", say: "AI can draft, sort, and explain. It can also be wrong. You stay the captain.", body: "A safe habit is simple: give a clear job, hide private numbers, and check the answer." },
-        { k: "try", title: "Try it", q: "AI gives a budget. What do you do?", opts: ["Check it before you use it", "Share your password", "Assume it is always right"], ans: 0, why: "You check the answer before you use it." },
-        { k: "activity", title: "Safe prompt", say: "A clear prompt names the job, the pretend numbers, and the form of the answer.", body: "Never put a real account number, password, or full ID in a prompt." },
-        { k: "try", title: "Simulation", q: "Which prompt is safer?", opts: ["Here is my real password. Fix my bank.", "Use pretend numbers. Make a one-week snack budget as a table.", "Tell me how to get rich with no work."], ans: 1, why: "Pretend numbers and a clear job are safer." },
+        { k: "teach", who: "LEXI", title: "The wheel", say: "AI can draft, sort, and explain. It can also be wrong. You stay the captain.", body: "A safe habit is simple: give a clear job, hide private numbers, and check the answer." },
+        { k: "try", title: "Try it", q: "AI gives a budget. What do you do?", opts: ["Check it before you use it", "Use it even if the math looks off", "Paste a real account number so it can be exact"], ans: 0, why: "You check the answer before you use it." },
+        { k: "activity", who: "Design", title: "Safe prompt", say: "A clear prompt names the job, the pretend numbers, and the form of the answer.", body: "Never put a real account number, password, or full ID in a prompt." },
+        { k: "try", title: "Fix the prompt", q: "Design wants a one-week snack budget. Which prompt is clearer and safer?", opts: ["Make a one-week snack budget for a pretend teen with $40. Show food and bus fare as a table.", "Help me with money stuff.", "Here is my login. Look at my real account and fix it."], ans: 0, why: "The safer prompt names the job, uses pretend numbers, and asks for a table." },
+        { k: "try", title: "What to remove", q: "A draft prompt says: Use my real card number 4111 and make a budget. What should come out?", opts: ["The real card number", "The word budget", "The request for a table"], ans: 0, why: "A real card number does not belong in a prompt." },
         { k: "calc", title: "Engine math", q: "AI says a $9 snack bought 4 times costs $30. What is the correct total?", ans: 36, unit: "$", work: "$9 × 4 = $36. The AI answer was wrong, so you check." },
+        { k: "try", title: "Check the helper", q: "AI says 15 × $12 = $170. What should you do?", opts: ["Recalculate it. 15 × $12 = $180.", "Trust $170 because AI wrote it", "Ask AI to guess again with no numbers"], ans: 0, why: "You check the math. 15 × $12 = $180." },
+        { k: "try", title: "Who decides", q: "Who makes the final money choice?", opts: ["You", "The AI", "The first answer on the screen"], ans: 0, why: "AI can help. You make the choice." },
         check([
-          { type: "one", q: "Does AI always give correct answers?", opts: ["No", "Yes", "Only on tests"], ans: 0 },
-          { type: "one", q: "What should stay out of an AI chat?", opts: ["Passwords and account numbers", "A pretend budget", "A practice question"], ans: 0 },
-          { type: "match", q: "Match each safe habit.", left: [["prompt", "Clear prompt"], ["priv", "Private"], ["check", "Check"]], right: [["hide", "Keep secrets out"], ["job", "Name the job"], ["true", "See if the answer is true"]], ans: { prompt: "job", priv: "hide", check: "true" } },
-          { type: "num", q: "$9 × 4. What is the total?", ans: 36 },
-          { type: "one", q: "Who makes the final money choice?", opts: ["You", "The waterwheel", "A random guess"], ans: 0 }
+          { type: "one", q: "Does AI always give correct answers?", opts: ["No", "Yes", "Only on tests"], ans: 0, why: "AI can be wrong, so you check." },
+          { type: "one", q: "What should stay out of an AI chat?", opts: ["Passwords and account numbers", "A pretend budget", "A practice question"], ans: 0, why: "Private numbers stay out." },
+          { type: "match", q: "Match each safe habit.", left: [["prompt", "Clear prompt"], ["priv", "Private"], ["check", "Check"]], right: [["hide", "Keep secrets out"], ["job", "Name the job"], ["true", "See if the answer is true"]], ans: { prompt: "job", priv: "hide", check: "true" }, why: "A clear job, private numbers kept out, and a check." },
+          { type: "num", q: "$9 × 4. What is the total?", ans: 36, why: "$9 × 4 = $36." },
+          { type: "one", q: "Which prompt is safer?", opts: ["Use pretend numbers and name the job", "Paste a real password", "Ask for a guess with no details"], ans: 0, why: "Pretend numbers and a clear job are safer." }
         ])
       ]
     },
     7: {
-      title: "Build Your Own Channel",
+      title: "Business: Build Your Own Channel",
+      book: { label: "From the Book · Chapter 8", text: "Your credit score is built on habits, not luck. And habits can be changed in ninety days if you are intentional. Start today.", by: "Enyka Gaines" },
       open: "Some people dig a new channel. A business is a channel you build. Borrowing can fill it or flood it.",
       cards: [
-        { k: "teach", title: "Your channel", say: "Revenue is money that comes in. Costs are money that goes out. Profit is what remains.", body: "Good credit can make borrowing calmer. Bad credit can make it cost more. This week uses pretend numbers only. You do not sell to strangers." },
-        { k: "try", title: "Try it", q: "What is profit?", opts: ["Revenue minus costs", "Revenue plus costs", "A loan only"], ans: 0, why: "Profit is revenue minus costs." },
-        { k: "activity", title: "Pretend stand", say: "Legacy's pretend stand sells 10 cards at $3. Costs are $12.", body: "Revenue is $30. Profit is $18. No real sale is required." },
-        { k: "try", title: "Simulation", q: "A lender offers $60 a month and does not say for how long. What do you ask?", opts: ["What is the total cost and the full time?", "Where do I sign right now?", "Can I skip the math?"], ans: 0, why: "The monthly price is not the total cost." },
-        { k: "calc", title: "Profit math", q: "Revenue is $30. Costs are $12. What is profit?", ans: 18, unit: "$", work: "$30 − $12 = $18." },
+        { k: "teach", who: "Legacy", title: "Your channel", say: "Revenue is money that comes in. Costs are money that goes out. Profit is what remains.", body: "Good credit can make borrowing calmer. Weaker credit can make it cost more. This week uses pretend numbers only. You do not sell to strangers." },
+        { k: "try", title: "Try it", q: "What is profit?", opts: ["Revenue minus costs", "Revenue plus costs", "The loan payment only"], ans: 0, why: "Profit is revenue minus costs." },
+        { k: "activity", who: "Legacy", title: "Pretend print shop", say: "Legacy's pretend shop sells 20 prints at $8. Costs are $70.", body: "Revenue is $160. No real sale is required." },
+        { k: "calc", title: "Profit math", q: "Revenue is $160. Costs are $70. What is profit?", ans: 90, unit: "$", work: "$160 − $70 = $90." },
+        { k: "try", title: "Break-even", q: "Costs are $70. Each print sells for $8. How many prints cover the costs?", opts: ["9 prints, because 9 × $8 = $72", "2 prints", "70 prints"], ans: 0, why: "Break-even is the point where revenue covers costs. 8 × $8 = $64, which is still short. 9 × $8 = $72." },
+        { k: "plans", title: "Two equipment loans", repair: 0, plans: [{ id: "a", name: "Loan A", month: 40, months: 6, note: "Good-credit offer" }, { id: "b", name: "Loan B", month: 35, months: 12, note: "Longer, costlier offer" }], ask: "Which loan costs less in total?", ans: "a", why: "Loan A is $40 × 6 = $240. Loan B is $35 × 12 = $420. The smaller monthly bill costs more overall." },
+        { k: "try", title: "Ask the total", q: "A lender offers $35 a month and does not say for how long. What do you ask?", opts: ["What is the total cost and the full time?", "Where do I sign today?", "Can the monthly bill be the only number?"], ans: 0, why: "The monthly price is not the total cost." },
+        { k: "try", title: "Credit and the loan", q: "What can weaker credit do to borrowing?", opts: ["It can make the loan cost more", "It always makes the loan free", "It deletes the loan"], ans: 0, why: "Weaker credit can raise the cost of borrowing." },
         check([
-          { type: "one", q: "What is revenue?", opts: ["Money that comes in", "Money that goes out", "A credit score"], ans: 0 },
-          { type: "one", q: "What can bad credit do to borrowing?", opts: ["It can make borrowing cost more", "It always makes borrowing free", "It deletes the loan"], ans: 0 },
-          { type: "match", q: "Match each business word.", left: [["rev", "Revenue"], ["cost", "Costs"], ["prof", "Profit"]], right: [["out", "Money that goes out"], ["left", "What remains"], ["in", "Money that comes in"]], ans: { rev: "in", cost: "out", prof: "left" } },
-          { type: "num", q: "Revenue $30 minus costs $12. What is profit?", ans: 18 },
-          { type: "one", q: "This business practice asks you to…", opts: ["Use pretend numbers only", "Sell to strangers today", "Sign a real loan"], ans: 0 }
+          { type: "one", q: "What is revenue?", opts: ["Money that comes in", "Money that goes out", "A credit score"], ans: 0, why: "Revenue is money coming in." },
+          { type: "one", q: "Loan A costs $240 total. Loan B costs $420 total. Which costs less?", opts: ["Loan A", "Loan B", "They cost the same"], ans: 0, why: "$240 is less than $420." },
+          { type: "match", q: "Match each business word.", left: [["rev", "Revenue"], ["cost", "Costs"], ["prof", "Profit"]], right: [["out", "Money that goes out"], ["left", "What remains"], ["in", "Money that comes in"]], ans: { rev: "in", cost: "out", prof: "left" }, why: "Revenue comes in, costs go out, profit remains." },
+          { type: "num", q: "Revenue $160 minus costs $70. What is profit?", ans: 90, why: "$160 − $70 = $90." },
+          { type: "one", q: "This business practice asks you to…", opts: ["Use pretend numbers only", "Sell to strangers today", "Sign a real loan"], ans: 0, why: "The Academy uses pretend numbers. No real sale or loan." }
         ])
       ]
     },
     8: {
-      title: "The Whole Living River",
-      open: "You have seen the water, the dam, the channels, the bridge, the wall, the engine, and your own channel. Now the river is one system.",
+      title: "Put It All Together",
+      book: { label: "From the Book · Chapter 9", text: "Find the leak. Fix the plan. Build the legacy.", by: "Adriane Mayes" },
+      open: "An 18-year-old gets a first paycheck. Money, taxes, credit, protection, papers, and AI all touch that one week.",
       cards: [
-        { k: "teach", title: "One river", say: "Money, taxes, systems, estate plans, insurance, and AI all touch the same water. A leak in one place can show up in another.", body: "You do not have to fix every leak today. You pick the next true step." },
-        { k: "try", title: "Try it", q: "What is the Academy question at the end?", opts: ["You vs. You", "You vs. everyone", "Who is fastest"], ans: 0, why: "The finish line is your own growth." },
-        { k: "activity", title: "System check", say: "Name one leak you found, one plan you fixed, and one thing you can teach.", body: "That is Find the Leak, Fix the Plan, Build the Legacy." },
-        { k: "try", title: "Simulation", q: "Week 8 You is about to retake the 12 questions. What stays the same?", opts: ["The same 12 questions, in the same order", "A brand new secret test", "Only one question"], ans: 0, why: "The post-assessment repeats the same 12 questions." },
-        { k: "calc", title: "River math", q: "Day 1 score is 4. Week 8 score is 9. How many more questions is that?", ans: 5, unit: "", work: "9 − 4 = 5." },
+        { k: "teach", who: "LEXI", title: "One river", say: "A leak in one place can show up in another. Read the stub, the tax gate, the card, the wall, and the helper before you decide.", body: "You do not have to fix every leak today. You pick the next true step." },
+        { k: "try", title: "First paycheck", q: "Gross pay is $480. Withholding and other deductions are $72. What is take-home pay?", opts: ["$408", "$480", "$72"], ans: 0, why: "$480 − $72 = $408." },
+        { k: "calc", title: "Tax held back", q: "Gross pay is $480. $72 is held back. What is take-home pay?", ans: 408, unit: "$", work: "$480 − $72 = $408." },
+        { k: "try", title: "Card use", q: "A card has a $150 balance and a $500 limit. What percent is used?", opts: ["30%", "15%", "50%"], ans: 0, why: "$150 ÷ $500 = 30%." },
+        { k: "try", title: "Protection choice", q: "A phone plan costs $10 a month with a $75 deductible. A crack will cost $200 to fix. What should you compare?", opts: ["The yearly premium plus the deductible", "Only the monthly price", "Only the color of the phone"], ans: 0, why: "The monthly price is not the whole cost of a repair." },
+        { k: "try", title: "Papers", q: "A first job asks for a beneficiary on a workplace form. What is that person?", opts: ["The person named to receive something", "The person who sets the hourly rate", "The bank's routing number"], ans: 0, why: "A beneficiary is the person named to receive something." },
+        { k: "try", title: "AI helper", q: "AI says take-home pay is $480 because it ignored the $72 held back. What do you do?", opts: ["Check the stub. Take-home is $408.", "Use $480 because AI wrote it", "Paste the real Social Security number so AI can be sure"], ans: 0, why: "You check the stub. $480 − $72 = $408." },
+        { k: "activity", who: "Design", title: "Next true step", say: "Design writes one step: read every stub, keep the card balance low, and ask a trusted adult before signing.", body: "That is Find the Leak, Fix the Plan, Build the Legacy." },
         check([
-          { type: "one", q: "What are the three steps of the framework?", opts: ["Find the Leak, Fix the Plan, Build the Legacy", "Spend, hide, forget", "Guess, rush, skip"], ans: 0 },
-          { type: "one", q: "The post-assessment is…", opts: ["The same 12 questions as Day 1", "A different secret quiz", "Optional and unscored"], ans: 0 },
-          { type: "match", q: "Match each river picture.", left: [["dam", "Dam"], ["wall", "Seawall"], ["wheel", "Waterwheel"]], right: [["ai", "AI engine"], ["tax", "Taxes and withholding"], ["ins", "Insurance"]], ans: { dam: "tax", wall: "ins", wheel: "ai" } },
-          { type: "num", q: "Week 8 score 9 minus Day 1 score 4. What is the growth?", ans: 5 },
-          { type: "one", q: "After the post-assessment, you will…", opts: ["Revisit the 5 F's and see Day 1 next to Week 8", "Delete your Day 1 notes", "Start a real bank account in the app"], ans: 0 }
+          { type: "one", q: "Gross pay is $480 and $72 is held back. What is take-home pay?", opts: ["$408", "$480", "$552"], ans: 0, why: "$480 − $72 = $408." },
+          { type: "one", q: "$150 used of a $500 limit is…", opts: ["30%", "50%", "15%"], ans: 0, why: "$150 ÷ $500 = 30%." },
+          { type: "match", q: "Match each river picture.", left: [["dam", "Dam"], ["wall", "Seawall"], ["wheel", "Waterwheel"]], right: [["ai", "AI engine"], ["tax", "Taxes and withholding"], ["ins", "Insurance"]], ans: { dam: "tax", wall: "ins", wheel: "ai" }, why: "The dam is taxes, the wall is insurance, and the wheel is AI." },
+          { type: "num", q: "$480 − $72. What is take-home pay?", ans: 408, why: "$480 − $72 = $408." },
+          { type: "one", q: "AI gives a money answer. What should you do?", opts: ["Check it against the stub or the math", "Use it with no check", "Send a real password"], ans: 0, why: "You check the answer before you use it." }
         ])
       ]
     }
   };
+  Object.keys(R.lessons).forEach((n) => {
+    R.lessons[n].cards.forEach((card) => {
+      if (card.k !== "check") return;
+      card.items.forEach((it) => { if (!it.why) it.why = "Look back at this week's practice, then try the check again."; });
+    });
+  });
 })();

@@ -1,0 +1,75 @@
+/* Daily lessons follow the same 8-week order as the Duolingo journey. Pretend numbers only. */
+(function () {
+  const R = window.RLRA;
+  if (!R.daily || !R.daily.lessons) return;
+  const L = (adv, q, opts, ans, why, turn) => ({ adv, check: { q, opts, ans, why }, turn });
+  const rows = [
+    L("Design works a shift at a market on Grand River. That pay is active income.", "Pay from hours you worked is…", ["Active income", "A bill"], 0, "Work you do earns active income.", "Name one kind of active income."),
+    L("A practice stub shows hours, rate, gross pay, deductions, and net pay.", "Gross pay is…", ["Pay before anything comes out", "Pay after deductions"], 0, "Gross pay is before deductions.", "What is the difference between gross and net?"),
+    L("Where you live and work can change a city tax on the stub.", "Can two people with the same pay take home different amounts?", ["Yes", "No"], 0, "Local tax can change take-home pay.", "Name federal, state, and city."),
+    L("The stub says 18 hours. Design counted 20. He should ask, not ignore it.", "Should a short stub be ignored?", ["No", "Yes"], 0, "Check the hours and ask.", "Write one polite question for payroll."),
+    L("Net pay is the money that arrives. A plan gives each dollar a job.", "Should a spending plan start from net pay?", ["Yes", "No"], 0, "You can only assign money that arrives.", "Name one job for a dollar."),
+    L("Saving a set amount from each check is a plan, not a leftover hope.", "Can one dollar be saved and spent at the same time?", ["No", "Yes"], 0, "A spent dollar is not saved.", "Name one savings goal."),
+    L("You vs You. Look at the stub again and name one leak.", "Is this week about your own paycheck habits?", ["Yes", "No"], 0, "The comparison is you against your own start.", "Name one thing you can read on a stub."),
+    L("A dam holds some river water back. Withholding holds some pay back.", "What does withholding do?", ["Holds tax back from pay", "Adds a bonus"], 0, "Withholding holds tax from the paycheck.", "What is take-home pay?"),
+    L("Take-home pay is gross pay minus the amounts held back.", "Gross $240 minus $36 is…", ["$204", "$276"], 0, "$240 − $36 = $204.", "Write the take-home math."),
+    L("Form W-4 tells an employer how much federal tax to hold.", "Which form is about federal withholding?", ["Form W-4", "A grocery list"], 0, "Form W-4 is the federal withholding form.", "What does withholding mean?"),
+    L("Michigan MI-W4 and Detroit DW-4 are practice forms. Never enter a real SSN.", "Are these Academy forms real forms to sign?", ["No, practice only", "Yes, with a real SSN"], 0, "Practice only. Never enter a real SSN.", "Name one Michigan or Detroit form."),
+    L("Deductions are amounts taken out. Not every deduction is the same kind of tax.", "Is take-home pay the same as gross pay?", ["No", "Yes"], 0, "Take-home pay is what remains.", "Name one deduction."),
+    L("Keep tax papers in a known place. Do not upload real returns here.", "Should a real tax return be uploaded to this lesson?", ["No", "Yes"], 0, "Real returns stay private.", "Name one paper a worker might keep."),
+    L("You vs You. Name one tax word you can now explain.", "Can you explain withholding in one sentence?", ["Yes, after practice", "No need"], 0, "Practice makes the word usable.", "Write that sentence."),
+    L("A budget is a channel. Each dollar gets a job.", "What does a budget do?", ["Gives each dollar a job", "Hides bills"], 0, "A budget assigns the money.", "Name one budget job."),
+    L("Automation means the plan repeats, like a channel that keeps flowing.", "Can a repeating bill reminder help a plan?", ["Yes", "No"], 0, "A reminder helps the plan repeat.", "Name one bill to put on a calendar."),
+    L("A pretend credit report has personal info, accounts, payments, and inquiries.", "What does payment history show?", ["On time or late", "The weather"], 0, "Payment history shows on time or late.", "Name one report section."),
+    L("$150 used of a $500 limit is 30%.", "$150 ÷ $500 is…", ["30%", "50%"], 0, "$150 ÷ $500 = 30%.", "Write the utilization."),
+    L("Jordan's pretend report has a wrong address and a wrong late mark.", "What should you do with a line that looks wrong?", ["Check it and ask", "Ignore it"], 0, "A wrong line should be checked.", "Name one error to spot."),
+    L("A hard inquiry happens when you apply. A soft inquiry is a look that does not affect the score.", "Which inquiry happens when you apply?", ["Hard inquiry", "Soft inquiry"], 0, "Applying creates a hard inquiry.", "What is a soft inquiry?"),
+    L("You vs You. Credit is a language. Read the report before you decide.", "Is a credit score built only on luck?", ["No", "Yes"], 0, "Habits show up on the report.", "Name one habit that helps."),
+    L("A bridge carries people after you. Estate planning is that bridge.", "What is a will?", ["A written plan", "A pay stub"], 0, "A will is a written plan.", "Who might a will name?"),
+    L("A beneficiary is the person named to receive something.", "Who is a beneficiary?", ["The person named to receive", "The cashier"], 0, "The named person is the beneficiary.", "Why does the name matter?"),
+    L("An executor carries out the will. A trusted adult can help a young person ask questions.", "Who carries out a will?", ["The executor", "The bus driver"], 0, "The executor carries out the will.", "Name a role, not a secret."),
+    L("Papers need a known place. Never type a real SSN here.", "What leak is a missing folder?", ["Nobody knows where the papers are", "The river is wide"], 0, "A missing place is a leak.", "Where could a family keep a list of places?"),
+    L("A family talk can be a question: Where are the papers? Who is named?", "Should this lesson ask for a real password?", ["No", "Yes"], 0, "Passwords stay private.", "Write one family question."),
+    L("You vs You. Name one estate word you can explain.", "Is legacy only for rich people?", ["No", "Yes"], 0, "A plan and a named person are a start.", "Write one sentence about a will."),
+    L("A seawall protects the bank. Insurance is a wall for some money emergencies.", "What is a premium?", ["The price to keep the plan", "The storm"], 0, "A premium keeps the plan.", "What is a deductible?"),
+    L("A lower monthly price can hide a higher deductible.", "Should you compare only the monthly price?", ["No", "Yes"], 0, "Add the deductible too.", "What else would you compare?"),
+    L("The deductible is paid first. Then the plan may pay the covered rest.", "A $200 repair with a $50 deductible. What is paid first?", ["$50", "$200"], 0, "The deductible is paid first.", "What might the plan pay after that?"),
+    L("Coverage is what the plan agrees to help with. Not every loss is covered.", "Does insurance pay every loss?", ["No", "Yes"], 0, "Coverage has limits.", "Name one question to ask about coverage."),
+    L("Plan A: $12 a month, $100 deductible. Plan B: $8 a month, $250 deductible.", "Which number is missing if you only look at $8?", ["The deductible", "The river name"], 0, "The deductible changes the repair cost.", "Which plan would you compare first, and why?"),
+    L("After a repair, add the year's premiums and the deductible.", "Is the cheapest month always the cheapest claim year?", ["No", "Yes"], 0, "A claim year includes the deductible.", "Write Plan A premiums for 12 months at $12."),
+    L("You vs You. Name one protection word you can use.", "Can a text that asks for a password be ignored as a bank request?", ["Yes, contact the bank yourself", "No, send the password"], 0, "Contact the bank yourself.", "What will you check before you trust a plan?"),
+    L("A waterwheel does work. AI can work faster. You still steer.", "Does AI always give correct answers?", ["No", "Yes"], 0, "AI can be wrong.", "What will you check?"),
+    L("A clear prompt names the job, pretend numbers, and the form of the answer.", "Which prompt is clearer?", ["Make a table of a $40 snack budget", "Help me"], 0, "A clear job gets a clearer answer.", "Rewrite a vague prompt."),
+    L("Private numbers stay out of an AI chat.", "Should a real card number go in a prompt?", ["No", "Yes"], 0, "Private numbers stay out.", "Name one thing to remove from a prompt."),
+    L("AI said $9 × 4 = $30. The correct total is $36.", "What is $9 × 4?", ["$36", "$30"], 0, "$9 × 4 = $36.", "Why check AI math?"),
+    L("Fix the prompt: remove private info, add the goal, ask for a table.", "What makes a prompt safer?", ["Pretend numbers and a clear job", "A real password"], 0, "Pretend numbers and a clear job are safer.", "Write one safer prompt."),
+    L("You make the final money choice.", "Who decides after AI answers?", ["You", "The chat"], 0, "You stay the captain.", "Name one check you will do."),
+    L("You vs You. Name one safe AI habit.", "Is a screenshot of an answer the same as a checked answer?", ["No", "Yes"], 0, "A check needs the math or the source.", "Write your check habit."),
+    L("A business is a channel you build. Revenue comes in. Costs go out.", "What is revenue?", ["Money that comes in", "Money that goes out"], 0, "Revenue is money coming in.", "Name one cost."),
+    L("20 prints at $8 is $160 of revenue.", "What is 20 × $8?", ["$160", "$80"], 0, "20 × $8 = $160.", "What are costs in your own words?"),
+    L("Revenue $160 minus costs $70 is $90 profit.", "What is profit?", ["Revenue minus costs", "Revenue plus costs"], 0, "Profit is what remains.", "Write the profit math."),
+    L("Break-even is when revenue covers costs. 9 prints at $8 cover $70.", "Do 8 prints at $8 cover $70?", ["No", "Yes"], 0, "8 × $8 = $64, which is short of $70.", "How many prints cover $70?"),
+    L("Loan A: $40 for 6 months is $240. Loan B: $35 for 12 months is $420.", "Which loan costs less in total?", ["Loan A", "Loan B"], 0, "$240 is less than $420.", "Why can a smaller monthly bill cost more?"),
+    L("Weaker credit can make borrowing cost more. This is practice, not a real loan.", "What should you ask besides the monthly bill?", ["The total cost and the time", "Only the monthly bill"], 0, "The monthly bill is not the total.", "What does Chapter 8 say about habits?"),
+    L("You vs You. Name one business or borrowing number you can calculate.", "Do you need to sell to strangers to finish this week?", ["No", "Yes"], 0, "Pretend numbers are enough.", "Write revenue minus costs in your own words."),
+    L("The river is one system. A first paycheck touches more than one topic.", "Can a tax leak show up on a paycheck?", ["Yes", "No"], 0, "Withholding changes take-home pay.", "Name two topics on one stub."),
+    L("Gross $480. Hours and rate made that gross.", "Is gross pay the amount after deductions?", ["No", "Yes"], 0, "Gross is before deductions.", "What will you read first on a stub?"),
+    L("$480 minus $72 held back is $408.", "What is $480 − $72?", ["$408", "$480"], 0, "$480 − $72 = $408.", "What was held back?"),
+    L("$150 of a $500 limit is 30% used.", "What percent is $150 of $500?", ["30%", "50%"], 0, "$150 ÷ $500 = 30%.", "Why does utilization matter?"),
+    L("A repair choice compares the premium and the deductible.", "Is the monthly price the whole repair cost?", ["No", "Yes"], 0, "Add the deductible.", "What two numbers will you compare?"),
+    L("AI said take-home was $480 and ignored the $72. Check the stub.", "What is the checked take-home pay?", ["$408", "$480"], 0, "The stub shows $408.", "What will you check before you trust AI?"),
+    L("You vs You. Day 1 and Week 8 can stand side by side.", "Is the finish line you against everyone else?", ["No", "Yes"], 0, "The finish line is your own growth.", "Name one thing Week 8 You can do that Day 1 You could not."),
+    L("The same 12 questions come back. Then you look at Day 1 You and Week 8 You.", "Should the last check use a brand new secret quiz?", ["No", "Yes"], 0, "The last check repeats the same 12 questions.", "Write one way you grew.")
+  ];
+  if (rows.length !== 56) throw new Error("daily map needs 56 lessons");
+  R.daily.lessons = rows;
+  R.daily.weekFit = {
+    2: "This week, add one tax-paper step to your project.",
+    3: "This week, add one budget or credit-report step.",
+    4: "This week, add one question about where important papers are kept.",
+    5: "This week, add one protection step.",
+    6: "This week, add one safe AI habit.",
+    7: "This week, add one profit or borrowing check.",
+    8: "This week, use two topics together on one pretend paycheck."
+  };
+})();

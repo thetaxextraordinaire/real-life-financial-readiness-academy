@@ -385,6 +385,112 @@ await page.evaluate(() => RLRA._go({ v: "home" }));
 await page.waitForTimeout(200);
 const nav = await page.evaluate(() => ({ home: !!document.querySelector('[data-tab="home"]'), back: !!document.querySelector('[data-top="back"]'), errors: 0 }));
 if (!nav.home || !nav.back) issues.push("home or back missing");
-console.log(JSON.stringify({ issues, errors, leak, pay, river, pause, teach, c02, tools, intro, calcQ, credit }, null, 1));
+const map = await page.evaluate(() => {
+  const want = RLRA.overview.map((row) => row.short + "|" + row.title);
+  RLRA._go({ v: "journey" });
+  const journey = document.body.innerText;
+  const titles = RLRA.overview.every((row) => journey.indexOf(row.short) >= 0 && RLRA.weeks[row.n - 1].title === row.title && RLRA.lessons[row.n].title === row.title);
+  const daily = RLRA.weeks.every((w) => w.daily && w.daily.length === 7);
+  const old = /Open the full episode|The Current That Pulls You Backward|What Lies Beneath/.test(journey);
+  return { titles, daily, old, want, lessons: RLRA.daily.lessons.length, selects: document.querySelectorAll("select").length, hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 };
+});
+if (!map.titles || !map.daily || map.old) issues.push("week map labels do not match the journey");
+if (map.lessons !== 56) issues.push("daily lessons " + map.lessons);
+if (map.selects || map.hscroll) issues.push("journey map has a dropdown or sideways scroll");
+await page.evaluate(() => { const s = RLRA._state(); s.pre = { ans: {}, conf: null, done: false }; RLRA.store.save(s); RLRA._go({ v: "qa", ph: "pre", i: 1 }); });
+await page.waitForTimeout(200);
+const unsure = await page.evaluate(() => [...document.querySelectorAll("[data-link]")].some((b) => /not sure yet/i.test(b.textContent)));
+if (!unsure) issues.push("calculator question missing I'm not sure yet");
+await page.evaluate(() => RLRA._go({ v: "qa", ph: "pre", i: 5 }));
+await page.waitForTimeout(200);
+const pct = await page.evaluate(() => ({ hint: /whole percent, like 30/.test(document.body.innerText), unit: !!document.querySelector(".unit"), unsure: [...document.querySelectorAll("[data-link]")].some((b) => /not sure yet/i.test(b.textContent)) }));
+if (!pct.hint || !pct.unit || !pct.unsure) issues.push("percent question missing cue or not-sure button");
+await page.evaluate(() => {
+  const s = RLRA._state();
+  s.pre = { ans: {}, conf: 3, done: true, score: { total: 7, lanes: { money: 1, tax: 1, systems: 1, legacy: 1, protection: 1, ai: 2 }, band: "Developing Readiness" } };
+  s.fivef = { day1: { family: { chips: ["Friends I trust"], note: "My sister keeps me steady." }, finance: { chips: [], note: "I want a plan." } }, week8: {}, day1Done: true, week8Done: false };
+  RLRA.store.save(s);
+  RLRA._go({ v: "fivef", when: "day1", i: 5 });
+});
+await page.waitForTimeout(200);
+const blue = await page.evaluate(() => document.body.innerText);
+if (!/My sister keeps me steady/.test(blue) || !/7 of 12/.test(blue)) issues.push("blueprint missing note or finance score");
+await page.evaluate(() => {
+  const i = RLRA.lessons[3].cards.findIndex((c) => c.k === "match");
+  RLRA._go({ v: "lesson", n: 3, i, started: 1 });
+});
+await page.waitForTimeout(200);
+const matchIds = await page.evaluate(() => RLRA.lessons[3].cards.find((c) => c.k === "match").left.map((p) => p[0]));
+for (const id of matchIds) {
+  await page.locator('[data-ml="' + id + '"]').click();
+  await page.waitForTimeout(280);
+  const wrong = await page.evaluate((id) => {
+    const card = RLRA.lessons[3].cards.find((c) => c.k === "match");
+    const hit = [...document.querySelectorAll("[data-mr]")].find((r) => r.getAttribute("data-mr") !== card.ans[id]);
+    return hit ? hit.getAttribute("data-mr") : null;
+  }, id);
+  if (wrong) await page.locator('[data-mr="' + wrong + '"]').click();
+  await page.waitForTimeout(280);
+}
+await page.evaluate(() => { const b = document.getElementById("mainBtn"); if (b && !b.disabled) b.click(); });
+await page.waitForTimeout(280);
+const matchFb = await page.evaluate(() => document.body.innerText);
+if (!/Not a match yet/.test(matchFb)) issues.push("wrong match tap gave no feedback");
+await page.evaluate(() => {
+  const i = RLRA.lessons[3].cards.findIndex((c) => c.k === "sort");
+  RLRA._go({ v: "lesson", n: 3, i, started: 1 });
+});
+await page.waitForTimeout(200);
+const sortFb = await page.evaluate(() => {
+  const card = RLRA.lessons[3].cards.find((c) => c.k === "sort");
+  const wrong = card.items[0][1] === "helps" ? "hurts" : "helps";
+  const b = document.querySelector('[data-sort="' + wrong + '"]');
+  if (b) b.click();
+  return document.body.innerText;
+});
+if (!/does not go in that group/.test(sortFb)) issues.push("wrong sort tap gave no feedback");
+await page.evaluate(() => {
+  const i = RLRA.lessons[1].cards.findIndex((c) => c.k === "check");
+  RLRA._go({ v: "lesson", n: 1, i, started: 1 });
+});
+await page.waitForTimeout(200);
+for (let q = 0; q < 5; q++) {
+  const kind = await page.evaluate(() => {
+    if (document.querySelector("[data-opt]")) return "one";
+    if (document.getElementById("ckn")) return "num";
+    if (document.querySelector("[data-ml]")) return "match";
+    return "";
+  });
+  if (kind === "one") { await page.locator("[data-opt]").first().click(); await page.waitForTimeout(280); }
+  if (kind === "num") { await page.fill("#ckn", "1"); await page.waitForTimeout(100); }
+  if (kind === "match") {
+    const ids = await page.evaluate(() => [...document.querySelectorAll("[data-ml]")].map((b) => b.getAttribute("data-ml")));
+    const rights = await page.evaluate(() => [...document.querySelectorAll("[data-mr]")].map((b) => b.getAttribute("data-mr")));
+    for (let j = 0; j < ids.length; j++) {
+      await page.locator('[data-ml="' + ids[j] + '"]').click();
+      await page.waitForTimeout(280);
+      await page.locator('[data-mr="' + rights[j] + '"]').click();
+      await page.waitForTimeout(280);
+    }
+  }
+  await page.evaluate(() => { const b = document.getElementById("mainBtn"); if (b && !b.disabled) b.click(); });
+  await page.waitForTimeout(280);
+}
+const review = await page.evaluate(() => document.body.innerText);
+if (!/Check submitted/.test(review) || !/Question /.test(review) || !/Try again/.test(await page.evaluate(() => (document.getElementById("mainBtn") || {}).textContent || ""))) issues.push("failed weekly check did not show missed questions");
+await page.evaluate(() => RLRA._go({ v: "lesson", n: 4, i: 0 }));
+await page.waitForTimeout(200);
+const art = await page.evaluate(() => {
+  RLRA._go({ v: "intro", i: 2 });
+  const design = [...document.querySelectorAll("img")].some((img) => /design\.webp/.test(img.getAttribute("src") || ""));
+  RLRA._go({ v: "intro", i: 3 });
+  const legacy = [...document.querySelectorAll("img")].some((img) => /legacy\.webp/.test(img.getAttribute("src") || ""));
+  RLRA._go({ v: "lesson", n: 1, i: 0 });
+  const book = /From the Book/.test(document.body.innerText);
+  return { design, legacy, book };
+});
+if (!art.design || !art.legacy) issues.push("Design or Legacy portrait missing");
+if (!art.book) issues.push("From the Book card missing on week opener");
+console.log(JSON.stringify({ issues, errors, leak, pay, river, pause, teach, c02, tools, intro, calcQ, credit, map, art }, null, 1));
 await browser.close();
 if (issues.length || errors.length) process.exit(1);

@@ -276,6 +276,17 @@ while (guard++ < 5000) {
       }
       await clickMain(); continue;
     }
+    if (card.k === "papers") {
+      const left = await ev(() => { const b = [...document.querySelectorAll("[data-paper]")].find((el) => el.getAttribute("aria-pressed") !== "true"); return b ? b.getAttribute("data-paper") : null; });
+      if (left) { await page.locator('[data-paper="' + left + '"]').evaluate((el) => el.click()); await page.waitForTimeout(280); await page.locator('[data-know="We need to ask"]').evaluate((el) => el.click()); await page.waitForTimeout(280); continue; }
+      await clickMain(); continue;
+    }
+    if (card.k === "plans") {
+      if (!(await mainEnabled())) { await page.locator('[data-plan="' + card.ans + '"]').click(); await page.waitForTimeout(40); }
+      await clickMain();
+      if ((await ev(() => (document.getElementById("mainBtn") || {}).textContent || "")) === "Continue") await clickMain();
+      continue;
+    }
     if (card.k === "sort") {
       const need = await ev(() => { const b = document.querySelector("[data-sort]"); return !!b; });
       if (need) {

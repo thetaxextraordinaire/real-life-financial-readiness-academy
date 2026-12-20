@@ -26,7 +26,11 @@ button{font:inherit;color:inherit}
 .match .opt{font-size:14px;padding:10px 8px}
 .duo #mainBtn{position:sticky;bottom:78px;z-index:6}
 .fb-ok{color:#1d6b3a;font-weight:700}
-.fb-no{color:#8a5a00;font-weight:700}
+.fb-no{color:#8a1c1c;font-weight:700;background:#fff4f0;border-left:4px solid #8a1c1c;padding:8px 10px}
+.book{background:#fff6dc;border:2px solid #B69A45;border-radius:14px;padding:10px 12px;margin:8px 0}
+.book b{display:block;font-size:14px}
+.unit{display:inline-block;margin-left:8px;font-weight:800;font-size:18px}
+.miss{border-left:4px solid #8a1c1c;padding:6px 10px;margin:8px 0;background:#fff4f0}
 /* stage (scene) */
 .stage{position:relative;min-height:100vh;padding:66px 14px 108px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
 body.lx-has-fab .stage{padding-bottom:96px}
