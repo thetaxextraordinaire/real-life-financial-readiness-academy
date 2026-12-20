@@ -40,7 +40,19 @@ const SND_OFF = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><
 function header(title) {
   const initial = esc((S.name || "You").slice(0, 1).toUpperCase());
   return '<header class="top"><button class="nav" data-top="back" aria-label="Back">← Back</button><div class="ttl">' + esc(title || "Real Life Readiness Academy") + '</div>' +
-    '<button class="icon" data-top="profile" aria-label="Profile menu" aria-haspopup="dialog" aria-controls="profile">' + initial + '</button></header>';
+    '<button class="icon" data-top="profile" aria-label="Profile menu" aria-haspopup="dialog" aria-controls="profile">' + initial + '</button><div class="goldbar" aria-hidden="true"><i style="width:' + journeyPct() + '%"></i></div></header>';
+}
+function journeyPct() {
+  const r = S.route || {};
+  if (r.v === "intro") return Math.round(((r.i || 0) / 8) * 100);
+  if (r.v === "qa" || r.v === "qreview") return Math.round((((r.i || 0) + 1) / 12) * 100);
+  if (r.v === "fivef") return Math.round((((r.i || 0) + 1) / 6) * 100);
+  if (r.v === "lesson") {
+    const cards = R.lessons && R.lessons[r.n] ? R.lessons[r.n].cards.length : 1;
+    return Math.round((Math.min(r.i || 0, cards) / cards) * 100);
+  }
+  const done = R.weeks.filter((w) => S.weeks[w.n] && S.weeks[w.n].done).length;
+  return Math.round((done / 8) * 100);
 }
 function tabBar() {
   const tabs = [["home", "Home"], ["journey", "Journey"], ["toolkit", "Toolkit"], ["gps", "My GPS"], ["lexi", "LEXI"]];
@@ -234,7 +246,7 @@ SCREENS.pg = (r) => {
     main: { label: "That's me", disabled: !S.name, fn: () => { go({ v: "pg", i: i + 1 }); } },
     bind: (root) => { const el = root.querySelector("#nm"); el.oninput = () => { let v = el.value.trim(); const bad = /[@0-9]/.test(v) || v.includes(" "); root.querySelector("#nmw").textContent = bad ? R.lexi.private + " First name only." : ""; v = v.split(/\s+/)[0].replace(/[^\p{L}\p{M}'’\-]/gu, "").slice(0, C.maxLen.name); S.name = v; save(); enableMain(!!v); }; } });
   if (k === "age") return Object.assign(base, { env: "river", html: "<h1>Choose your life stage</h1><p>It can be your age now, or an age you want to get ready for. Every story will change to fit it.</p>" + '<div class="ages" role="group" aria-label="Life stages">' + R.ages.map((a) => '<button data-age="' + a + '" aria-pressed="' + (S.age === a) + '" aria-label="Ages ' + ageL(a) + '">' + ageL(a) + "</button>").join("") + "</div>" + (S.age ? '<p class="res"><b>Ages ' + ageL(S.age) + ": " + esc(R.stageTitles[S.age]) + "</b><br>" + esc(group().name) + " stage" + (S.age >= 63 ? ". Tip: open Profile for larger text." : "") + "</p>" : "") + '<p class="instr">Pick the age you want to practice.</p>',
-    main: { label: "Use this life stage", disabled: !S.age, fn: nextPg(i) }, bind: (root) => root.querySelectorAll("[data-age]").forEach((b) => b.onclick = () => { S.age = +b.dataset.age; save(); render(); }) });
+    main: { label: "Use this life stage", disabled: !S.age, fn: () => { if (S.introSeen && !S.pre.done) go({ v: "qa", ph: "pre", i: 0 }); else nextPg(i)(); } }, bind: (root) => root.querySelectorAll("[data-age]").forEach((b) => b.onclick = () => { S.age = +b.dataset.age; save(); render(); }) });
   if (k === "crew") return Object.assign(base, { env: "river", html: pic("lexi", "lg") + "<h1>Same river. Different decisions.</h1>" + say("LEXI", "\"This is Design. He's an owl who designs his own reality. This is Legacy. She's a key who unlocks what's next. Same river. Different decisions. Different destinations.\"") + '<p class="instr">Meet the crew at the river\'s edge.</p>', main: { label: "Nice to meet you", fn: nextPg(i) } });
   if (k === "where") {
     const n = Math.min(T.ov || 0, 7), row = (R.overview || [])[n], last = n === 7;
@@ -750,9 +762,16 @@ function addYb(k) { S.yb[k] = today(); save(); }
 /* Yearbook chapters, keyed by name (schema v2) */
 const YB = [["pre", "Pre-Game", "Personal Readiness GPS"]].concat(R.weeks.map((w) => ["w" + w.n, "Week " + w.n, w.deliverable])).concat([["grad", "Graduation", "Growth Report, Certificate, 90-Day Action Plan and Letter to My Future Self"], ["rec", "Every week", "My Records and Documentation Playbook"]]).concat(R.bonuses.map((b) => ["b:" + b.id, b.num + " (optional)", b.deliverable]));
 function nextStep() {
-  if (!S.preDone) return { label: "Continue the Pre-Game", r: S.pre.done ? { v: "res", i: 0 } : S.name ? { v: "pg", i: 0 } : { v: "intro" } };
-  for (const w of R.weeks) if (!wk(w.n).done && weekOpen(w.n)) return { label: "Continue " + w.ep + ": " + w.title, r: { v: "wk", n: w.n, i: wk(w.n).i || 0 } };
-  if (finOpen() && !S.post.done) return { label: "Start Graduation", r: { v: "fin", i: 0 } };
+  if (!S.preDone) {
+    if (!S.introSeen) return { label: "Start the opening", r: { v: "intro", i: 0 } };
+    if (!S.name) return { label: "Tell LEXI your name", r: { v: "pg", i: 1 } };
+    if (!S.age) return { label: "Choose a life stage", r: { v: "pg", i: 2 } };
+    if (!S.pre.done) return { label: "Continue the 12 questions", r: { v: "qa", ph: "pre", i: 0 } };
+    return { label: "Finish your Day 1 blueprint", r: { v: "fivef", when: "day1", i: 0 } };
+  }
+  for (const w of R.weeks) if (!wk(w.n).done && weekOpen(w.n)) return { label: "Continue Week " + w.n + ": " + ((R.lessons[w.n] && R.lessons[w.n].title) || w.title), r: { v: "lesson", n: w.n, i: wk(w.n).i || 0, started: wk(w.n).i ? 1 : 0 } };
+  if (finOpen() && !S.post.done) return { label: "Start the Post-Assessment", r: { v: "fin", i: 0 } };
+  if (S.post.done && !(S.fivef && S.fivef.week8Done)) return { label: "See Day 1 You vs. Week 8 You", r: { v: "fivef", when: "week8", i: 0 } };
   return { label: "See my certificate", r: { v: "fin", i: 7 } };
 }
 function isoPrev(iso) {
@@ -904,8 +923,9 @@ SCREENS.stop = (r) => {
     return { title: b.title, env: b.env, kicker: b.num, html: "<h1>" + esc(b.title) + "</h1><p>" + esc(b.so) + "</p><p class=\"note\">" + (open ? "Optional. It does not block graduation." : "Opens after Week " + b.after + ".") + "</p>", main: { label: open ? "Open this bonus" : "Locked", disabled: !open, fn: () => go({ v: "bonus", id: b.id, i: 0 }) } };
   }
   const w = R.weeks[(r.n || 1) - 1], open = weekOpen(w.n), done = wk(w.n).done;
-  return { title: w.title, env: w.env, kicker: w.ep, html: "<h1>" + esc(w.title) + "</h1><p><b>" + esc(w.short) + "</b></p>" + (w.outcomes ? "<p><b>This week you will:</b></p><ul class=\"outs\">" + outcomeList(w) + "</ul>" : "") + dayButtons(w.n),
-    main: { label: open ? (done ? "Replay this episode" : "Start this episode") : "Locked", disabled: !open, fn: () => go({ v: "wk", n: w.n, i: done ? 0 : (wk(w.n).i || 0) }) }, bind: bindGo };
+  return { title: w.title, env: w.env, kicker: "Week " + w.n, html: "<h1>" + esc((R.lessons[w.n] && R.lessons[w.n].title) || w.title) + "</h1><p><b>" + esc(w.short || w.topic) + "</b></p><p>Teach, try, practice, then a 5-question check.</p>" + dayButtons(w.n),
+    main: { label: open ? (done ? "Replay this week" : "Start this week") : "Locked", disabled: !open, fn: () => go({ v: "lesson", n: w.n, i: done ? 0 : (wk(w.n).i || 0), started: done || wk(w.n).i ? 1 : 0 }) },
+    links: [{ label: "Open the full episode", fn: () => go({ v: "wk", n: w.n, i: 0 }) }], bind: bindGo };
 };
 SCREENS.tool = (r) => {
   const t = TOOLS[r.id] || TOOLS.docs;
@@ -1630,6 +1650,8 @@ function certGaps() {
     if (!(S.weeks[w.n] && S.weeks[w.n].done)) { out.push({ label: "Finish " + w.ep + ": " + w.title, best: "Not finished", r: weekOpen(w.n) ? { v: "wk", n: w.n, i: wk(w.n).i || 0 } : null }); return; }
     buildWeek(w.n).forEach((sc, i) => {
       const key = "w" + w.n + "s" + i;
+      const lesson = S.kcheck["lesson" + w.n];
+      if (lesson && lesson.met) return;
       if (sc.t === "quiz") { const q = S.kcheck[key]; if (!q || !q.met) out.push({ label: "Week " + w.n + " Knowledge Check", best: q ? q.pct + "%" : "Not taken", r: { v: "wk", n: w.n, i } }); }
       if (sc.t === "challenge" || sc.t === "mastery") { const m = S.mast[key]; if (!m || !m.pass) out.push({ label: "Week " + w.n + (sc.t === "mastery" ? " Mastery" : " Captain's Challenge"), best: m && m.total ? (m.pts != null ? m.pts + " of 100" : m.pct + "%") : "Not taken", r: { v: "wk", n: w.n, i } }); }
     });
@@ -1684,6 +1706,7 @@ try { reconcile(); } catch (e) { log.error("could not check saved progress again
 /* River sound may only start after a tap or key press (browser rule). The sound button does it directly; this covers a saved "on" choice. */
 const wake = () => { if (S.sound && !R.audio.isOn()) R.audio.start(); };
 document.addEventListener("click", wake); document.addEventListener("keydown", wake);
+if (R.bootJourney) R.bootJourney({ SCREENS, esc, go, save, render, state: () => S, temp: () => T, pic, say, today, scoreOf, toNum, weekOpen, weekWrite: wkW, enable: enableMain });
 if (S.route && !["intro", "home", "resume", "disc"].includes(S.route.v) && S.name) { S.resumeTo = S.route; S.route = { v: "resume" }; }
 R._T = () => T; R._buildWeek = buildWeek; R._expandList = expandList; R._certGaps = certGaps; /* test hooks (read-only; see CODE_REVIEW M-13) */
 let calcTarget = "";

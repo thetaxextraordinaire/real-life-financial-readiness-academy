@@ -12,7 +12,7 @@ var scriptEl = document.currentScript;
 var API = (scriptEl && scriptEl.getAttribute("data-api-base")) || "/api";
 var TOPICS = ["Question", "Billing", "School or Group", "Something's wrong"];
 var BLOCK_ROUTES = ["qa", "qreview", "qconf", "intro", "disc"];            /* 12 questions, first-launch screens */
-var BLOCK_KICKER = /knowledge check|captain.?s challenge|question \d+ of 12|readiness check|mastery/i;
+var BLOCK_KICKER = /knowledge check|captain.?s challenge|question \d+ of 12|readiness check|mastery|weekly check|pre-assessment|post-assessment/i;
 var LINK_HOSTS = ["main.ailegacycircle.com", "ailegacycircle.com", "www.vouchfully.com"];
 var HANDOFF_RE = /contact the team|our team|connect you with|team can/i;
 var GREETING = "Hi, I'm LEXI, your guide on the river. Ask me about the weeks, bonuses, your certificate, or how the app works. Earn. Keep. Grow. Protect.";
@@ -77,7 +77,7 @@ function assessmentScene() {
 }
 function assessmentOn() {
   var s = appState(), v = s && s.route && s.route.v;
-  if (v === "qa" || v === "qreview") return true;
+  if (v === "qa" || v === "qreview" || v === "qconf") return true;
   if (assessmentScene()) return true;
   var k = document.querySelector("#app .kicker");
   return !!(k && BLOCK_KICKER.test(k.textContent || ""));

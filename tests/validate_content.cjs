@@ -50,7 +50,7 @@ console.log('groups ages',R.groups.map(g=>g.ages.length).join(','));
 // bonuses
 R.bonuses.forEach(b=>{ ['id','num','title','after','value','scenes','deliverable','sections','env','so','power','belief','problem','before','topic','sectionNote'].forEach(k=>{ if(b[k]==null) bad('bonus '+b.id+' missing '+k)}); console.log('bonus',b.id,b.num,'after',b.after,'value',b.value,'scenes',b.scenes.length,'types',b.scenes.map(s=>s.t).join(',').slice(0,160)); });
 // questions / key
-R.questions.forEach(q=>{ const k=R.key[q.id]; if(k==null) bad('no key for q'+q.id); if(q.type==='one'&&(k>=q.opts.length)) bad('key out of range q'+q.id); if(q.type==='many'&&k.some(x=>x>=q.opts.length)) bad('many key range q'+q.id); if(q.type==='order'&&k.length!==q.opts.length) bad('order key len q'+q.id);});
+R.questions.forEach(q=>{ const k=R.key[q.id]; if(k==null) bad('no key for q'+q.id); if(q.type==='one'&&(k>=q.opts.length)) bad('key out of range q'+q.id); if(q.type==='many'&&k.some(x=>x>=q.opts.length)) bad('many key range q'+q.id); if(q.type==='order'&&k.length!==q.opts.length) bad('order key len q'+q.id); if(q.type==='match'&&(!q.left||!q.right||typeof k!=='object')) bad('match q'+q.id);});
 console.log('bands cover 0..12:', [0,1,2,3,4,5,6,7,8,9,10,11,12].every(t=>R.bands.find(b=>t>=b[0]&&t<=b[1])));
 // lab
 const L=R.lab1040; Object.entries(L.profiles).forEach(([k,p])=>{ const agi=p.wages+p.interest, ti=Math.max(0,agi-R.tax2025.stdSingle); console.log('lab profile',k,'wages',p.wages,'int',p.interest,'withheld',p.withheld,'taxable',ti,'tax',R.tax2025.table(ti)); const row=R.tax2025.row(ti); [-50,0,50].forEach(d=>{ if(R.tax2025.table(row[0]+d)==null) bad('lab '+k+' tax table excerpt row '+(row[0]+d)+' null -> toLocaleString crash');});});

@@ -318,6 +318,73 @@ if (tools.clip) issues.push("toolkit card text is clipped");
 if (tools.hscroll) issues.push("home toolkit scrolls sideways");
 if (tools.h < 44) issues.push("toolkit card under 44px");
 if (!tools.intro || tools.onDocs) issues.push("toolkit opened the tool before the intro");
-console.log(JSON.stringify({ issues, errors, leak, pay, river, pause, teach, c02, tools }, null, 1));
+await page.setViewportSize({ width: 390, height: 844 });
+await page.evaluate(() => {
+  const s = RLRA._state();
+  s.introSeen = false; s.preDone = false; s.pre = { ans: {}, conf: null, done: false }; s.route = { v: "intro", i: 0 };
+  RLRA.store.save(s);
+});
+await page.reload({ waitUntil: "domcontentloaded" });
+await page.waitForTimeout(300);
+const intro = await page.evaluate(() => {
+  const textBtn = document.getElementById("vidText");
+  if (textBtn) textBtn.click();
+  const words = (RLRA.introScript || []).map((r) => r.p).join(" ").trim().split(/\s+/).length;
+  return {
+    play: !!document.getElementById("vidPlay"),
+    transcript: /Welcome to the River/.test(document.body.innerText) && /Call to Action/.test(document.body.innerText),
+    words,
+    caption: parseFloat(getComputedStyle(document.getElementById("introCap") || document.body).fontSize),
+    selects: document.querySelectorAll("select").length,
+    hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+  };
+});
+if (!intro.play || !intro.transcript) issues.push("intro player or transcript missing");
+if (intro.words < 400 || intro.words > 520) issues.push("transcript words " + intro.words);
+if (intro.caption < 14) issues.push("caption under 14px");
+if (intro.selects) issues.push("select on intro");
+if (intro.hscroll) issues.push("intro scrolls sideways");
+await page.evaluate(() => RLRA._go({ v: "qa", ph: "pre", i: 1 }));
+await page.waitForTimeout(200);
+const calcQ = await page.evaluate(() => {
+  const open = document.querySelector(".calc-open");
+  if (open) open.click();
+  const sheet = document.getElementById("ans-calc");
+  ["6", "×", "1", "1", "="].forEach((k) => { const b = [...sheet.querySelectorAll("[data-ak]")].find((el) => el.getAttribute("data-ak") === k); if (b) b.click(); });
+  document.getElementById("ansUse").click();
+  const txt = document.body.innerText;
+  return { value: (document.getElementById("qn") || {}).value, revealed: /You got it|correct answer|Not yet/.test(txt), selects: document.querySelectorAll("select").length };
+});
+if (calcQ.value !== "66") issues.push("pre calculator filled " + calcQ.value);
+if (calcQ.revealed) issues.push("pre-assessment revealed an answer");
+if (calcQ.selects) issues.push("select on pre-assessment");
+await page.evaluate(() => {
+  const s = RLRA._state();
+  s.pre = { ans: {}, conf: 3, done: true, score: RLRA.score.scoreOf({}) };
+  s.route = { v: "fivef", when: "day1", i: 0 };
+  RLRA.store.save(s);
+});
+await page.reload({ waitUntil: "domcontentloaded" });
+await page.evaluate(() => RLRA._go({ v: "fivef", when: "day1", i: 0 }));
+await page.waitForTimeout(200);
+await page.locator("[data-chip]").first().click();
+await page.waitForTimeout(280);
+const savedF = await page.evaluate(() => !!(RLRA._state().fivef && RLRA._state().fivef.day1.family && RLRA._state().fivef.day1.family.chips.length));
+if (!savedF) issues.push("5-F family chip did not save");
+await page.evaluate(() => { const s = RLRA._state(); s.preDone = true; s.unlockAll = true; RLRA.store.save(s); RLRA._go({ v: "lesson", n: 1, i: 3, started: 1 }); });
+await page.waitForTimeout(250);
+const stubLesson = await page.evaluate(() => ({ stub: /Gross pay/.test(document.body.innerText), zoom: /See the full form/.test(document.body.innerText), hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, small: [...document.querySelectorAll(".phone-line")].some((el) => parseFloat(getComputedStyle(el).fontSize) < 14) }));
+if (!stubLesson.stub || !stubLesson.zoom) issues.push("week 1 pay stub lesson missing");
+if (stubLesson.hscroll || stubLesson.small) issues.push("week 1 pay stub not phone readable");
+await page.evaluate(() => RLRA._go({ v: "lesson", n: 3, i: 2, started: 1 }));
+await page.waitForTimeout(250);
+const credit = await page.evaluate(() => ({ jordan: /Jordan Carter/.test(document.body.innerText), pretend: /PRETEND/.test(document.body.innerText), bands: /Excellent 740/.test(document.body.innerText), hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }));
+if (!credit.jordan || !credit.pretend || !credit.bands) issues.push("week 3 credit report missing");
+if (credit.hscroll) issues.push("credit report scrolls sideways");
+await page.evaluate(() => RLRA._go({ v: "home" }));
+await page.waitForTimeout(200);
+const nav = await page.evaluate(() => ({ home: !!document.querySelector('[data-tab="home"]'), back: !!document.querySelector('[data-top="back"]'), errors: 0 }));
+if (!nav.home || !nav.back) issues.push("home or back missing");
+console.log(JSON.stringify({ issues, errors, leak, pay, river, pause, teach, c02, tools, intro, calcQ, credit }, null, 1));
 await browser.close();
 if (issues.length || errors.length) process.exit(1);

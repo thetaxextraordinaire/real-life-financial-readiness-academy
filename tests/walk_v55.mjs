@@ -38,7 +38,23 @@ while (guard++ < 5000) {
   const key = rv.v + (rv.n ? rv.n : "") + (rv.i != null ? "_" + rv.i : "");
   if (want.has(key)) { await shot(key); want.delete(key); }
   if (rv.v === "disc") { await shot("v53_01_disclaimer"); await clickMain(); continue; }
-  if (rv.v === "intro") { if (await page.isVisible("#skip")) await page.click("#skip"); await page.waitForTimeout(100); await shot("01_river_intro"); await clickMain(); continue; }
+  if (rv.v === "intro") {
+    if (rv.i === 0 || rv.i == null) {
+      const tr = page.locator("#vidText");
+      if (await tr.count()) { await tr.click(); await page.waitForTimeout(280); }
+      await clickMain(); continue;
+    }
+    if ((rv.i || 0) >= 5 && (rv.i || 0) <= 7 && !(await mainEnabled())) {
+      const ans = await ev((i) => RLRA.frameworkQs[i - 5].ans, rv.i);
+      await clickOpt(ans); await clickMain(); continue;
+    }
+    if ((rv.i || 0) >= 5 && (rv.i || 0) <= 7) { await clickMain(); continue; }
+    if ((rv.i || 0) === 8 && !(await mainEnabled())) {
+      for (const j of [0, 1, 2]) { await page.locator('[data-ord="' + j + '"]').click(); await page.waitForTimeout(40); }
+      await clickMain(); continue;
+    }
+    await clickMain(); continue;
+  }
   if (rv.v === "pg") {
     if (await page.$("#nm")) { await fill("#nm", "Maya"); }
     if (await page.$("[data-age]") && !(await mainEnabled())) { await page.click('[data-age="' + AGE + '"]'); continue; }
@@ -60,11 +76,19 @@ while (guard++ < 5000) {
     const q = await ev((i) => RLRA.questions[i], rv.i);
     if (rv.i === 0 && rv.ph === "pre") await shot("03_assessment");
     if (!(await mainEnabled())) {
-      if (q.type === "num") await fill("#qn", rv.ph === "pre" ? "150" : "200"); // pre: wrong on purpose; post: right
+      if (q.type === "num") await fill("#qn", rv.ph === "pre" ? "1" : String(await ev((id) => RLRA.key[id], q.id)));
       else if (q.type === "one") await clickOpt(rv.ph === "pre" ? 0 : (await ev((id) => RLRA.key[id], q.id)));
+      else if (q.type === "match") {
+        const key = await ev((id) => RLRA.key[id], q.id);
+        const left = rv.ph === "pre" ? Object.keys(key) : Object.keys(key);
+        for (const id of left) {
+          await page.locator('[data-ml="' + id + '"]').click(); await page.waitForTimeout(40);
+          const right = rv.ph === "pre" ? q.right[Object.keys(key).indexOf(id)][0] : key[id];
+          await page.locator('[data-mr="' + right + '"]').click(); await page.waitForTimeout(40);
+        }
+      }
       else if (q.type === "many") { const k = await ev((id) => RLRA.key[id], q.id); for (const j of (rv.ph === "pre" ? [0] : k)) await clickOpt(j); }
       else { const k = await ev((id) => RLRA.key[id], q.id); for (const j of (rv.ph === "pre" ? [0, 1, 2, 3] : k)) await clickOpt(j); }
-      if (q.type === "num" && rv.ph === "post" && q.id === 4) await fill("#qn", "480");
     }
     await clickMain(); continue;
   }
@@ -216,6 +240,76 @@ while (guard++ < 5000) {
     await clickMain(); continue;
   }
   if (rv.v === "qreview") { await clickMain(); continue; }
+  if (rv.v === "fivef") {
+    if ((rv.i || 0) < 5 && !(await mainEnabled())) { const chip = page.locator("[data-chip]").first(); if (await chip.count()) await chip.click(); await page.waitForTimeout(40); continue; }
+    await clickMain(); continue;
+  }
+  if (rv.v === "lesson") {
+    const card = await ev((rv) => { const L = RLRA.lessons[rv.n]; if (!L) return null; if (!rv.started) return { k: "open" }; return L.cards[rv.i] || { k: "done" }; }, rv);
+    if (!card || card.k === "open" || card.k === "done" || card.k === "teach" || card.k === "activity") { await clickMain(); continue; }
+    if (card.k === "try") {
+      if (!(await mainEnabled())) await clickOpt(card.ans);
+      else {
+        const label = await ev(() => (document.getElementById("mainBtn") || {}).textContent || "");
+        if (label === "Check") await clickMain();
+        else await clickMain();
+      }
+      if ((await ev(() => (document.getElementById("mainBtn") || {}).textContent || "")) === "Continue") await clickMain();
+      continue;
+    }
+    if (card.k === "calc") {
+      if (!(await page.inputValue("#cn").catch(() => ""))) await fill("#cn", String(card.ans));
+      await clickMain();
+      if ((await ev(() => (document.getElementById("mainBtn") || {}).textContent || "")) === "Continue") await clickMain();
+      continue;
+    }
+    if (card.k === "doc" || card.k === "paper") {
+      const line = await ev(() => { const b = [...document.querySelectorAll("[data-line]")].find((el) => !el.classList.contains("seen")); return b ? b.getAttribute("data-line") : null; });
+      if (line) {
+        await page.evaluate(() => { const x = document.getElementById("part-x"); if (x && !document.getElementById("part-pop").hidden) x.click(); });
+        await page.waitForTimeout(280);
+        await page.locator('[data-line="' + line + '"]').first().evaluate((el) => el.click());
+        await page.waitForTimeout(280);
+        await page.evaluate(() => { const x = document.getElementById("part-x"); if (x && document.getElementById("part-pop") && !document.getElementById("part-pop").hidden) x.click(); });
+        await page.waitForTimeout(280);
+        continue;
+      }
+      await clickMain(); continue;
+    }
+    if (card.k === "sort") {
+      const need = await ev(() => { const b = document.querySelector("[data-sort]"); return !!b; });
+      if (need) {
+        const ans = await ev((rv) => { const c = RLRA.lessons[rv.n].cards[rv.i]; const t = RLRA._T(); const left = c.items.find((it) => !(t.sort && t.sort[it[0]])); return left ? left[1] : null; }, rv);
+        if (ans) { await page.locator('[data-sort="' + ans + '"]').click(); await page.waitForTimeout(280); continue; }
+      }
+      await clickMain(); continue;
+    }
+    if (card.k === "match") {
+      const ready = await mainEnabled();
+      if (!ready) {
+        for (const pair of card.left) {
+          await page.locator('[data-ml="' + pair[0] + '"]').click(); await page.waitForTimeout(40);
+          await page.locator('[data-mr="' + card.ans[pair[0]] + '"]').click(); await page.waitForTimeout(40);
+        }
+      }
+      await clickMain(); continue;
+    }
+    if (card.k === "check") {
+      const submitted = await ev(() => /Check submitted/.test(document.body.innerText));
+      if (submitted) { await clickMain(); continue; }
+      const it = await ev(() => { const t = RLRA._T(); const k = t.ck || 0; const n = RLRA._state().route.n; return RLRA.lessons[n].cards.find((c) => c.k === "check").items[k]; });
+      if (it.type === "one" && !(await mainEnabled())) await clickOpt(it.ans);
+      if (it.type === "num" && !(await mainEnabled())) await fill("#ckn", String(it.ans));
+      if (it.type === "match" && !(await mainEnabled())) {
+        for (const pair of it.left) {
+          await page.locator('[data-ml="' + pair[0] + '"]').click(); await page.waitForTimeout(40);
+          await page.locator('[data-mr="' + it.ans[pair[0]] + '"]').click(); await page.waitForTimeout(40);
+        }
+      }
+      await clickMain(); continue;
+    }
+    await clickMain(); continue;
+  }
   await clickMain();
 }
 const fin = await ev(() => { const s = RLRA._state(); return { pre: s.pre.score, post: s.post.score, weeks: Object.values(s.weeks).filter((x) => x.done).length, days: Object.keys(s.days).length, bonus: Object.keys(s.bonus).length, yb: Object.keys(s.yb).length, fb: s.feedback.length, mast: Object.values(s.mast).filter((m) => m.pass).length }; });

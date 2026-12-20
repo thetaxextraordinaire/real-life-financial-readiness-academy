@@ -35,6 +35,7 @@ function scoreOf(ans) {
     else if (q.type === "one") ok = a === k;
     else if (q.type === "many") ok = Array.isArray(a) && a.length === k.length && k.every((x) => a.includes(x));
     else if (q.type === "order") ok = Array.isArray(a) && a.length === k.length && k.every((x, j) => a[j] === x);
+    else if (q.type === "match") ok = a && typeof a === "object" && Object.keys(k).every((id) => a[id] === k[id]);
     if (ok) { total++; lanes[q.lane]++; }
   });
   const band = (R.bands.find((b) => total >= b[0] && total <= b[1]) || R.bands[0])[2];

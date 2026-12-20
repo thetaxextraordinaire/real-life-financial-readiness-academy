@@ -12,6 +12,21 @@ button{font:inherit;color:inherit}
 .top .ttl{flex:1;font-size:14px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .icon{width:44px;height:44px;border:1px solid #ccc;border-radius:12px;background:#fff;cursor:pointer;font-size:.85rem;padding:0}
 .top .icon[aria-pressed=true]{background:var(--gold)}
+.goldbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#eee}
+.goldbar i{display:block;height:4px;background:var(--gold)}
+.vid video,.vid-fallback{width:100%;border-radius:14px;background:#111;color:#fff;min-height:140px}
+.vid-fallback{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;background:#f7f5ef;color:#111}
+.vid-bar{height:8px;background:#eee;border-radius:99px;margin:8px 0;overflow:hidden}
+.vid-bar i{display:block;height:8px;background:var(--gold)}
+.caption{font-size:16px;line-height:1.4;background:#fff6dc;border-left:4px solid var(--gold);padding:8px 10px}
+.vid-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vid-controls button,.phone-zoom,.part-nav button{min-height:44px;border:2px solid #111;border-radius:12px;background:#fff;font-weight:700;font-size:16px}
+.transcript{max-height:220px;overflow:auto;font-size:16px}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.match .opt{font-size:14px;padding:10px 8px}
+.duo #mainBtn{position:sticky;bottom:78px;z-index:6}
+.fb-ok{color:#1d6b3a;font-weight:700}
+.fb-no{color:#8a5a00;font-weight:700}
 /* stage (scene) */
 .stage{position:relative;min-height:100vh;padding:66px 14px 108px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
 body.lx-has-fab .stage{padding-bottom:96px}
