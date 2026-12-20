@@ -544,12 +544,41 @@ const art = await page.evaluate(() => {
   const design = [...document.querySelectorAll("img")].some((img) => /design\.webp/.test(img.getAttribute("src") || ""));
   RLRA._go({ v: "intro", i: 3 });
   const legacy = [...document.querySelectorAll("img")].some((img) => /legacy\.webp/.test(img.getAttribute("src") || ""));
-  RLRA._go({ v: "lesson", n: 1, i: 0 });
+  RLRA._go({ v: "lesson", n: 1, i: 0, opened: 1 });
   const book = /From the Book/.test(document.body.innerText);
   return { design, legacy, book };
 });
 if (!art.design || !art.legacy) issues.push("Design or Legacy portrait missing");
 if (!art.book) issues.push("From the Book card missing on week opener");
+const weeks = [];
+for (let n = 1; n <= 8; n++) {
+  await page.evaluate((n) => { const s = RLRA._state(); s.preDone = true; s.unlockAll = true; RLRA.store.save(s); RLRA._go({ v: "lesson", n, i: 0 }); }, n);
+  await page.waitForTimeout(200);
+  const row = await page.evaluate((n) => {
+    const v = document.getElementById("weekVid");
+    const track = v && v.querySelector("track");
+    const box = v ? v.getBoundingClientRect() : { height: 999, width: 999 };
+    const main = document.getElementById("mainBtn");
+    return {
+      n,
+      src: v ? v.getAttribute("src") : "",
+      track: track ? track.getAttribute("src") : "",
+      kind: track ? track.getAttribute("kind") : "",
+      cross: v ? v.getAttribute("crossorigin") : "",
+      tall: box.height <= 380 && box.bottom < window.innerHeight,
+      continueOn: !!(main && !main.disabled),
+      skip: [...document.querySelectorAll("[data-link]")].some((b) => /Skip to Lesson/.test(b.textContent)),
+      transcriptBtn: !!document.getElementById("weekText"),
+      selects: document.querySelectorAll("select").length,
+      hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+    };
+  }, n);
+  weeks.push(row);
+  if (!row.src.includes("Week" + n + "-Vertical-1080x1920.mp4")) issues.push("week " + n + " video src " + row.src);
+  if (!row.track.includes("Week" + n + "-Captions.vtt") || row.kind !== "captions" || row.cross !== "anonymous") issues.push("week " + n + " captions missing");
+  if (!row.tall || row.hscroll || row.selects) issues.push("week " + n + " kickoff does not fit the phone");
+  if (!row.continueOn || !row.skip || !row.transcriptBtn) issues.push("week " + n + " kickoff blocks continue or transcript");
+}
 console.log(JSON.stringify({ issues, errors, leak, pay, river, pause, teach, c02, tools, intro, calcQ, credit, map, art }, null, 1));
 await browser.close();
 if (issues.length || errors.length) process.exit(1);

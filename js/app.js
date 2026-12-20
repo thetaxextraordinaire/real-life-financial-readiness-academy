@@ -926,6 +926,7 @@ SCREENS.stop = (r) => {
   const w = R.weeks[(r.n || 1) - 1], open = weekOpen(w.n), done = wk(w.n).done;
   return { title: w.title, env: w.env, kicker: "Week " + w.n, html: "<h1>" + esc((R.lessons[w.n] && R.lessons[w.n].title) || w.title) + "</h1><p><b>" + esc(w.short || w.topic) + "</b></p><p>Teach, try, practice, then a 5-question check.</p>" + dayButtons(w.n),
     main: { label: open ? (done ? "Replay this week" : "Start this week") : "Locked", disabled: !open, fn: () => go({ v: "lesson", n: w.n, i: done ? 0 : (wk(w.n).i || 0), started: done || wk(w.n).i ? 1 : 0 }) },
+    links: open ? [{ label: "Watch / Replay Week " + w.n + " Kickoff", fn: () => go({ v: "lesson", n: w.n, kick: 1 }) }] : [],
     bind: bindGo };
 };
 SCREENS.tool = (r) => {

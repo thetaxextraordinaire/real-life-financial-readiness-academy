@@ -40,6 +40,39 @@
       if (forced) return forced;
       return portraitPhone() ? INTRO.vertical : INTRO.wide;
     }
+    function weekMedia(n) {
+      const base = "https://srgubknzyucpyxirvyqj.supabase.co/storage/v1/object/public/academy-media/weeks/Week" + n;
+      return {
+        video: portraitPhone() ? base + "-Vertical-1080x1920.mp4" : base + "-Widescreen-1280x720.mp4",
+        captions: base + "-Captions.vtt"
+      };
+    }
+    function parseVtt(text) {
+      return String(text || "").split(/\n\n+/).map((block) => block.split("\n").filter((line) => line && line !== "WEBVTT" && !/^\d+$/.test(line) && line.indexOf("-->") < 0).join(" ").replace(/<[^>]+>/g, "").trim()).filter(Boolean);
+    }
+    function loadWeekTranscript(n) {
+      R.weekVtt = R.weekVtt || {};
+      if (R.weekVtt[n] || R.weekVtt["loading" + n]) return;
+      R.weekVtt["loading" + n] = 1;
+      fetch(weekMedia(n).captions).then((r) => r.text()).then((text) => {
+        R.weekVtt[n] = parseVtt(text);
+        delete R.weekVtt["loading" + n];
+        if (S().route.v === "lesson" && S().route.n === n) render();
+      }).catch(() => { R.weekVtt[n] = ["The transcript could not load. You can still watch the video or continue."]; delete R.weekVtt["loading" + n]; render(); });
+    }
+    function weekPlayerHtml(n) {
+      const media = weekMedia(n);
+      const tall = portraitPhone();
+      const lines = R.weekVtt && R.weekVtt[n];
+      const transcript = T().weekText ? '<div class="transcript">' + (lines ? lines.map((line) => "<p>" + esc(line) + "</p>").join("") : "<p>Loading transcript…</p>") + "</div>" : "";
+      return '<div class="vid"><video id="weekVid" class="' + (tall ? "vert" : "wide") + '" crossorigin="anonymous" playsinline controls preload="metadata" src="' + esc(media.video) + '"><track kind="captions" srclang="en" label="English" src="' + esc(media.captions) + '" default></video>' +
+        '<div class="vid-controls"><button type="button" id="weekText" aria-expanded="' + (T().weekText ? "true" : "false") + '">Read transcript</button></div>' + transcript + "</div>";
+    }
+    function bindWeekPlayer(root, n) {
+      const text = root.querySelector("#weekText");
+      if (!text) return;
+      text.onclick = () => { T().weekText = !T().weekText; if (T().weekText) loadWeekTranscript(n); render(); };
+    }
     function scriptHtml() {
       return R.introScript.map((row) => "<p><b>" + esc(row.t + " · " + row.h) + "</b><br>" + esc(row.p) + "</p>").join("");
     }
@@ -265,9 +298,16 @@
       if (!api.weekOpen(n)) return { title: "Week " + n, env: "river", kicker: "Locked", html: "<h1>This week is still locked</h1><p>Finish the step before it.</p>", main: { label: "Back to Home", fn: () => go({ v: "home" }) } };
       const lesson = lessonOf(n);
       const i = Math.min(r.i || 0, lesson.cards.length);
+      if (r.kick || (i === 0 && !r.started && !r.opened)) {
+        return { title: "Week " + n + " Kickoff Video", env: "river", kicker: "Week " + n + " Kickoff Video", cardClass: "duo", html: "<h1>Week " + n + " Kickoff Video</h1><p>" + esc(lesson.title) + "</p>" + weekPlayerHtml(n) + '<p class="instr">Watch if you can. You can continue without playing it.</p>',
+          main: { label: r.kick ? "Back to the week" : "Continue", fn: () => { if (r.kick) go({ v: "stop", n }); else go({ v: "lesson", n, i: 0, opened: 1 }); } },
+          links: r.kick ? [] : [{ label: "Skip to Lesson", fn: () => go({ v: "lesson", n, i: 0, started: 1 }) }],
+          bind: (root) => bindWeekPlayer(root, n) };
+      }
       if (i === 0 && !r.started) {
         return { title: lesson.title, env: "river", kicker: "Week " + n + " · River chapter", cardClass: "duo", html: face("LEXI") + "<h1>" + esc(lesson.title) + "</h1><p>" + esc(lesson.open) + "</p>" + bookHtml(lesson.book) + say("LEXI", "\"Design and Legacy are telling Adriane Mayes and Enyka Gaines's Grand River story. I will guide the practice.\""),
-          main: { label: "Start Week " + n, fn: () => go({ v: "lesson", n, i: 0, started: 1 }) } };
+          main: { label: "Start Week " + n, fn: () => go({ v: "lesson", n, i: 0, started: 1 }) },
+          links: [{ label: "Watch / Replay Week " + n + " Kickoff", fn: () => go({ v: "lesson", n, kick: 1 }) }] };
       }
       if (i >= lesson.cards.length) {
         return { title: lesson.title, env: "gold", kicker: "Week " + n + " · River Drops", cardClass: "duo", html: "<h1>Week " + n + " is done</h1><p>River Drops: " + (s.drops || 0) + "</p>" + say("LEXI", "\"I can. I will. I am victorious.\""),
