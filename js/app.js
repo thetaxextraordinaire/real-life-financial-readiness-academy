@@ -901,11 +901,12 @@ SCREENS.home = () => {
   return { title: "Home", env: "river", kicker: "Home", html: '<button type="button" class="lexi-hi" id="lexihi">' + pic("lexi", "sm") + "<span><b>" + esc(mood[0]) + "</b><br>" + esc(mood[1]) + "</span></button><h1>Hey, " + esc(S.name || "Captain") + "!</h1>" +
     '<div class="stats"><div class="stat"><b>' + st.streak + '</b><span>Day streak</span></div><div class="stat"><b>' + st.eps + '/8</b><span>Episodes</span></div><div class="stat"><b>' + st.days + '/56</b><span>' + st.pct + '%</span></div></div>' +
     '<section class="softcard"><b>Your next move</b><p>' + esc(ns.label) + "</p></section>" + weekCard +
+    '<button type="button" class="learn" id="replayIntro"><b>Replay the intro video</b><span>Watch the 3-minute welcome again.</span></button>' +
     "<h2>Grand River</h2><div class=\"map preview\">" + preview + "</div><h2>Toolkit</h2><div class=\"toolgrid\">" +
     ["docs", "sim", "own", "yb"].map(toolCard).join("") +
     "</div><div class=\"strip\"><b>" + esc(R.motto) + "</b><p>" + esc(R.mindset) + "</p></div>",
     main: { label: "Continue my journey", fn: () => go(ns.r) },
-    bind: (root) => { bindGo(root); const hi = root.querySelector("#lexihi"); if (hi) hi.onclick = () => { lexiMood = (lexiMood + 1) % LEXI_MOODS.length; render(); }; } };
+    bind: (root) => { bindGo(root); const hi = root.querySelector("#lexihi"); if (hi) hi.onclick = () => { lexiMood = (lexiMood + 1) % LEXI_MOODS.length; render(); }; const replay = root.querySelector("#replayIntro"); if (replay) replay.onclick = () => go({ v: "intro", i: 0 }); } };
 };
 SCREENS.journey = () => ({ title: "Journey", env: "river", kicker: "Journey", html: "<h1>Your river</h1><p>Short names on the path. Tap a stop for the full title.</p><div class=\"map river\">" + riverItems().map(riverButton).join("") + "</div><h2>All 56 days</h2>" + R.weeks.map((w) => "<h2>" + esc(w.short) + "</h2>" + dayButtons(w.n)).join(""),
   main: { label: "What you'll learn", fn: () => go({ v: "learn" }) }, bind: bindGo });

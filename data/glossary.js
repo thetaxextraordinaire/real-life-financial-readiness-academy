@@ -85,7 +85,7 @@
     g(7, "form1040", "Form 1040", "The form a person uses to report income and figure the tax for the year.", "Design's practice Form 1040 uses a W-2 and a little interest. It is not filed.", "form"),
     g(7, "agi", "Adjusted gross income", "Income after a few allowed subtractions, and before the standard deduction.", "Wages of $48,000 plus $120 of interest is $48,120 of adjusted gross income in this practice.", "coin"),
     g(7, "owe", "Amount you owe", "Tax still due when the payments you already made are less than the tax.", "If tax is $3,647 and withholding is $4,200, nothing is owed. The extra comes back as a refund.", "minus"),
-    g(8, "prototype", "Prototype", "A first small version you can test.", "A paycheck tool that adds and subtracts is a prototype.", "tool"),
+    g(8, "practice", "Practice version", "A first small version you can test.", "A paycheck lesson that adds and subtracts is a practice version.", "tool"),
     g(8, "privacy", "Privacy", "Keeping personal facts to yourself.", "A practice app should not ask for a real Social Security number.", "lock"),
     g(8, "prompt", "Prompt", "The instructions you give an AI tool.", "A clear prompt names the user, the inputs, and the result.", "chat"),
     g(8, "verify", "Verify", "Check that something is true before you trust it.", "If an app shows $600 when the math is $400, you verify and fix it.", "check"),

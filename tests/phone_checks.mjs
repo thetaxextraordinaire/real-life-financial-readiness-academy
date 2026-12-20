@@ -385,6 +385,65 @@ await page.evaluate(() => RLRA._go({ v: "home" }));
 await page.waitForTimeout(200);
 const nav = await page.evaluate(() => ({ home: !!document.querySelector('[data-tab="home"]'), back: !!document.querySelector('[data-top="back"]'), errors: 0 }));
 if (!nav.home || !nav.back) issues.push("home or back missing");
+await page.evaluate(() => RLRA._go({ v: "intro", i: 0 }));
+await page.waitForTimeout(400);
+const vid = await page.evaluate(() => {
+  const v = document.getElementById("introVid");
+  const track = v && v.querySelector("track");
+  const box = v ? v.getBoundingClientRect() : { height: 0, width: 0 };
+  return {
+    src: v ? v.getAttribute("src") : "",
+    cross: v ? v.getAttribute("crossorigin") : "",
+    plays: v ? v.hasAttribute("playsinline") : false,
+    controls: v ? v.hasAttribute("controls") : false,
+    track: track ? track.getAttribute("src") : "",
+    kind: track ? track.getAttribute("kind") : "",
+    tall: box.height <= 380 && box.width <= 390,
+    soon: /coming soon/i.test(document.body.innerText),
+    transcript: !!document.getElementById("vidText"),
+    hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+  };
+});
+if (!/Vertical-1080x1920/.test(vid.src)) issues.push("intro video src " + vid.src);
+if (vid.cross !== "anonymous" || !vid.plays || !vid.controls) issues.push("intro video missing playback attributes");
+if (!/Captions\.vtt/.test(vid.track) || vid.kind !== "captions") issues.push("caption track missing");
+if (!vid.tall || vid.hscroll) issues.push("intro video overflows the phone");
+if (vid.soon || !vid.transcript) issues.push("intro still shows a placeholder or lost the transcript");
+const calcOut = await page.evaluate(() => {
+  const B = RLRA.bookCalc;
+  const budget = B.budget(B.defaults.budget);
+  const tax = B.tax(B.defaults.tax);
+  const credit = B.credit(B.defaults.credit);
+  const heirs = B.heirs(B.defaults.heirs);
+  const life = B.life(B.defaults.life);
+  const time = B.time(B.defaults.time);
+  const profit = B.profit(B.defaults.profit);
+  const goal = B.goal(B.defaults.goal);
+  const ids = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
+    const i = RLRA.lessons[n].cards.findIndex((c) => c.k === "bookcalc");
+    RLRA._go({ v: "lesson", n, i, started: 1 });
+    return { n, title: document.querySelector("h1") && document.querySelector("h1").textContent, out: (document.getElementById("bookOut") || {}).innerText || "", selects: document.querySelectorAll("select").length, hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 };
+  });
+  const range = document.querySelector('[data-range="monthly"]');
+  if (range) { range.value = "200"; range.dispatchEvent(new Event("input", { bubbles: true })); }
+  const after = (document.getElementById("bookOut") || {}).innerText || "";
+  return { budget, tax, credit, heirs, life, time, profit, goal, ids, after };
+});
+if (calcOut.budget.needs !== 600 || calcOut.budget.wants !== 360 || calcOut.budget.save !== 240) issues.push("budget calculator mismatch");
+if (calcOut.tax.gross !== 600 || calcOut.tax.net == null) issues.push("tax calculator mismatch");
+if (Math.round(calcOut.credit.util) !== 24) issues.push("credit calculator mismatch");
+if (!calcOut.heirs.ok || calcOut.heirs.rows[0].dollars !== 20000) issues.push("beneficiary calculator mismatch");
+if (calcOut.life.target !== 460000) issues.push("life calculator mismatch");
+if (calcOut.time.week !== 100 / 60) issues.push("time calculator mismatch");
+if (calcOut.profit.revenue !== 500 || calcOut.profit.net !== 350) issues.push("profit calculator mismatch");
+if (calcOut.goal.months !== 9) issues.push("goal calculator mismatch");
+calcOut.ids.forEach((row) => {
+  if (!row.title || !row.out) issues.push("week " + row.n + " calculator did not render");
+  if (row.selects || row.hscroll) issues.push("week " + row.n + " calculator overflow or dropdown");
+});
+if (!/Months to goal\s*5/.test(calcOut.after.replace(/\n/g, " "))) issues.push("goal calculator did not change after the monthly amount changed: " + calcOut.after);
+const proto = await page.evaluate(() => /prototype|tech tool/i.test(document.body.innerText));
+if (proto) issues.push("prototype copy is still on screen");
 const map = await page.evaluate(() => {
   const want = RLRA.overview.map((row) => row.short + "|" + row.title);
   RLRA._go({ v: "journey" });

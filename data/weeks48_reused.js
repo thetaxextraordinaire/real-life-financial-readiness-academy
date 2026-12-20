@@ -1025,7 +1025,7 @@ RLRA.reuse48 = {
    "title": "Week 8 Knowledge Check",
    "t": "quiz",
    "target": 80,
-   "note": "A high score doesn't replace a working prototype.",
+   "note": "A high score doesn't replace a working practice version.",
    "items": [
     {
      "q": "What should you understand before building an app?",
@@ -1121,8 +1121,8 @@ RLRA.reuse48 = {
    "title": "Captain's Innovation Challenge",
    "t": "challenge",
    "pass": 80,
-   "passNote": "pass: 80+; a working, tested and private prototype is required",
-   "setup": "Use the nine-step AI Builder Blueprint and any building platform you choose (or the Academy's sandbox). Show a problem, a user, requirements, a working prototype, three tests, one improvement and a 90-day plan.",
+   "passNote": "pass: 80+; a working, tested and private practice version is required",
+   "setup": "Use the nine-step AI Builder Blueprint and any building platform you choose (or the Academy's sandbox). Show a problem, a user, requirements, a working practice version, three tests, one improvement and a 90-day plan.",
    "items": [
     {
      "skill": "Problem identification",
@@ -1170,10 +1170,10 @@ RLRA.reuse48 = {
      "ans": 0
     },
     {
-     "skill": "Functional prototype",
+     "skill": "Working practice version",
      "pts": 20,
      "req": true,
-     "q": "What proves your prototype works?",
+     "q": "What proves your practice version works?",
      "type": "one",
      "opts": [
       "It looks nice",

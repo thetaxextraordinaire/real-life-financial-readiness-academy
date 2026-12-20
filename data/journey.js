@@ -103,6 +103,7 @@
         { k: "doc", title: "Practice pay stub", doc: "Pay stub", lines: stubLines },
         { k: "doc", title: "Practice paycheck", doc: "Paycheck", lines: checkLines },
         { k: "calc", title: "Paycheck math", q: "Design works 15 hours at $12. Gross pay is $180. Deductions are $25. What is net pay?", ans: 155, unit: "$", work: "15 × $12 = $180. $180 − $25 = $155." },
+        { k: "bookcalc", id: "budget", title: "50/30/20 Budget Calculator", why: "A take-home plan splits money into needs, wants, and savings. Change the pay and watch the dollars change." },
         check([
           { type: "one", q: "What is gross pay?", opts: ["Pay before anything comes out", "Pay after deductions", "A tip only"], ans: 0 },
           { type: "one", q: "What is net pay?", opts: ["Hours only", "Pay after deductions", "The routing number"], ans: 1 },
@@ -124,6 +125,7 @@
         { k: "paper", form: "mi", title: "Michigan MI-W4" },
         { k: "paper", form: "dw", title: "Detroit DW-4" },
         { k: "calc", title: "Take-home math", q: "Gross pay is $240. Withholding is $36. What is take-home pay?", ans: 204, unit: "$", work: "$240 − $36 = $204." },
+        { k: "bookcalc", id: "tax", title: "Paycheck Take-Home / Tax Withholding Calculator", why: "Gross pay is not take-home pay. Taxes and withholding come out before the money reaches you." },
         check([
           { type: "one", q: "What is a deduction on a pay stub?", opts: ["An amount taken out", "A new job title", "The pay date only"], ans: 0 },
           { type: "one", q: "Which form tells an employer how much tax to hold?", opts: ["A grocery list", "Form W-4", "A movie ticket"], ans: 1 },
@@ -150,6 +152,7 @@
         { k: "try", title: "Marcus · the home", q: "Before a home loan, Marcus should…", opts: ["Check the report for errors", "Post the report online", "Skip the payment"], ans: 0, why: "Errors can be disputed. Checking first is the careful step." },
         { k: "sort", title: "Part D · Helps or hurts", prompt: "Tap each item, then tap Helps or Hurts.", items: [["On-time student loan", "helps"], ["75% card use", "hurts"], ["No collections", "helps"], ["2 hard inquiries in 3 months", "hurts"]] },
         { k: "calc", title: "Part D · Credit use", q: "A card has a $150 balance and a $200 limit. What percent is used?", ans: 75, unit: "%", work: "$150 ÷ $200 = 75%." },
+        { k: "bookcalc", id: "credit", title: "Credit Utilization Calculator", why: "Utilization is the balance divided by the limit. A lower percent is easier on a credit score." },
         { k: "match", title: "Part D · Hard or soft", q: "Match each inquiry.", left: [["hard", "Hard inquiry"], ["soft", "Soft inquiry"]], right: [["apply", "You apply for credit"], ["look", "A look that does not affect the score"]], ans: { hard: "apply", soft: "look" } },
         { k: "try", title: "Part D · Three months", q: "This report is only 3 months old. What does that mean?", opts: ["The history is still short", "The score can never change", "Age does not matter"], ans: 0, why: "A short history has less to show. Time and good habits can add to it." },
         { k: "try", title: "Part D · One year later", q: "One year later, the card is paid down and every payment is on time. What likely happens?", opts: ["The habits can help the report", "The report disappears", "On-time pay hurts"], ans: 0, why: "On-time pay and lower use are habits a report can show." },
@@ -175,6 +178,7 @@
         { k: "activity", who: "Design", title: "Questions, not secrets", say: "Design asks a parent: Who is named? Where is the folder? Who can help if something happens?", body: "You never upload a real will, a real ID, or a password here." },
         { k: "try", title: "Who carries it out", q: "Who carries out the wishes in a will?", opts: ["The executor", "The store clerk", "The bus driver"], ans: 0, why: "The executor is the person who carries out the will." },
         { k: "calc", title: "Four-month fund", q: "A family wants a $1,200 emergency fund in 4 months. How much is that each month?", ans: 300, unit: "$", work: "$1,200 ÷ 4 = $300." },
+        { k: "bookcalc", id: "heirs", title: "Beneficiary Distribution Calculator", why: "A beneficiary share is a percent of the total. The percents need to add up to 100%." },
         { k: "try", title: "Three goals", q: "The same $1,200 is split across 3 equal goals. How much is each goal?", opts: ["$400", "$1,200", "$300"], ans: 0, why: "$1,200 ÷ 3 = $400." },
         { k: "try", title: "A trust", q: "What can a trust do?", opts: ["Hold things for someone", "Replace every paycheck", "Delete a bill"], ans: 0, why: "A trust can hold things for the person named." },
         check([
@@ -198,6 +202,7 @@
         { k: "try", title: "Deductible first", q: "The deductible is $100. The repair is $250. If the plan covers the rest, what does Design pay first?", opts: ["$100", "$250", "$150"], ans: 0, why: "The deductible is paid first." },
         { k: "try", title: "Coverage limit", q: "Does insurance pay for every kind of loss?", opts: ["No. Coverage has limits", "Yes, every loss", "Only if the premium is low"], ans: 0, why: "A plan pays only what it covers." },
         { k: "calc", title: "Yearly premium", q: "A pretend plan costs $15 a month. How much is 12 months?", ans: 180, unit: "$", work: "$15 × 12 = $180." },
+        { k: "bookcalc", id: "life", title: "Life Insurance Needs Calculator", why: "A protection target starts with income to replace, then adds debts and subtracts savings already set aside." },
         { k: "try", title: "Bike repair", q: "A bike repair is $180. The deductible is $50. If the plan covers the rest, what does the rider pay first?", opts: ["$50", "$180", "$130"], ans: 0, why: "The rider pays the $50 deductible first." },
         { k: "try", title: "A password text", q: "A text asks for a bank password. What do you do?", opts: ["Contact the bank yourself with the official number", "Reply with the password", "Send a photo of the card"], ans: 0, why: "You contact the bank yourself. You do not send a password." },
         check([
@@ -220,6 +225,7 @@
         { k: "try", title: "Fix the prompt", q: "Design wants a one-week snack budget. Which prompt is clearer and safer?", opts: ["Make a one-week snack budget for a pretend teen with $40. Show food and bus fare as a table.", "Help me with money stuff.", "Here is my login. Look at my real account and fix it."], ans: 0, why: "The safer prompt names the job, uses pretend numbers, and asks for a table." },
         { k: "try", title: "What to remove", q: "A draft prompt says: Use my real card number 4111 and make a budget. What should come out?", opts: ["The real card number", "The word budget", "The request for a table"], ans: 0, why: "A real card number does not belong in a prompt." },
         { k: "calc", title: "Engine math", q: "AI says a $9 snack bought 4 times costs $30. What is the correct total?", ans: 36, unit: "$", work: "$9 × 4 = $36. The AI answer was wrong, so you check." },
+        { k: "bookcalc", id: "time", title: "AI Time Savings Calculator", why: "Time saved is the minutes you no longer spend, times the number of tasks." },
         { k: "try", title: "Check the helper", q: "AI says 15 × $12 = $170. What should you do?", opts: ["Recalculate it. 15 × $12 = $180.", "Trust $170 because AI wrote it", "Ask AI to guess again with no numbers"], ans: 0, why: "You check the math. 15 × $12 = $180." },
         { k: "try", title: "Who decides", q: "Who makes the final money choice?", opts: ["You", "The AI", "The first answer on the screen"], ans: 0, why: "AI can help. You make the choice." },
         check([
@@ -240,6 +246,7 @@
         { k: "try", title: "Try it", q: "What is profit?", opts: ["Revenue minus costs", "Revenue plus costs", "The loan payment only"], ans: 0, why: "Profit is revenue minus costs." },
         { k: "activity", who: "Legacy", title: "Pretend print shop", say: "Legacy's pretend shop sells 20 prints at $8. Costs are $70.", body: "Revenue is $160. No real sale is required." },
         { k: "calc", title: "Profit math", q: "Revenue is $160. Costs are $70. What is profit?", ans: 90, unit: "$", work: "$160 − $70 = $90." },
+        { k: "bookcalc", id: "profit", title: "Profit & Loss Calculator", why: "Profit is revenue minus costs. Debt-to-income compares monthly debt payments with monthly income." },
         { k: "try", title: "Break-even", q: "Costs are $70. Each print sells for $8. How many prints cover the costs?", opts: ["9 prints, because 9 × $8 = $72", "2 prints", "70 prints"], ans: 0, why: "Break-even is the point where revenue covers costs. 8 × $8 = $64, which is still short. 9 × $8 = $72." },
         { k: "plans", title: "Two equipment loans", repair: 0, plans: [{ id: "a", name: "Loan A", month: 40, months: 6, note: "Good-credit offer" }, { id: "b", name: "Loan B", month: 35, months: 12, note: "Longer, costlier offer" }], ask: "Which loan costs less in total?", ans: "a", why: "Loan A is $40 × 6 = $240. Loan B is $35 × 12 = $420. The smaller monthly bill costs more overall." },
         { k: "try", title: "Ask the total", q: "A lender offers $35 a month and does not say for how long. What do you ask?", opts: ["What is the total cost and the full time?", "Where do I sign today?", "Can the monthly bill be the only number?"], ans: 0, why: "The monthly price is not the total cost." },
@@ -261,6 +268,7 @@
         { k: "teach", who: "LEXI", title: "One river", say: "A leak in one place can show up in another. Read the stub, the tax gate, the card, the wall, and the helper before you decide.", body: "You do not have to fix every leak today. You pick the next true step." },
         { k: "try", title: "First paycheck", q: "Gross pay is $480. Withholding and other deductions are $72. What is take-home pay?", opts: ["$408", "$480", "$72"], ans: 0, why: "$480 − $72 = $408." },
         { k: "calc", title: "Tax held back", q: "Gross pay is $480. $72 is held back. What is take-home pay?", ans: 408, unit: "$", work: "$480 − $72 = $408." },
+        { k: "bookcalc", id: "goal", title: "Goal Timeline Calculator", why: "Months to a goal are the dollars still needed, divided by what you save each month." },
         { k: "try", title: "Card use", q: "A card has a $150 balance and a $500 limit. What percent is used?", opts: ["30%", "15%", "50%"], ans: 0, why: "$150 ÷ $500 = 30%." },
         { k: "try", title: "Protection choice", q: "A phone plan costs $10 a month with a $75 deductible. A crack will cost $200 to fix. What should you compare?", opts: ["The yearly premium plus the deductible", "Only the monthly price", "Only the color of the phone"], ans: 0, why: "The monthly price is not the whole cost of a repair." },
         { k: "try", title: "Papers", q: "A first job asks for a beneficiary on a workplace form. What is that person?", opts: ["The person named to receive something", "The person who sets the hourly rate", "The bank's routing number"], ans: 0, why: "A beneficiary is the person named to receive something." },

@@ -257,6 +257,7 @@ while (guard++ < 5000) {
       if ((await ev(() => (document.getElementById("mainBtn") || {}).textContent || "")) === "Continue") await clickMain();
       continue;
     }
+    if (card.k === "bookcalc") { await clickMain(); continue; }
     if (card.k === "calc") {
       if (!(await page.inputValue("#cn").catch(() => ""))) await fill("#cn", String(card.ans));
       await clickMain();

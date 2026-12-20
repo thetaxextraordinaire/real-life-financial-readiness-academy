@@ -27,8 +27,18 @@
       s.streak = { n: dates.size, asOf: api.today(), dates: Array.from(dates) };
       save();
     }
+    const INTRO = {
+      vertical: "https://srgubknzyucpyxirvyqj.supabase.co/storage/v1/object/public/academy-media/intro/RLR-Academy-Intro-Vertical-1080x1920.mp4",
+      wide: "https://srgubknzyucpyxirvyqj.supabase.co/storage/v1/object/public/academy-media/intro/RLR-Academy-Intro-Widescreen-1280x720.mp4",
+      captions: "https://srgubknzyucpyxirvyqj.supabase.co/storage/v1/object/public/academy-media/intro/RLR-Academy-Intro-Captions.vtt"
+    };
+    function portraitPhone() {
+      return window.innerWidth < 768 || window.innerHeight > window.innerWidth;
+    }
     function videoUrl() {
-      return (window.INTRO_VIDEO_URL || R.config.introVideoUrl || "").trim();
+      const forced = (window.INTRO_VIDEO_URL || "").trim();
+      if (forced) return forced;
+      return portraitPhone() ? INTRO.vertical : INTRO.wide;
     }
     function scriptHtml() {
       return R.introScript.map((row) => "<p><b>" + esc(row.t + " · " + row.h) + "</b><br>" + esc(row.p) + "</p>").join("");
@@ -38,9 +48,8 @@
       const i = Math.min(T().cap || 0, R.introScript.length - 1);
       const row = R.introScript[i];
       const pct = Math.round(((T().playAt || 0) / 180) * 100);
-      const media = url
-        ? '<video id="introVid" playsinline preload="metadata" src="' + esc(url) + '"></video>'
-        : '<div class="vid-fallback" aria-hidden="true">' + pic("lexi", "sm") + "<p>Illustrated preview. The finished video can drop into this player.</p></div>";
+      const tall = portraitPhone();
+      const media = '<video id="introVid" class="' + (tall ? "vert" : "wide") + '" crossorigin="anonymous" playsinline controls preload="metadata" src="' + esc(url) + '"><track kind="captions" srclang="en" label="English" src="' + esc(INTRO.captions) + '" default></video>';
       return '<div class="vid">' + media +
         '<div class="vid-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
         '<p class="caption" id="introCap">' + esc(row.t + " · " + row.p) + "</p>" +
@@ -59,7 +68,6 @@
         t.playing = !t.playing;
         if (vid) { if (t.playing) vid.play().catch(() => {}); else vid.pause(); }
         render();
-        if (t.playing && !vid) tickFallback();
       };
       if (vid) {
         vid.ontimeupdate = () => {
@@ -72,7 +80,9 @@
           if (cap && R.introScript[idx]) cap.textContent = R.introScript[idx].t + " · " + R.introScript[idx].p;
         };
         vid.onended = () => { T().playing = false; render(); };
-      } else if (T().playing) tickFallback();
+        if (T().playAt) try { vid.currentTime = T().playAt; } catch (e) { /* metadata not ready */ }
+        if (T().playing) vid.play().catch(() => {});
+      }
     }
     let fallTimer = 0;
     function tickFallback() {
@@ -277,6 +287,7 @@
       }
       if (c.k === "doc") return docScreen(lesson, n, c, next);
       if (c.k === "paper") return paperScreen(lesson, n, c, next);
+      if (c.k === "bookcalc") return bookScreen(lesson, n, c, next);
       if (c.k === "calc") {
         const v = T().num, checked = T().checked, ok = api.toNum(v) === c.ans;
         return { title: lesson.title, env: "river", kicker: "Week " + n + " · Calculator", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.q) + '</p><label class="f" for="cn">Your answer</label><input class="txt" id="cn" inputmode="decimal" value="' + esc(v || "") + '">' + (checked ? (ok ? '<p class="fb-ok">' + esc(c.work) + "</p>" : '<p class="fb-no">Not yet. Check the math and try again.</p>') : ""),
@@ -361,6 +372,83 @@
         bind: (root) => {
           root.querySelectorAll("[data-paper]").forEach((b) => b.onclick = () => { t.paperPick = b.dataset.paper; render(); });
           root.querySelectorAll("[data-know]").forEach((b) => b.onclick = () => { if (t.paperPick) t.papers[t.paperPick] = b.dataset.know; t.paperPick = ""; render(); });
+        } };
+    }
+    function calcState(id) {
+      const t = T();
+      if (!t.book || t.book.id !== id) t.book = JSON.parse(JSON.stringify(R.bookCalc.defaults[id]));
+      t.book.id = id;
+      return t.book;
+    }
+    function stepRow(label, key, value, step, min, max, prefix) {
+      return '<div class="stepper"><span>' + esc(label) + '</span><button type="button" data-step="' + key + '" data-dir="-1" aria-label="Decrease ' + esc(label) + '">−</button><b>' + esc((prefix || "") + value) + '</b><button type="button" data-step="' + key + '" data-dir="1" aria-label="Increase ' + esc(label) + '">+</button><input type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + value + '" data-range="' + key + '" aria-label="' + esc(label) + '"></div>';
+    }
+    function bookScreen(lesson, n, c, next) {
+      const id = c.id, s = calcState(id), B = R.bookCalc;
+      let body = "", result = "";
+      if (id === "budget") {
+        const r = B.budget(s);
+        body = stepRow("Monthly take-home", "pay", s.pay, 50, 200, 4000, "$") +
+          '<div class="chips"><button type="button" class="chip" data-split="starter" aria-pressed="' + (s.split !== "saver") + '">Starter 50/30/20</button><button type="button" class="chip" data-split="saver" aria-pressed="' + (s.split === "saver") + '">Heavy Saver 50/20/30</button></div>';
+        result = '<div class="bar3" aria-hidden="true"><i style="width:' + r.needsP + '%"></i><i style="width:' + r.wantsP + '%"></i><i style="width:' + r.saveP + '%"></i></div>' +
+          "<p>Needs " + r.needsP + "% · <b>" + B.money(r.needs) + "</b></p><p>Wants " + r.wantsP + "% · <b>" + B.money(r.wants) + "</b></p><p>Savings and legacy " + r.saveP + "% · <b>" + B.money(r.save) + "</b></p>";
+      } else if (id === "tax") {
+        const r = B.tax(s);
+        body = stepRow("Hourly rate", "rate", s.rate, 1, 8, 40, "$") + stepRow("Hours this pay period", "hours", s.hours, 1, 1, 80, "") +
+          '<div class="chips"><button type="button" class="chip" data-status="Single" aria-pressed="' + (s.status === "Single") + '">Single</button></div>' +
+          '<div class="chips">' + [0, 10, 25].map((n) => '<button type="button" class="chip" data-extra="' + n + '" aria-pressed="' + (s.extra === n) + '">Extra withholding $' + n + "</button>").join("") + "</div>";
+        result = "<p>Gross pay <b>" + B.money(r.gross) + "</b></p><p>Federal withholding estimate <b>" + B.money(r.federal) + "</b></p><p>Social Security 6.2% <b>" + B.money(r.ss) + "</b></p><p>Medicare 1.45% <b>" + B.money(r.med) + "</b></p><p>Michigan example estimate 4.25% <b>" + B.money(r.state) + "</b></p><p>Total taxes <b>" + B.money(r.total) + "</b></p><p>Net take-home pay <b>" + B.money(r.net) + "</b></p><p class=\"note\">These are practice estimates, not a tax form. Single is the only filing status in this lesson.</p>";
+      } else if (id === "credit") {
+        const r = B.credit(s);
+        body = stepRow("Credit limit", "limit", s.limit, 50, 100, 2000, "$") + stepRow("Current balance", "balance", s.balance, 10, 0, 2000, "$");
+        result = '<p class="badge">' + esc(r.band) + "</p><p>Utilization <b>" + B.pct(r.util) + "</b></p><p>Pay <b>" + B.money(r.to30) + "</b> to reach 30%.</p><p>Pay <b>" + B.money(r.to10) + "</b> to reach 10%.</p>";
+      } else if (id === "heirs") {
+        const r = B.heirs(s);
+        body = stepRow("Family asset total", "total", s.total, 1000, 1000, 100000, "$") + s.rows.map((row, i) => stepRow(row.name, "pct" + i, row.pct, 5, 0, 100, "") + "%").join("");
+        result = r.rows.map((row) => "<p>" + esc(row.name) + " · " + row.pct + "% · <b>" + B.money(row.dollars) + "</b></p>").join("") +
+          (r.ok ? '<p class="fb-ok">Allocated 100%. The shares add up.</p>' : '<p class="fb-no">Allocated ' + r.sum + "%. The shares need to add up to 100%.</p>") +
+          "<p>Keep beneficiary names updated when life changes, so the right person is named.</p>";
+      } else if (id === "life") {
+        const r = B.life(s);
+        body = stepRow("Yearly income to replace", "income", s.income, 1000, 10000, 80000, "$") + stepRow("Years of protection", "years", s.years, 1, 1, 20, "") + stepRow("Debts and final costs", "debts", s.debts, 500, 0, 40000, "$") + stepRow("Existing savings", "savings", s.savings, 500, 0, 40000, "$");
+        result = "<p>Recommended protection target <b>" + B.money(r.target) + "</b></p><p>" + B.money(s.income) + " × " + s.years + " years, plus " + B.money(s.debts) + ", minus " + B.money(s.savings) + ".</p><p class=\"note\">This is an educational estimate. It is not a sales offer.</p>";
+      } else if (id === "time") {
+        const r = B.time(s);
+        body = stepRow("Tasks each week", "tasks", s.tasks, 1, 1, 20, "") + stepRow("Minutes without AI", "without", s.without, 5, 5, 90, "") + stepRow("Minutes with a clear prompt", "withAi", s.withAi, 5, 5, 90, "");
+        result = "<p>Hours saved each week <b>" + (Math.round(r.week * 10) / 10) + "</b></p><p>Hours saved each month <b>" + (Math.round(r.month * 10) / 10) + "</b></p><p>Hours saved each year <b>" + (Math.round(r.year * 10) / 10) + "</b></p><p>You can put those hours into studying, family, or a new skill.</p>";
+      } else if (id === "profit") {
+        const r = B.profit(s);
+        body = "<h2>Profit and loss</h2>" + stepRow("Units or jobs", "units", s.units, 1, 1, 100, "") + stepRow("Price", "price", s.price, 1, 1, 100, "$") + stepRow("Supplies and costs", "costs", s.costs, 10, 0, 2000, "$") +
+          "<h2>Debt-to-income check</h2>" + stepRow("Monthly debt payments", "debt", s.debt, 10, 0, 2000, "$") + stepRow("Monthly gross income", "income", s.income, 50, 100, 5000, "$");
+        result = "<p>Revenue <b>" + B.money(r.revenue) + "</b></p><p>Expenses <b>" + B.money(s.costs) + "</b></p><p>Net profit <b>" + B.money(r.net) + "</b></p><p>Profit margin <b>" + B.pct(r.margin) + "</b></p><p>Debt-to-income <b>" + B.pct(r.dti) + "</b></p><p class=\"badge\">" + esc(r.band) + "</p>";
+      } else {
+        const r = B.goal(s);
+        body = '<div class="chips">' + [["Emergency Fund", 1000], ["First Car", 5000], ["College or Trade Fund", 3000]].map((p) => '<button type="button" class="chip" data-goal="' + p[1] + '" aria-pressed="' + (s.goal === p[1]) + '">' + p[0] + " $" + p[1].toLocaleString("en-US") + "</button>").join("") + "</div>" +
+          stepRow("Goal amount", "goal", s.goal, 50, 100, 10000, "$") + stepRow("Starting savings", "start", s.start, 10, 0, 5000, "$") + stepRow("Monthly contribution", "monthly", s.monthly, 5, 5, 500, "$");
+        result = "<p>Months to goal <b>" + r.months + "</b></p><p>Target month <b>" + esc(r.label) + "</b></p><p>If you save $25 more each month, the goal takes <b>" + r.faster + "</b> months.</p>";
+      }
+      return { title: lesson.title, env: "river", kicker: "Week " + n + " · " + c.title, cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.why) + "</p>" + body + '<div class="res" id="bookOut">' + result + "</div>",
+        main: { label: "Continue", fn: () => { drops(2); next(); } },
+        bind: (root) => {
+          const bump = (key, dir) => {
+            if (key.indexOf("pct") === 0) { const i = +key.slice(3); s.rows[i].pct = Math.max(0, Math.min(100, s.rows[i].pct + dir * 5)); }
+            else {
+              const step = key === "pay" ? 50 : key === "limit" ? 50 : key === "balance" ? 10 : key === "total" || key === "income" && id === "life" ? 1000 : key === "goal" ? 50 : 1;
+              const add = (key === "debts" || key === "savings") ? 500 : (key === "costs" || key === "debt" || key === "start") ? 10 : (key === "monthly" || key === "without" || key === "withAi") ? 5 : (key === "income" ? 50 : step);
+              s[key] = Math.max(0, (Number(s[key]) || 0) + dir * add);
+            }
+            render();
+          };
+          root.querySelectorAll("[data-step]").forEach((b) => b.onclick = () => bump(b.dataset.step, +b.dataset.dir));
+          root.querySelectorAll("[data-range]").forEach((el) => el.oninput = () => {
+            const key = el.dataset.range;
+            if (key.indexOf("pct") === 0) s.rows[+key.slice(3)].pct = +el.value;
+            else s[key] = +el.value;
+            render();
+          });
+          root.querySelectorAll("[data-split]").forEach((b) => b.onclick = () => { s.split = b.dataset.split; render(); });
+          root.querySelectorAll("[data-extra]").forEach((b) => b.onclick = () => { s.extra = +b.dataset.extra; render(); });
+          root.querySelectorAll("[data-goal]").forEach((b) => b.onclick = () => { s.goal = +b.dataset.goal; render(); });
         } };
     }
     function plansScreen(lesson, n, c, next) {

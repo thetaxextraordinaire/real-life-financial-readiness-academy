@@ -52,7 +52,7 @@ const RECAP = [
 ];
 const QA = ["The decimal wage shows $155", "Whole-dollar gross pay was retested", "Net pay was retested", "A failed test was written down", "The test was run again after the fix", "No unrun test was marked passed"];
 const GUARD = ["No real Social Security number in the tool", "No real pay stub uploaded", "A backup you can recover", "A second lock on the account", "You can explain who owns the work", "The platform rules were read"];
-const LAUNCH = ["One job works on a phone", "The decimal test passes", "A person can try it with pretend numbers", "Privacy limits are written", "You know it is still a prototype", "A trusted adult would review a real launch"];
+const LAUNCH = ["One job works on a phone", "The decimal test passes", "A person can try it with pretend numbers", "Privacy limits are written", "You know it is still a practice version", "A trusted adult would review a real launch"];
 const LANES = [["money", "Money Ready"], ["tax", "Tax Ready"], ["systems", "Systems Ready"], ["protection", "Protection Ready"], ["legacy", "Legacy Ready"], ["ai", "AI Ready"]];
 const RUBRIC = ["The tool does one real job", "A user can try it", "The tests are written down", "A failed test was fixed or still open on purpose", "Ownership and privacy are named", "The 90-day plan is saved"];
 const mastery = [
@@ -132,7 +132,7 @@ const chapters = {
     { k: "pitch" }
   ] },
   e14: { no: 14, act: "Build", title: "Ready, Set, Launch?", beats: [
-    story("<p>A prototype that works for practice is not the same as a public product. This list separates the two.</p>"),
+    story("<p>A practice version that works in class is not the same as a public product. This list separates the two.</p>"),
     { k: "checks", items: LAUNCH, prefix: "L" }
   ] },
   e15: { no: 15, act: "Build", title: "Your Financial GPS", beats: [

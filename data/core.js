@@ -22,7 +22,7 @@ RLRA.lanes = [
   { id: "systems", name: "Systems Ready", project: "My Personal Operating System", proof: "Calendar, goal tracker, repeatable workflow, review routine" },
   { id: "protection", name: "Protection Ready", project: "My Protection Plan", proof: "Risk inventory, response checklist, protection comparison" },
   { id: "legacy", name: "Legacy Ready", project: "My Legacy Blueprint", proof: "Purpose, pretend ownership list, document questions, family conversation" },
-  { id: "ai", name: "AI Ready", project: "My AI Wingman Toolkit", proof: "Verified prompt library, privacy rules, research workflow, prototype blueprint" }
+  { id: "ai", name: "AI Ready", project: "My AI Wingman Toolkit", proof: "Verified prompt library, privacy rules, research workflow, practice plan" }
 ];
 
 /* 16 age ranges in 6 groups (Bible Part 10.4) */
