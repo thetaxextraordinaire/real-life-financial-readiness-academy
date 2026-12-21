@@ -413,7 +413,7 @@
       const last = k === c.items.length - 1;
       return { title: lesson.title, env: "nav", kicker: "Week " + n + " · Weekly Check · Pay Stub · Question " + (k + 1) + " of " + c.items.length, cardClass: "duo hard-quiz",
         html: "<h1>" + esc(it.q) + "</h1>" + stubBlock + body + '<p class="instr">Answers stay hidden until you submit.</p><p class="note">' + esc(R.lexi.quiet) + "</p>",
-        main: { label: last ? "Submit my answers" : "Next", disabled: !ready, fn: () => { if (last) { t.sqDone = 1; render(); } else { t.sq = k + 1; t.ml = ""; render(); } } },
+        main: { label: last ? "Submit my answers" : "Next", disabled: !ready, fn: () => { if (last) { t.sqDone = 1; render(); } else { t.sq = k + 1; t.ml = ""; render(); } window.scrollTo(0, 0); } },
         bind: (root) => {
           const set = (v) => { if (!t.sqAns) t.sqAns = []; t.sqAns[k] = v; };
           if (it.type === "one") root.querySelectorAll("[data-opt]").forEach((b) => b.onclick = () => { set(+b.dataset.opt); render(); });
