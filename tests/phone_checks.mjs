@@ -376,6 +376,79 @@ await page.waitForTimeout(250);
 const stubLesson = await page.evaluate(() => ({ stub: /Gross pay/.test(document.body.innerText), zoom: /See the full form/.test(document.body.innerText), hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, small: [...document.querySelectorAll(".phone-line")].some((el) => parseFloat(getComputedStyle(el).fontSize) < 14) }));
 if (!stubLesson.stub || !stubLesson.zoom) issues.push("week 1 pay stub lesson missing");
 if (stubLesson.hscroll || stubLesson.small) issues.push("week 1 pay stub not phone readable");
+await page.evaluate(() => {
+  const i = RLRA.lessons[1].cards.findIndex((c) => c.k === "stubread");
+  RLRA._go({ v: "lesson", n: 1, i, started: 1 });
+});
+await page.waitForTimeout(250);
+const hardStub = await page.evaluate(() => {
+  const text = document.body.innerText;
+  const nodes = [...document.querySelectorAll(".hard-stub, .hard-stub *")].filter((el) => el.offsetParent);
+  const small = nodes.filter((el) => (el.innerText || "").trim() && parseFloat(getComputedStyle(el).fontSize) < 14).map((el) => parseFloat(getComputedStyle(el).fontSize) + " " + (el.innerText || "").trim().slice(0, 40));
+  const taps = [...document.querySelectorAll(".phone-zoom, #mainBtn")].filter((el) => el.getBoundingClientRect().height < 44).map((el) => el.textContent);
+  return {
+    employer: /Grand River Health & Fitness/.test(text),
+    legacy: /Legacy/.test(text),
+    scenario: /6 overtime hours/.test(text) && /no hints/.test(text),
+    nums: ["$960.00", "$144.00", "$1,104.00", "$110.40", "$46.92", "$68.45", "$16.01", "$32.22", "$274.00", "$830.00", "$6,624.00", "$1,644.00", "$4,980.00"].every((n) => text.indexOf(n) >= 0),
+    zoom: /See the full form/.test(text),
+    hint: /Gross pay is hours|lands in|hits your bank|before anything comes out/i.test(text),
+    hot: !!document.querySelector(".hot, .is-on, .ps-badge"),
+    selects: document.querySelectorAll("select").length,
+    hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    small: small.slice(0, 6),
+    taps
+  };
+});
+if (!hardStub.employer || !hardStub.legacy || !hardStub.scenario || !hardStub.nums || !hardStub.zoom) issues.push("comprehensive pay stub missing lines or scenario");
+if (hardStub.hint || hardStub.hot) issues.push("comprehensive pay stub revealed a hint");
+if (hardStub.selects || hardStub.hscroll || hardStub.small.length || hardStub.taps.length) issues.push("comprehensive pay stub not phone readable");
+await page.locator("[data-zoom]").click();
+await page.waitForTimeout(200);
+const hardZoom = await page.evaluate(() => ({ open: /Hide the full form/.test(document.body.innerText) && !!document.querySelector(".hard-stub.big"), hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, small: [...document.querySelectorAll(".hard-stub.big, .hard-stub.big *")].some((el) => (el.innerText || "").trim() && parseFloat(getComputedStyle(el).fontSize) < 14) }));
+if (!hardZoom.open || hardZoom.hscroll || hardZoom.small) issues.push("comprehensive pay stub zoom failed");
+await page.evaluate(() => {
+  const i = RLRA.lessons[1].cards.findIndex((c) => c.k === "stubquiz");
+  RLRA._go({ v: "lesson", n: 1, i, started: 1 });
+});
+await page.waitForTimeout(250);
+await page.locator("[data-opt]").first().click();
+await page.waitForTimeout(200);
+const quizHidden = await page.evaluate(() => {
+  const text = document.body.innerText;
+  return {
+    q: /Net Pay/.test(text) && /bank account/.test(text),
+    revealed: /Pay stub check submitted|Correct\.|Not yet\.|You got/.test(text),
+    quiet: /Answers stay hidden until you submit/.test(text),
+    selects: document.querySelectorAll("select").length,
+    hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    small: [...document.querySelectorAll(".opt, h1, .hard-stub, .hard-stub *")].some((el) => el.offsetParent && (el.innerText || "").trim() && parseFloat(getComputedStyle(el).fontSize) < 14)
+  };
+});
+if (!quizHidden.q || quizHidden.revealed || !quizHidden.quiet) issues.push("pay stub check revealed an answer before submit");
+if (quizHidden.selects || quizHidden.hscroll || quizHidden.small) issues.push("pay stub check not phone readable");
+for (let step = 0; step < 4; step++) {
+  const item = await page.evaluate(() => {
+    const t = RLRA._T();
+    const card = RLRA.lessons[1].cards.find((c) => c.k === "stubquiz");
+    return card.items[t.sq || 0];
+  });
+  if (item.type === "one") await page.locator('[data-opt="' + item.ans + '"]').click();
+  if (item.type === "match") {
+    for (const pair of item.left) {
+      await page.locator('[data-ml="' + pair[0] + '"]').click();
+      await page.waitForTimeout(40);
+      await page.locator('[data-mr="' + item.ans[pair[0]] + '"]').click();
+      await page.waitForTimeout(40);
+    }
+  }
+  await page.waitForTimeout(80);
+  await page.locator("#mainBtn").click();
+  await page.waitForTimeout(280);
+}
+const quizDone = await page.evaluate(() => ({ done: /Pay stub check submitted/.test(document.body.innerText) && /You got 4 of 4/.test(document.body.innerText), why: /Net Pay is \$830\.00/.test(document.body.innerText), hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }));
+if (!quizDone.done || !quizDone.why) issues.push("pay stub check did not score or explain after submit");
+if (quizDone.hscroll) issues.push("pay stub check results scroll sideways");
 await page.evaluate(() => RLRA._go({ v: "lesson", n: 3, i: 2, started: 1 }));
 await page.waitForTimeout(250);
 const credit = await page.evaluate(() => ({ jordan: /Jordan Carter/.test(document.body.innerText), pretend: /PRETEND/.test(document.body.innerText), bands: /Excellent 740/.test(document.body.innerText), hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }));

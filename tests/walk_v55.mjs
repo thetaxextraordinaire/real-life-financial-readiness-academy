@@ -306,6 +306,20 @@ while (guard++ < 5000) {
       }
       await clickMain(); continue;
     }
+    if (card.k === "stubread") { await clickMain(); continue; }
+    if (card.k === "stubquiz") {
+      const submitted = await ev(() => /Pay stub check submitted/.test(document.body.innerText));
+      if (submitted) { await clickMain(); continue; }
+      const it = await ev(() => { const t = RLRA._T(); const k = t.sq || 0; const n = RLRA._state().route.n; return RLRA.lessons[n].cards.find((c) => c.k === "stubquiz").items[k]; });
+      if (it.type === "one" && !(await mainEnabled())) await clickOpt(it.ans);
+      if (it.type === "match" && !(await mainEnabled())) {
+        for (const pair of it.left) {
+          await page.locator('[data-ml="' + pair[0] + '"]').click(); await page.waitForTimeout(40);
+          await page.locator('[data-mr="' + it.ans[pair[0]] + '"]').click(); await page.waitForTimeout(40);
+        }
+      }
+      await clickMain(); continue;
+    }
     if (card.k === "check") {
       const submitted = await ev(() => /Check submitted/.test(document.body.innerText));
       if (submitted) { await clickMain(); continue; }

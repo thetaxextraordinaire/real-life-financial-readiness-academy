@@ -81,6 +81,30 @@
     ["route", "Routing number", "000000000", "The routing number names the bank. This one is pretend."],
     ["acct", "Account number", "000111222", "The account number names the account. This one is pretend. Never share a real one."]
   ];
+  const hardStub = {
+    employer: "Grand River Health & Fitness",
+    employee: "Legacy",
+    period: "Mar 15–Mar 28",
+    earn: [
+      ["Regular Pay", "60 hrs @ $16.00", "$960.00"],
+      ["Overtime Pay", "6 hrs @ $24.00", "$144.00"]
+    ],
+    gross: "$1,104.00",
+    deds: [
+      ["Federal Income Tax", "$110.40"],
+      ["Michigan State Tax", "$46.92"],
+      ["Social Security", "$68.45"],
+      ["Medicare", "$16.01"],
+      ["Health/Wellness Plan", "$32.22"]
+    ],
+    dedTotal: "$274.00",
+    net: "$830.00",
+    ytd: [
+      ["YTD Gross", "$6,624.00"],
+      ["YTD Taxes & Deductions", "$1,644.00"],
+      ["YTD Net", "$4,980.00"]
+    ]
+  };
   const creditLines = [
     ["info", "Personal info", "Jordan Carter · 18 River Road · XXX-XX-0000", "Personal info is the name, address, and a hidden ID. This report is pretend."],
     ["acct", "Accounts", "Practice Card · limit $400 · balance $80", "Accounts show cards and loans, the limit, and the balance."],
@@ -102,6 +126,13 @@
         { k: "activity", title: "Design's first check", say: "The stub and the check are two papers. The stub explains the math. The check is the payment.", body: "Gross pay is before anything comes out. Net pay is what Design can take home." },
         { k: "doc", title: "Practice pay stub", doc: "Pay stub", lines: stubLines },
         { k: "doc", title: "Practice paycheck", doc: "Paycheck", lines: checkLines },
+        { k: "stubread", title: "Legacy's biweekly pay stub", scenario: "Legacy just got a biweekly pay stub after picking up 6 overtime hours. Read the pay stub carefully and answer on your own—no hints.", stub: hardStub },
+        { k: "stubquiz", title: "Pay stub check", scenario: "Legacy just got a biweekly pay stub after picking up 6 overtime hours. Read the pay stub carefully and answer on your own—no hints.", stub: hardStub, items: [
+          { type: "one", q: "What is the Net Pay on this pay stub—the exact amount that actually lands in Legacy's bank account?", opts: ["$1,104.00", "$830.00", "$960.00", "$274.00"], ans: 1, why: "Net Pay is $830.00. Gross Pay is $1,104.00 before anything comes out. Regular Pay is $960.00. Total Deductions are $274.00. $1,104.00 − $274.00 = $830.00." },
+          { type: "one", q: "How much total money was taken out of this paycheck for taxes and deductions before Net Pay?", opts: ["$110.40", "$144.00", "$274.00", "$1,644.00"], ans: 2, why: "Total Deductions are $274.00. Federal Income Tax alone is $110.40. Overtime Pay is $144.00 of earnings, not a deduction. $1,644.00 is the year-to-date deduction total, not this paycheck." },
+          { type: "one", q: "How much of this paycheck came from Overtime Pay alone?", opts: ["$960.00", "$1,104.00", "$144.00", "$830.00"], ans: 2, why: "Overtime Pay alone is $144.00. Regular Pay is $960.00. Gross Pay adds both and is $1,104.00. Net Pay is $830.00 after deductions." },
+          { type: "match", q: "Match each pay stub line to its meaning.", left: [["net", "Net Pay ($830.00)"], ["gross", "Gross Pay ($1,104.00)"], ["ded", "Total Deductions ($274.00)"], ["ytd", "YTD Gross ($6,624.00)"]], right: [["year", "Total earned so far this entire year"], ["bank", "What actually hits your bank account"], ["out", "Taxes + benefits subtracted this period"], ["before", "Total earned before anything is taken out"]], ans: { net: "bank", gross: "before", ded: "out", ytd: "year" }, why: "Net Pay hits the bank. Gross Pay is earned before anything comes out. Total Deductions are this period's taxes and benefits. YTD Gross is everything earned so far this year." }
+        ] },
         { k: "calc", title: "Paycheck math", q: "Design works 15 hours at $12. Gross pay is $180. Deductions are $25. What is net pay?", ans: 155, unit: "$", work: "15 × $12 = $180. $180 − $25 = $155." },
         { k: "bookcalc", id: "budget", title: "50/30/20 Budget Calculator", why: "A take-home plan splits money into needs, wants, and savings. Change the pay and watch the dollars change." },
         check([

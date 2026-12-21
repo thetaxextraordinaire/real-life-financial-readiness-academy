@@ -326,6 +326,8 @@
           bind: (root) => root.querySelectorAll("[data-opt]").forEach((b) => b.onclick = () => { T().pick = +b.dataset.opt; T().checked = 0; render(); }) };
       }
       if (c.k === "doc") return docScreen(lesson, n, c, next);
+      if (c.k === "stubread") return stubReadScreen(lesson, n, c, next);
+      if (c.k === "stubquiz") return stubQuizScreen(lesson, n, c, next);
       if (c.k === "paper") return paperScreen(lesson, n, c, next);
       if (c.k === "bookcalc") return bookScreen(lesson, n, c, next);
       if (c.k === "calc") {
@@ -371,6 +373,51 @@
           const z = root.querySelector("[data-zoom]");
           if (z) z.onclick = () => { t.zoom = !t.zoom; render(); };
           if (t.hot) { const row = c.lines.find((x) => x[0] === t.hot); if (row) openPart(row[3], row[0]); }
+        } };
+    }
+    function hardStubHtml(stub, big) {
+      const row = (label, detail, amt) => '<div class="hs-row"><span>' + esc(label) + (detail ? "<small>" + esc(detail) + "</small>" : "") + "</span><b>" + esc(amt) + "</b></div>";
+      return '<article class="hard-stub' + (big ? " big" : "") + '"><header><b>' + esc(stub.employer) + "</b><span>Biweekly pay stub · Pretend practice</span><span>Employee: " + esc(stub.employee) + " · " + esc(stub.period) + "</span></header>" +
+        "<section><h2>Earnings</h2>" + stub.earn.map((r) => row(r[0], r[1], r[2])).join("") + row("Gross Pay", "", stub.gross) + "</section>" +
+        "<section><h2>Taxes and deductions</h2>" + stub.deds.map((r) => row(r[0], "", r[1])).join("") + row("Total Deductions", "", stub.dedTotal) + "</section>" +
+        "<section><h2>Summary</h2>" + row("Net Pay", "", stub.net) + "</section>" +
+        "<section><h2>Year to date</h2>" + stub.ytd.map((r) => row(r[0], "", r[1])).join("") + "</section></article>";
+    }
+    function stubReadScreen(lesson, n, c, next) {
+      const t = T();
+      const full = t.zoom ? '<div class="pay-full">' + hardStubHtml(c.stub, true) + "</div>" : "";
+      return { title: lesson.title, env: "river", kicker: "Week " + n + " · Weekly Check · Pay Stub", cardClass: "duo",
+        html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.scenario) + "</p>" + hardStubHtml(c.stub) +
+          '<button type="button" class="phone-zoom" data-zoom="1">' + (t.zoom ? "Hide the full form" : "See the full form") + "</button>" + full + '<p class="note">' + esc(R.lexi.quiet) + "</p>",
+        main: { label: "Continue", fn: next },
+        bind: (root) => { const z = root.querySelector("[data-zoom]"); if (z) z.onclick = () => { t.zoom = !t.zoom; render(); }; } };
+    }
+    function stubQuizScreen(lesson, n, c, next) {
+      const t = T();
+      const k = t.sq || 0;
+      const stubBlock = "<p>" + esc(c.scenario) + "</p>" + hardStubHtml(c.stub);
+      if (t.sqDone) {
+        const ans = t.sqAns || [];
+        const right = c.items.filter((it, j) => checkItemOk(it, ans[j])).length;
+        const notes = c.items.map((it, j) => '<div class="miss"><b>Question ' + (j + 1) + "</b><p>" + esc(it.q) + "</p><p>" + (checkItemOk(it, ans[j]) ? "Correct. " : "Not yet. ") + esc(it.why) + "</p></div>").join("");
+        return { title: lesson.title, env: "nav", kicker: "Week " + n + " · Weekly Check · Pay Stub", cardClass: "duo hard-quiz",
+          html: "<h1>Pay stub check submitted</h1><p>You got " + right + " of " + c.items.length + ".</p>" + notes,
+          main: { label: "Continue", fn: () => { drops(3); next(); } },
+          links: [{ label: "Try again", fn: () => { t.sq = 0; t.sqAns = []; t.sqDone = 0; t.ml = ""; render(); } }] };
+      }
+      const it = c.items[k];
+      const a = (t.sqAns || [])[k];
+      let body = "", ready = false;
+      if (it.type === "one") { body = opts(it.opts, a); ready = a != null; }
+      else { body = matchHtml(it, a); ready = matchReady(it, a); }
+      const last = k === c.items.length - 1;
+      return { title: lesson.title, env: "nav", kicker: "Week " + n + " · Weekly Check · Pay Stub · Question " + (k + 1) + " of " + c.items.length, cardClass: "duo hard-quiz",
+        html: "<h1>" + esc(it.q) + "</h1>" + stubBlock + body + '<p class="instr">Answers stay hidden until you submit.</p><p class="note">' + esc(R.lexi.quiet) + "</p>",
+        main: { label: last ? "Submit my answers" : "Next", disabled: !ready, fn: () => { if (last) { t.sqDone = 1; render(); } else { t.sq = k + 1; t.ml = ""; render(); } } },
+        bind: (root) => {
+          const set = (v) => { if (!t.sqAns) t.sqAns = []; t.sqAns[k] = v; };
+          if (it.type === "one") root.querySelectorAll("[data-opt]").forEach((b) => b.onclick = () => { set(+b.dataset.opt); render(); });
+          if (it.type === "match") bindMatch(root, it, () => (t.sqAns || [])[k], set);
         } };
     }
     function paperScreen(lesson, n, c, next) {

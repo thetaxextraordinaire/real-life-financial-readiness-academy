@@ -501,3 +501,18 @@ html.rm .shift-still{display:grid!important;grid-template-columns:1fr 1fr;gap:8p
 .lexi-hi .pic{margin:0}
 iframe[src*="vercel"], [data-vercel-feedback]{bottom:88px !important}
 .lx-fab{display:none !important}
+.hard-stub{width:100%;max-width:100%;min-width:0;background:#fff;color:#111;border:2px solid #111;border-radius:12px;overflow:hidden;margin:8px 0}
+.hard-stub header{display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:#111;color:#fff}
+.hard-stub header b,.hard-stub header span,.hard-stub h2,.hard-stub .hs-row,.hard-stub .hs-row span,.hard-stub .hs-row small,.hard-stub .hs-row b{font-size:15px;line-height:1.35}
+.hard-stub header span{color:#f4efe2}
+.hard-stub section{padding:8px 0 4px;border-top:1px solid #d7cdb4}
+.hard-stub h2{margin:0;padding:4px 12px 6px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.hard-stub .hs-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 12px;border-top:1px solid #eee}
+.hard-stub .hs-row span{min-width:0;overflow-wrap:anywhere}
+.hard-stub .hs-row small{display:block;font-weight:600;color:#333}
+.hard-stub .hs-row b{flex:0 0 auto;font-variant-numeric:tabular-nums;text-align:right}
+.hard-stub.big header b,.hard-stub.big header span,.hard-stub.big h2,.hard-stub.big .hs-row,.hard-stub.big .hs-row span,.hard-stub.big .hs-row small,.hard-stub.big .hs-row b{font-size:18px}
+.hard-quiz .match{grid-template-columns:1fr}
+.hard-quiz .opt{overflow-wrap:anywhere;white-space:normal;font-size:15px}
+.hard-quiz .miss{margin:10px 0;padding:10px;border:1px solid #d7cdb4;border-radius:12px;background:#fff}
+.hard-quiz .miss b,.hard-quiz .miss p{font-size:15px}
