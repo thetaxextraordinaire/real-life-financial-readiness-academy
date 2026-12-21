@@ -6,7 +6,7 @@
   const rows = [
     L("Design works a shift at a market on Grand River. That pay is active income.", "Pay from hours you worked is…", ["Active income", "A bill"], 0, "Work you do earns active income.", "Name one kind of active income."),
     L("A practice stub shows hours, rate, gross pay, deductions, and net pay.", "Gross pay is…", ["Pay before anything comes out", "Pay after deductions"], 0, "Gross pay is before deductions.", "What is the difference between gross and net?"),
-    L("Where you live and work can change a city tax on the stub.", "Can two people with the same pay take home different amounts?", ["Yes", "No"], 0, "Local tax can change take-home pay.", "Name federal, state, and city."),
+    L("Some states also collect state income tax. This Academy practices the federal lines every worker can read.", "Do two people with the same gross pay always take home the same federal net?", ["Not always", "Always"], 0, "Hours, overtime, and deductions can change the federal net.", "Name one federal tax on a stub."),
     L("The stub says 18 hours. Design counted 20. He should ask, not ignore it.", "Should a short stub be ignored?", ["No", "Yes"], 0, "Check the hours and ask.", "Write one polite question for payroll."),
     L("Net pay is the money that arrives. A plan gives each dollar a job.", "Should a spending plan start from net pay?", ["Yes", "No"], 0, "You can only assign money that arrives.", "Name one job for a dollar."),
     L("Saving a set amount from each check is a plan, not a leftover hope.", "Can one dollar be saved and spent at the same time?", ["No", "Yes"], 0, "A spent dollar is not saved.", "Name one savings goal."),
@@ -14,7 +14,7 @@
     L("A dam holds some river water back. Withholding holds some pay back.", "What does withholding do?", ["Holds tax back from pay", "Adds a bonus"], 0, "Withholding holds tax from the paycheck.", "What is take-home pay?"),
     L("Take-home pay is gross pay minus the amounts held back.", "Gross $240 minus $36 is…", ["$204", "$276"], 0, "$240 − $36 = $204.", "Write the take-home math."),
     L("Form W-4 tells an employer how much federal tax to hold.", "Which form is about federal withholding?", ["Form W-4", "A grocery list"], 0, "Form W-4 is the federal withholding form.", "What does withholding mean?"),
-    L("Michigan MI-W4 and Detroit DW-4 are practice forms. Never enter a real SSN.", "Are these Academy forms real forms to sign?", ["No, practice only", "Yes, with a real SSN"], 0, "Practice only. Never enter a real SSN.", "Name one Michigan or Detroit form."),
+    L("Some states also collect state income tax, which varies by where you live. Here we master the federal forms every American uses.", "Are these Academy forms real forms to sign?", ["No, practice only", "Yes, with a real SSN"], 0, "Practice only. Never enter a real SSN.", "Name one federal form: W-4, W-2, 1099, or 1040."),
     L("Deductions are amounts taken out. Not every deduction is the same kind of tax.", "Is take-home pay the same as gross pay?", ["No", "Yes"], 0, "Take-home pay is what remains.", "Name one deduction."),
     L("Keep tax papers in a known place. Do not upload real returns here.", "Should a real tax return be uploaded to this lesson?", ["No", "Yes"], 0, "Real returns stay private.", "Name one paper a worker might keep."),
     L("You vs You. Name one tax word you can now explain.", "Can you explain withholding in one sentence?", ["Yes, after practice", "No need"], 0, "Practice makes the word usable.", "Write that sentence."),

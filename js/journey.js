@@ -305,23 +305,27 @@
           bind: (root) => bindWeekPlayer(root, n) };
       }
       if (i === 0 && !r.started) {
-        return { title: lesson.title, env: "river", kicker: "Week " + n + " · River chapter", cardClass: "duo", html: face("LEXI") + "<h1>" + esc(lesson.title) + "</h1><p>" + esc(lesson.open) + "</p>" + bookHtml(lesson.book) + say("LEXI", "\"Design and Legacy are telling Adriane Mayes and Enyka Gaines's Grand River story. I will guide the practice.\""),
+        return { title: lesson.title, env: "river", kicker: "Week " + n + " · ~60 min · River chapter", cardClass: "duo", html: face("LEXI") + "<h1>" + esc(lesson.title) + "</h1><p>" + esc(lesson.open) + "</p>" + bookHtml(lesson.book) + say("LEXI", "\"Design and Legacy are telling Adriane Mayes and Enyka Gaines's Grand River story. I will guide the practice.\""),
           main: { label: "Start Week " + n, fn: () => go({ v: "lesson", n, i: 0, started: 1 }) },
           links: [{ label: "Watch / Replay Week " + n + " Kickoff", fn: () => go({ v: "lesson", n, kick: 1 }) }] };
       }
       if (i >= lesson.cards.length) {
-        return { title: lesson.title, env: "gold", kicker: "Week " + n + " · River Drops", cardClass: "duo", html: "<h1>Week " + n + " is done</h1><p>River Drops: " + (s.drops || 0) + "</p>" + say("LEXI", "\"I can. I will. I am victorious.\""),
-          main: { label: n === 8 ? "Start the Post-Assessment" : "Back to Home", gold: true, fn: () => {
+        const nextDay = api.nextChallenge ? api.nextChallenge(n) : null;
+        return { title: lesson.title, env: "gold", kicker: "Week " + n + " · ~60 min · River Drops", cardClass: "duo", html: "<h1>Week " + n + " is done</h1><p>River Drops: " + (s.drops || 0) + "</p><p>" + (nextDay ? "Week " + n + " Mini Challenges come next. Finish all 7 before the next week opens." : "This week's Mini Challenges are already done.") + "</p>" + say("LEXI", "\"I can. I will. I am victorious.\""),
+          main: { label: nextDay ? "Start Week " + n + " Mini Challenges" : (n === 8 ? "Start the Post-Assessment" : "Back to Home"), gold: true, fn: () => {
             const w = api.weekWrite(n); w.done = true; w.i = lesson.cards.length; save();
-            if (n === 8) go({ v: "fin", i: 0 }); else go({ v: "home" });
+            const day = api.nextChallenge ? api.nextChallenge(n) : null;
+            if (day) go({ v: "day", d: day, i: 0 });
+            else if (n === 8) go({ v: "fin", i: 0 });
+            else go({ v: "home" });
           } } };
       }
       const c = lesson.cards[i];
       const next = () => { const w = api.weekWrite(n); w.i = i + 1; save(); go({ v: "lesson", n, i: i + 1, started: 1 }); };
-      if (c.k === "teach" || c.k === "activity") return { title: lesson.title, env: "river", kicker: "Week " + n + " · Teach", cardClass: "duo", html: face(c.who || "LEXI") + "<h1>" + esc(c.title) + "</h1><p>" + esc(c.body) + "</p>" + say(c.who || "LEXI", "\"" + esc(c.say) + "\""), main: { label: "Continue", fn: next } };
+      if (c.k === "teach" || c.k === "activity") return { title: lesson.title, env: "river", kicker: "Week " + n + " · ~60 min · Teach", cardClass: "duo", html: face(c.who || "LEXI") + "<h1>" + esc(c.title) + "</h1><p>" + esc(c.body) + "</p>" + say(c.who || "LEXI", "\"" + esc(c.say) + "\""), main: { label: "Continue", fn: next } };
       if (c.k === "try") {
         const picked = T().pick, checked = T().checked;
-        return { title: lesson.title, env: "river", kicker: "Week " + n + " · Try", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.q) + "</p>" + opts(c.opts, picked) + (checked ? (picked === c.ans ? '<p class="fb-ok">' + esc(c.why) + "</p>" : '<p class="fb-no">Not yet. ' + esc(c.why) + "</p>") : ""),
+        return { title: lesson.title, env: "river", kicker: "Week " + n + " · ~60 min · Try", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.q) + "</p>" + opts(c.opts, picked) + (checked ? (picked === c.ans ? '<p class="fb-ok">' + esc(c.why) + "</p>" : '<p class="fb-no">Not yet. ' + esc(c.why) + "</p>") : ""),
           main: { label: checked && picked === c.ans ? "Continue" : "Check", disabled: picked == null, fn: () => { if (T().checked && T().pick === c.ans) { drops(2); next(); } else { T().checked = 1; render(); } } },
           bind: (root) => root.querySelectorAll("[data-opt]").forEach((b) => b.onclick = () => { T().pick = +b.dataset.opt; T().checked = 0; render(); }) };
       }
@@ -330,9 +334,10 @@
       if (c.k === "stubquiz") return stubQuizScreen(lesson, n, c, next);
       if (c.k === "paper") return paperScreen(lesson, n, c, next);
       if (c.k === "bookcalc") return bookScreen(lesson, n, c, next);
+      if (c.k === "sim") return simScreen(lesson, n, c, next);
       if (c.k === "calc") {
         const v = T().num, checked = T().checked, ok = api.toNum(v) === c.ans;
-        return { title: lesson.title, env: "river", kicker: "Week " + n + " · Calculator", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.q) + '</p><label class="f" for="cn">Your answer</label><input class="txt" id="cn" inputmode="decimal" value="' + esc(v || "") + '">' + (checked ? (ok ? '<p class="fb-ok">' + esc(c.work) + "</p>" : '<p class="fb-no">Not yet. Check the math and try again.</p>') : ""),
+        return { title: lesson.title, env: "river", kicker: "Week " + n + " · ~60 min · Calculator", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.q) + '</p><label class="f" for="cn">Your answer</label><input class="txt" id="cn" inputmode="decimal" value="' + esc(v || "") + '">' + (checked ? (ok ? '<p class="fb-ok">' + esc(c.work) + "</p>" : '<p class="fb-no">Not yet. Check the math and try again.</p>') : ""),
           main: { label: checked && ok ? "Continue" : "Check", disabled: !v, fn: () => { if (T().checked && api.toNum(T().num) === c.ans) { drops(2); next(); } else { T().checked = 1; render(); } } },
           bind: (root) => { const el = root.querySelector("#cn"); el.oninput = () => { T().num = el.value; T().checked = 0; api.enable(!!el.value.trim()); }; } };
       }
@@ -342,7 +347,7 @@
       if (c.k === "match") {
         const a = T().match || {};
         const miss = T().bad ? c.left.filter((p) => a[p[0]] !== c.ans[p[0]]).map((p) => p[1]) : [];
-        return { title: lesson.title, env: "river", kicker: "Week " + n + " · Match", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.q) + "</p>" + matchHtml(c, a) + (miss.length ? '<p class="fb-no">Not a match yet: ' + esc(miss.join(", ")) + ". Undo that pair and try a different meaning.</p>" : ""),
+        return { title: lesson.title, env: "river", kicker: "Week " + n + " · ~60 min · Match", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.q) + "</p>" + matchHtml(c, a) + (miss.length ? '<p class="fb-no">Not a match yet: ' + esc(miss.join(", ")) + ". Undo that pair and try a different meaning.</p>" : ""),
           main: { label: "Check", disabled: !matchReady(c, a), fn: () => {
             const ok = c.left.every((p) => a[p[0]] === c.ans[p[0]]);
             if (ok) { drops(2); next(); } else { T().bad = 1; render(); }
@@ -360,7 +365,7 @@
       const bands = c.bands ? '<div class="res"><b>Score bands</b><br>Poor under 580 · Fair 580–669 · Good 670–739 · Excellent 740+</div>' : "";
       const full = t.zoom ? '<div class="pay-full"><article class="phone-doc">' + c.lines.map((row) => "<p><b>" + esc(row[1]) + "</b><br>" + esc(row[2]) + "</p>").join("") + "</article></div>" : "";
       const ready = c.lines.every((row) => t.seen[row[0]]);
-      return { title: lesson.title, env: "river", kicker: "Week " + n + " · Simulation", cardClass: "duo",
+      return { title: lesson.title, env: "river", kicker: "Week " + n + " · ~60 min · Simulation", cardClass: "duo",
         html: "<h1>" + esc(c.title) + "</h1><p class=\"paper-banner\">" + esc(c.doc) + "</p>" + bands + '<article class="phone-doc"><header class="phone-doc-h"><b>' + esc(c.title) + "</b><span>Pretend practice</span></header>" + lines + "</article>" +
           '<button type="button" class="phone-zoom" data-zoom="1">' + (t.zoom ? "Hide the full form" : "See the full form") + "</button>" + full + '<p class="note">' + Object.keys(t.seen).length + " of " + c.lines.length + " parts opened.</p>",
         main: { label: "Continue", disabled: !ready, fn: next },
@@ -386,7 +391,7 @@
     function stubReadScreen(lesson, n, c, next) {
       const t = T();
       const full = t.zoom ? '<div class="pay-full">' + hardStubHtml(c.stub, true) + "</div>" : "";
-      return { title: lesson.title, env: "river", kicker: "Week " + n + " · Weekly Check · Pay Stub", cardClass: "duo",
+      return { title: lesson.title, env: "river", kicker: "Week " + n + " · ~60 min · Weekly Check · Pay Stub", cardClass: "duo",
         html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.scenario) + "</p>" + hardStubHtml(c.stub) +
           '<button type="button" class="phone-zoom" data-zoom="1">' + (t.zoom ? "Hide the full form" : "See the full form") + "</button>" + full + '<p class="note">' + esc(R.lexi.quiet) + "</p>",
         main: { label: "Continue", fn: next },
@@ -400,7 +405,7 @@
         const ans = t.sqAns || [];
         const right = c.items.filter((it, j) => checkItemOk(it, ans[j])).length;
         const notes = c.items.map((it, j) => '<div class="miss"><b>Question ' + (j + 1) + "</b><p>" + esc(it.q) + "</p><p>" + (checkItemOk(it, ans[j]) ? "Correct. " : "Not yet. ") + esc(it.why) + "</p></div>").join("");
-        return { title: lesson.title, env: "nav", kicker: "Week " + n + " · Weekly Check · Pay Stub", cardClass: "duo hard-quiz",
+        return { title: lesson.title, env: "nav", kicker: "Week " + n + " · ~60 min · Weekly Check · Pay Stub", cardClass: "duo hard-quiz",
           html: "<h1>Pay stub check submitted</h1><p>You got " + right + " of " + c.items.length + ".</p>" + notes,
           main: { label: "Continue", fn: () => { drops(3); next(); } },
           links: [{ label: "Try again", fn: () => { t.sq = 0; t.sqAns = []; t.sqDone = 0; t.ml = ""; render(); } }] };
@@ -411,7 +416,7 @@
       if (it.type === "one") { body = opts(it.opts, a); ready = a != null; }
       else { body = matchHtml(it, a); ready = matchReady(it, a); }
       const last = k === c.items.length - 1;
-      return { title: lesson.title, env: "nav", kicker: "Week " + n + " · Weekly Check · Pay Stub · Question " + (k + 1) + " of " + c.items.length, cardClass: "duo hard-quiz",
+      return { title: lesson.title, env: "nav", kicker: "Week " + n + " · ~60 min · Weekly Check · Pay Stub · Question " + (k + 1) + " of " + c.items.length, cardClass: "duo hard-quiz",
         html: "<h1>" + esc(it.q) + "</h1>" + stubBlock + body + '<p class="instr">Answers stay hidden until you submit.</p><p class="note">' + esc(R.lexi.quiet) + "</p>",
         main: { label: last ? "Submit my answers" : "Next", disabled: !ready, fn: () => { if (last) { t.sqDone = 1; render(); } else { t.sq = k + 1; t.ml = ""; render(); } window.scrollTo(0, 0); } },
         bind: (root) => {
@@ -425,7 +430,7 @@
       const html = R.paperHtml ? R.paperHtml(c.form, t) : "<p>Form practice.</p>";
       const form = R.grand && R.grand.PAPERS && R.grand.PAPERS[c.form];
       const ready = form && form.parts.every((p) => t.seen && t.seen[p[0]]);
-      return { title: lesson.title, env: "river", kicker: "Week " + n + " · " + c.title, cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>Tap each part. LEXI explains it on this screen.</p>" + html,
+      return { title: lesson.title, env: "river", kicker: "Week " + n + " · ~60 min · " + c.title, cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>Tap each part. LEXI explains it on this screen.</p>" + html,
         main: { label: "Continue", disabled: !ready, fn: () => { t.seen = {}; t.hot = ""; t.zoom = false; next(); } },
         bind: (root) => {
           root.querySelectorAll("[data-line]").forEach((b) => b.onclick = () => { t.hot = b.dataset.line; if (!t.seen) t.seen = {}; t.seen[t.hot] = 1; render(); });
@@ -441,7 +446,7 @@
       const left = c.items.filter((it) => !t.sort[it[0]]);
       const current = left[0];
       const rows = c.items.map((it) => "<p><b>" + esc(it[0]) + "</b> · " + esc(t.sort[it[0]] || "not sorted") + "</p>").join("");
-      return { title: lesson.title, env: "river", kicker: "Week " + n + " · Activity", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.prompt) + "</p>" + rows + (t.bad ? '<p class="fb-no">Not yet. “' + esc(t.bad) + "” does not go in that group. Read it again and tap the other button.</p>" : "") + (current ? "<h2>" + esc(current[0]) + '</h2><div class="opts"><button type="button" class="opt" data-sort="helps">Helps</button><button type="button" class="opt" data-sort="hurts">Hurts</button></div>' : '<p class="fb-ok">Every item is sorted.</p>'),
+      return { title: lesson.title, env: "river", kicker: "Week " + n + " · ~60 min · Activity", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.prompt) + "</p>" + rows + (t.bad ? '<p class="fb-no">Not yet. “' + esc(t.bad) + "” does not go in that group. Read it again and tap the other button.</p>" : "") + (current ? "<h2>" + esc(current[0]) + '</h2><div class="opts"><button type="button" class="opt" data-sort="helps">Helps</button><button type="button" class="opt" data-sort="hurts">Hurts</button></div>' : '<p class="fb-ok">Every item is sorted.</p>'),
         main: { label: "Continue", disabled: !!current, fn: next },
         bind: (root) => root.querySelectorAll("[data-sort]").forEach((b) => b.onclick = () => {
           if (!current) return;
@@ -454,7 +459,7 @@
       if (!t.papers) t.papers = {};
       const rows = c.items.map((name) => '<button type="button" class="opt" data-paper="' + esc(name) + '" aria-pressed="' + !!t.papers[name] + '">' + esc(name) + (t.papers[name] ? " · " + esc(t.papers[name]) : "") + "</button>").join("");
       const ready = c.items.every((name) => t.papers[name]);
-      return { title: lesson.title, env: "river", kicker: "Week " + n + " · Checklist", cardClass: "duo", html: face("Legacy") + "<h1>" + esc(c.title) + "</h1><p>" + esc(c.prompt) + "</p>" + (t.paperPick ? "<p><b>" + esc(t.paperPick) + '</b></p><div class="opts"><button type="button" class="opt" data-know="We know the place">We know the place</button><button type="button" class="opt" data-know="We need to ask">We need to ask</button></div>' : "") + '<div class="opts">' + rows + "</div>",
+      return { title: lesson.title, env: "river", kicker: "Week " + n + " · ~60 min · Checklist", cardClass: "duo", html: face("Legacy") + "<h1>" + esc(c.title) + "</h1><p>" + esc(c.prompt) + "</p>" + (t.paperPick ? "<p><b>" + esc(t.paperPick) + '</b></p><div class="opts"><button type="button" class="opt" data-know="We know the place">We know the place</button><button type="button" class="opt" data-know="We need to ask">We need to ask</button></div>' : "") + '<div class="opts">' + rows + "</div>",
         main: { label: "Continue", disabled: !ready, fn: next },
         bind: (root) => {
           root.querySelectorAll("[data-paper]").forEach((b) => b.onclick = () => { t.paperPick = b.dataset.paper; render(); });
@@ -484,7 +489,7 @@
         body = stepRow("Hourly rate", "rate", s.rate, 1, 8, 40, "$") + stepRow("Hours this pay period", "hours", s.hours, 1, 1, 80, "") +
           '<div class="chips"><button type="button" class="chip" data-status="Single" aria-pressed="' + (s.status === "Single") + '">Single</button></div>' +
           '<div class="chips">' + [0, 10, 25].map((n) => '<button type="button" class="chip" data-extra="' + n + '" aria-pressed="' + (s.extra === n) + '">Extra withholding $' + n + "</button>").join("") + "</div>";
-        result = "<p>Gross pay <b>" + B.money(r.gross) + "</b></p><p>Federal withholding estimate <b>" + B.money(r.federal) + "</b></p><p>Social Security 6.2% <b>" + B.money(r.ss) + "</b></p><p>Medicare 1.45% <b>" + B.money(r.med) + "</b></p><p>Michigan example estimate 4.25% <b>" + B.money(r.state) + "</b></p><p>Total taxes <b>" + B.money(r.total) + "</b></p><p>Net take-home pay <b>" + B.money(r.net) + "</b></p><p class=\"note\">These are practice estimates, not a tax form. Single is the only filing status in this lesson.</p>";
+        result = "<p>Gross pay <b>" + B.money(r.gross) + "</b></p><p>Federal income tax estimate <b>" + B.money(r.federal) + "</b></p><p>Social Security 6.2% <b>" + B.money(r.ss) + "</b></p><p>Medicare 1.45% <b>" + B.money(r.med) + "</b></p><p>Total federal taxes <b>" + B.money(r.total) + "</b></p><p>Net take-home pay <b>" + B.money(r.net) + "</b></p><p class=\"note\">Some states also collect state income tax, which varies by where you live. Here we master the federal forms every American uses. These are practice estimates, not a tax form.</p>";
       } else if (id === "credit") {
         const r = B.credit(s);
         body = stepRow("Credit limit", "limit", s.limit, 50, 100, 2000, "$") + stepRow("Current balance", "balance", s.balance, 10, 0, 2000, "$");
@@ -514,8 +519,9 @@
           stepRow("Goal amount", "goal", s.goal, 50, 100, 10000, "$") + stepRow("Starting savings", "start", s.start, 10, 0, 5000, "$") + stepRow("Monthly contribution", "monthly", s.monthly, 5, 5, 500, "$");
         result = "<p>Months to goal <b>" + r.months + "</b></p><p>Target month <b>" + esc(r.label) + "</b></p><p>If you save $25 more each month, the goal takes <b>" + r.faster + "</b> months.</p>";
       }
-      return { title: lesson.title, env: "river", kicker: "Week " + n + " · " + c.title, cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.why) + "</p>" + body + '<div class="res" id="bookOut">' + result + "</div>",
-        main: { label: "Continue", fn: () => { drops(2); next(); } },
+      const used = !!(T().bookUsed && T().bookUsed[id]);
+      return { title: lesson.title, env: "river", kicker: "Week " + n + " · ~60 min · " + c.title, cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.prompt || c.why) + "</p>" + body + '<div class="res" id="bookOut">' + result + "</div><p class=\"instr\">Change one number. The result has to move before you continue.</p>",
+        main: { label: "Continue", disabled: !used, fn: () => { drops(2); next(); } },
         bind: (root) => {
           const bump = (key, dir) => {
             if (key.indexOf("pct") === 0) { const i = +key.slice(3); s.rows[i].pct = Math.max(0, Math.min(100, s.rows[i].pct + dir * 5)); }
@@ -526,16 +532,19 @@
             }
             render();
           };
-          root.querySelectorAll("[data-step]").forEach((b) => b.onclick = () => bump(b.dataset.step, +b.dataset.dir));
+          root.querySelectorAll("[data-step]").forEach((b) => b.onclick = () => { if (!T().bookUsed) T().bookUsed = {}; T().bookUsed[id] = 1; bump(b.dataset.step, +b.dataset.dir); });
           root.querySelectorAll("[data-range]").forEach((el) => el.oninput = () => {
             const key = el.dataset.range;
             if (key.indexOf("pct") === 0) s.rows[+key.slice(3)].pct = +el.value;
             else s[key] = +el.value;
+            if (!T().bookUsed) T().bookUsed = {};
+            T().bookUsed[id] = 1;
             render();
           });
-          root.querySelectorAll("[data-split]").forEach((b) => b.onclick = () => { s.split = b.dataset.split; render(); });
-          root.querySelectorAll("[data-extra]").forEach((b) => b.onclick = () => { s.extra = +b.dataset.extra; render(); });
-          root.querySelectorAll("[data-goal]").forEach((b) => b.onclick = () => { s.goal = +b.dataset.goal; render(); });
+          const useCalc = () => { if (!T().bookUsed) T().bookUsed = {}; T().bookUsed[id] = 1; };
+          root.querySelectorAll("[data-split]").forEach((b) => b.onclick = () => { s.split = b.dataset.split; useCalc(); render(); });
+          root.querySelectorAll("[data-extra]").forEach((b) => b.onclick = () => { s.extra = +b.dataset.extra; useCalc(); render(); });
+          root.querySelectorAll("[data-goal]").forEach((b) => b.onclick = () => { s.goal = +b.dataset.goal; useCalc(); render(); });
         } };
     }
     function plansScreen(lesson, n, c, next) {
@@ -547,10 +556,74 @@
       }).join("");
       const checked = t.planChecked;
       const ok = t.plan === c.ans;
-      return { title: lesson.title, env: "river", kicker: "Week " + n + " · Compare", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1>" + (c.repair ? "<p>Pretend repair: $" + c.repair + ".</p>" : "") + '<div class="opts">' + rows + "</div><p>" + esc(c.ask) + "</p>" + (checked ? (ok ? '<p class="fb-ok">' + esc(c.why) + "</p>" : '<p class="fb-no">Not yet. ' + esc(c.why) + "</p>") : ""),
+      return { title: lesson.title, env: "river", kicker: "Week " + n + " · ~60 min · Compare", cardClass: "duo", html: "<h1>" + esc(c.title) + "</h1>" + (c.repair ? "<p>Pretend repair: $" + c.repair + ".</p>" : "") + '<div class="opts">' + rows + "</div><p>" + esc(c.ask) + "</p>" + (checked ? (ok ? '<p class="fb-ok">' + esc(c.why) + "</p>" : '<p class="fb-no">Not yet. ' + esc(c.why) + "</p>") : ""),
         main: { label: checked && ok ? "Continue" : "Check", disabled: !t.plan, fn: () => { if (t.planChecked && t.plan === c.ans) { drops(2); next(); } else { t.planChecked = 1; render(); } } },
         bind: (root) => root.querySelectorAll("[data-plan]").forEach((b) => b.onclick = () => { t.plan = b.dataset.plan; t.planChecked = 0; render(); }) };
     }
+    const WEEK_SIMS = {
+      1: { fields: [["checks", "Paychecks", 1, 12, 1, 4, ""], ["save", "Save each check", 0, 80, 5, 20, "$"]], line: (s) => s.checks + " paychecks × $" + s.save + " = $" + (s.checks * s.save) + " saved. Each check still has $" + Math.max(0, 876.92 - s.save).toFixed(2) + " left from the $876.92 take-home." },
+      2: { fields: [["gross", "Gross pay", 120, 480, 20, 240, "$"], ["hold", "Held back", 0, 120, 6, 36, "$"]], line: (s) => { const hold = Math.min(s.hold, s.gross); return "Gross $" + s.gross + " − held back $" + hold + " = take-home $" + (s.gross - hold) + "."; } },
+      3: { fields: [["bal", "Balance", 0, 500, 25, 150, "$"], ["limit", "Limit", 50, 1000, 50, 200, "$"]], line: (s) => { const pct = s.limit ? Math.round(s.bal / s.limit * 100) : 0; return "$" + s.bal + " used of $" + s.limit + " is " + pct + "% utilization."; } },
+      4: { fields: [["one", "First share", 0, 100, 10, 50, "%"], ["two", "Second share", 0, 100, 10, 30, "%"]], line: (s) => { const third = 100 - s.one - s.two; const ok = third >= 0; return ok ? "First $" + (1200 * s.one / 100) + ". Second $" + (1200 * s.two / 100) + ". Third share " + third + "% = $" + (1200 * third / 100) + "." : "Those two shares add to more than 100%. Lower one share."; } },
+      5: { fields: [["month", "Monthly premium", 4, 30, 2, 12, "$"], ["ded", "Deductible", 0, 400, 25, 100, "$"]], line: (s) => "A year of premiums is $" + (s.month * 12) + ". With one $400 repair, this plan costs $" + (s.month * 12 + s.ded) + " if the plan covers the rest after the deductible." },
+      6: { fields: [["mins", "Minutes saved", 5, 60, 5, 15, ""], ["tasks", "Tasks", 1, 20, 1, 4, ""]], line: (s) => s.mins + " minutes × " + s.tasks + " tasks = " + (s.mins * s.tasks) + " minutes saved." },
+      7: { fields: [["sold", "Prints sold", 0, 40, 1, 20, ""], ["price", "Price", 4, 16, 1, 8, "$"]], line: (s) => { const rev = s.sold * s.price; return s.sold + " prints × $" + s.price + " = revenue $" + rev + ". Costs stay $70, so profit is $" + (rev - 70) + "."; } },
+      8: { fields: [["monthly", "Save each month", 20, 200, 10, 60, "$"]], line: (s) => { const left = 720; const months = Math.ceil(left / s.monthly); return "$900 goal − $180 saved = $720 still needed. $" + s.monthly + " a month takes " + months + " months."; } }
+    };
+    function simState(n) {
+      const spec = WEEK_SIMS[n], t = T();
+      if (!t.sim || t.sim.n !== n) {
+        const vals = { n: n, touched: 0 };
+        spec.fields.forEach((f) => { vals[f[0]] = f[5]; });
+        t.sim = vals;
+      }
+      return t.sim;
+    }
+    function simHtml(n, c) {
+      const spec = WEEK_SIMS[n], s = simState(n);
+      const rows = spec.fields.map((f) => '<div class="stepper"><span>' + esc(f[1]) + '</span><button type="button" data-wsim="' + f[0] + '" data-step="-1" aria-label="Less ' + esc(f[1]) + '">−</button><b>' + (f[6] === "$" ? "$" : "") + s[f[0]] + (f[6] === "%" ? "%" : "") + '</b><button type="button" data-wsim="' + f[0] + '" data-step="1" aria-label="More ' + esc(f[1]) + '">+</button><input type="range" min="' + f[2] + '" max="' + f[3] + '" step="' + f[4] + '" value="' + s[f[0]] + '" data-wrange="' + f[0] + '" aria-label="' + esc(f[1]) + '"></div>').join("");
+      return "<h1>" + esc(c.title) + "</h1><p>" + esc(c.why) + "</p>" + rows + '<div class="res" id="simOut">' + esc(spec.line(s)) + "</div><p class=\"instr\">Change at least one number, then continue.</p>";
+    }
+    function bindSim(root, n) {
+      const spec = WEEK_SIMS[n];
+      root.querySelectorAll("[data-wsim]").forEach((b) => b.onclick = () => {
+        const s = simState(n), f = spec.fields.find((row) => row[0] === b.dataset.wsim);
+        s[f[0]] = Math.max(f[2], Math.min(f[3], s[f[0]] + (+b.dataset.step) * f[4]));
+        s.touched = 1;
+        render();
+      });
+      root.querySelectorAll("[data-wrange]").forEach((el) => el.oninput = () => {
+        const s = simState(n);
+        s[el.dataset.wrange] = +el.value;
+        s.touched = 1;
+        render();
+      });
+    }
+    function simScreen(lesson, n, c, next) {
+      const s = simState(n);
+      return { title: lesson.title, env: "river", kicker: "Week " + n + " · ~60 min · Simulation", cardClass: "duo", html: simHtml(n, c),
+        main: { label: "Continue", disabled: !s.touched, fn: () => { drops(2); next(); } },
+        bind: (root) => bindSim(root, n) };
+    }
+    SCREENS.sim = (r) => {
+      const n = r && r.n;
+      if (!n) {
+        const rows = [1, 2, 3, 4, 5, 6, 7, 8].map((w) => {
+          const open = api.weekOpen(w);
+          const card = R.lessons[w].cards.find((c) => c.k === "sim");
+          return '<button type="button" class="learn" data-simweek="' + w + '"' + (open ? "" : " disabled") + "><b>Week " + w + " Simulation</b><span>" + esc(card ? card.title : "Simulation") + (open ? "" : " · Locked") + "</span></button>";
+        }).join("");
+        return { title: "Simulator", env: "river", kicker: "Toolkit", html: "<h1>Week simulations</h1><p>Each week has its own simulation inside the lesson. Replay one here.</p>" + rows,
+          main: { label: "Back to Toolkit", fn: () => go({ v: "toolkit" }) },
+          bind: (root) => root.querySelectorAll("[data-simweek]").forEach((b) => b.onclick = () => { if (!b.disabled) go({ v: "sim", n: +b.dataset.simweek }); }) };
+      }
+      if (!api.weekOpen(n)) return { title: "Simulation", env: "river", kicker: "Locked", html: "<h1>This simulation is still locked</h1><p>Finish the week before it, including that week's Mini Challenges.</p>", main: { label: "Back to Toolkit", fn: () => go({ v: "sim" }) } };
+      const card = R.lessons[n].cards.find((c) => c.k === "sim") || { title: "Week " + n + " Simulation", why: "Change one number and watch the result." };
+      simState(n).touched = 1;
+      return { title: "Week " + n + " Simulation", env: "river", kicker: "Week " + n + " · ~60 min · Simulation", cardClass: "duo", html: simHtml(n, card),
+        main: { label: "Back to simulations", fn: () => go({ v: "sim" }) },
+        bind: (root) => bindSim(root, n) };
+    };
     function checkItemOk(it, a) {
       if (it.type === "num") return api.toNum(a) === it.ans;
       if (it.type === "one") return a === it.ans;
@@ -566,7 +639,7 @@
         const pct = Math.round(right / c.items.length * 100);
         const met = pct >= 80;
         const missed = met ? "" : c.items.map((it, j) => checkItemOk(it, ans[j]) ? "" : '<div class="miss"><b>Question ' + (j + 1) + "</b><p>" + esc(it.q) + "</p><p>" + esc(it.why || "Review this week's practice, then try again.") + "</p></div>").join("");
-        return { title: lesson.title, env: "nav", kicker: "Week " + n + " · Weekly Check", cardClass: "duo", html: "<h1>Check submitted</h1><p>You got " + right + " of " + c.items.length + ".</p><p>" + (met ? "That meets the 80% bar." : "These questions need another look before you try again.") + "</p>" + missed,
+        return { title: lesson.title, env: "nav", kicker: "Week " + n + " · ~60 min · Weekly Check", cardClass: "duo", html: "<h1>Check submitted</h1><p>You got " + right + " of " + c.items.length + ".</p><p>" + (met ? "That meets the 80% bar." : "These questions need another look before you try again.") + "</p>" + missed,
           main: { label: met ? "Continue" : "Try again", fn: () => {
             S().kcheck["lesson" + n] = { pct, met, right, total: c.items.length };
             save();
@@ -581,7 +654,7 @@
       else if (it.type === "num") { body = '<label class="f" for="ckn">Your answer</label><input class="txt" id="ckn" inputmode="decimal" value="' + esc(a || "") + '">'; ready = !!a; }
       else { body = matchHtml(it, a); ready = matchReady(it, a); }
       const last = k === c.items.length - 1;
-      return { title: lesson.title, env: "nav", kicker: "Week " + n + " · Weekly Check · Question " + (k + 1) + " of " + c.items.length, cardClass: "duo",
+      return { title: lesson.title, env: "nav", kicker: "Week " + n + " · ~60 min · Weekly Check · Question " + (k + 1) + " of " + c.items.length, cardClass: "duo",
         html: "<h1>" + esc(it.q) + "</h1>" + body + '<p class="instr">Answers stay hidden until you submit.</p><p class="note">' + esc(R.lexi.quiet) + "</p>",
         main: { label: last ? "Submit my answers" : "Next", disabled: !ready, fn: () => { if (last) { t.ckDone = 1; render(); } else { t.ck = k + 1; render(); } } },
         bind: (root) => {

@@ -93,12 +93,12 @@ const W2 = [
   ["b5", "Box 5 Medicare wages", "$48,000"],
   ["b6", "Box 6 Medicare tax", "$696"],
   ["b12", "Box 12 Codes", "None in this practice copy"],
-  ["b15", "Box 15 State", "MI"],
-  ["b16", "Box 16 State wages", "$48,000"],
-  ["b17", "Box 17 State income tax", "$1,900"],
-  ["b18", "Box 18 Local wages", "Detroit wages on this copy"],
-  ["b19", "Box 19 Local income tax", "$1,100"],
-  ["b20", "Box 20 Locality", "Detroit"],
+  ["b15", "Box 15 State", "Some states use this box. This lesson does not teach a state rate."],
+  ["b16", "Box 16 State wages", "Filled only if a state wage tax applies."],
+  ["b17", "Box 17 State income tax", "Varies by state. Not calculated in this Academy."],
+  ["b18", "Box 18 Local wages", "Some cities add a local tax. Not calculated here."],
+  ["b19", "Box 19 Local income tax", "Varies by city. This lesson stays federal."],
+  ["b20", "Box 20 Locality", "The city name, only if a local tax applies."],
   ["ein", "Employer ID", "Fictional. Not a real EIN."],
   ["ctrl", "Control number", "Practice only"],
   ["copy", "Which copy", "Copy B is a common employee copy"],
@@ -133,8 +133,8 @@ const P2 = [
   ["pay", "Total payments", "$4,500"],
   ["due", "Balance due", "$563"]
 ];
-const ORG = ["W-2", "W-4 copy", "W-9", "1099-NEC", "1099-K", "Expense list", "Schedule C draft", "Schedule SE draft", "Estimated payment notes", "Form 1040 draft", "Michigan return notes", "Detroit return notes"];
-const SCORE = ["Income list", "W-2 boxes", "Withholding", "Business profit", "Self-employment tax", "Filing status", "Brackets", "Deduction versus credit", "Form 1040 story", "Michigan and Detroit"];
+const ORG = ["W-2", "W-4 copy", "W-9", "1099-NEC", "1099-K", "Expense list", "Schedule C draft", "Schedule SE draft", "Estimated payment notes", "Form 1040 draft", "Federal tax folder", "A note if your state has its own return"];
+const SCORE = ["Income list", "W-2 boxes", "Withholding", "Business profit", "Self-employment tax", "Filing status", "Brackets", "Deduction versus credit", "Form 1040 story", "Federal forms"];
 const mastery = [
   { q: "What is the main skill of this episode?", type: "one", opts: ["Account for taxes when preparing a financial plan", "Ignore any payment without a form", "Spend the gross amount"], ans: 0 },
   { q: "Which W-2 box shows federal taxable wages?", type: "one", opts: ["Box 1", "Box 2", "Box 17"], ans: 0 },
@@ -155,7 +155,7 @@ const mastery = [
   { q: "If you enter the 22% bracket, is all ordinary income taxed at 22%?", type: "one", opts: ["Yes", "No"], ans: 1 },
   { q: "Is a dependent teen automatically exempt from filing?", type: "one", opts: ["Yes", "No"], ans: 1 },
   { q: "Does setting aside $500 in personal savings count as tax already paid?", type: "one", opts: ["Yes", "No"], ans: 1 },
-  { q: "Besides federal tax, what should a Detroit taxpayer look into?", type: "one", opts: ["Applicable Michigan and Detroit obligations", "Only the federal balance", "Nothing else"], ans: 0 }
+  { q: "Besides the federal return, what can also apply?", type: "one", opts: ["A state income tax, if your state has one", "The same rate in every state", "Nothing else, ever"], ans: 0 }
 ];
 const chapters = {
   e01: { no: 1, act: "Account", title: "Previously on Grand River", beats: [
@@ -163,7 +163,7 @@ const chapters = {
     { k: "quiz", items: RECAP }
   ] },
   e02: { no: 2, act: "Account", title: "Why Is There a Dam?", beats: [
-    story("<p>Seven kinds of tax can touch a life: federal income tax, Social Security and Medicare, Michigan income tax, Detroit income tax, sales and use tax, property tax, and taxes tied to a business.</p><p>A dam does not take the whole river. It directs part of the flow. Knowing the channel helps you keep what the rules allow.</p>"),
+    story("<p>Federal income tax, Social Security, and Medicare are the paycheck taxes in this Academy. A business can add more federal tax. Some states also collect state income tax, which varies by where you live.</p><p>A dam does not take the whole river. It directs part of the flow. Here we master the federal forms every American uses.</p>"),
     pick("Is every dollar you receive taxed in the same way?", NO, 1, "Wages, gifts, loans, and business profit follow different rules.", "Yes. The label on the money matters.")
   ] },
   e03: { no: 3, act: "Account", title: "Not All Money Is Taxed the Same Way", beats: [
@@ -223,10 +223,10 @@ const chapters = {
     { k: "due" },
     story("<div class=\"cmp\"><p><b>Three people, $5,000 of tax</b><br>Paid $4,000: owes $1,000.<br>Paid $5,000: $0.<br>Paid $6,000: $1,000 overpayment.</p></div><p>The whole-dollar Design return uses SE tax of $876 and a $438 adjustment so the balance due is $563. The Schedule SE screen shows the cent-level $876.03.</p>")
   ] },
-  e15: { no: 15, act: "Account", title: "The Detroit Difference", beats: [
-    story("<p>This lesson uses Michigan income tax at 4.25% on Form MI-1040. Detroit residents use 2.4% on Form 5118. Nonresidents on Detroit income use 1.2% on Form 5119. Part-year filers look at Form 5120. Rates and forms change. Check Michigan and Detroit before a real return.</p><p>Free preparation for people who qualify is described at the IRS VITA page. This Academy lesson is education from The Tax Extraordinaire. It is not a sales funnel and it does not prepare a child's return.</p><p><a href='https://www.irs.gov/individuals/free-tax-return-preparation-for-qualifying-taxpayers'>IRS VITA</a> · <a href='https://www.michigan.gov/taxes'>Michigan taxes</a> · <a href='https://detroitmi.gov'>Detroit</a></p>"),
+  e15: { no: 15, act: "Account", title: "Federal Forms Everywhere", beats: [
+    story("<p>Some states also collect state income tax, which varies by where you live. Here we master the federal forms every American uses: the W-2, the W-4, the 1099, and Form 1040.</p><p>Design and Legacy still live near Grand River in Detroit. The hometown stays. The tax math in this lesson stays federal.</p><p>Free preparation for people who qualify is described at the IRS VITA page. This Academy lesson is education. It does not prepare a return.</p><p><a href='https://www.irs.gov/individuals/free-tax-return-preparation-for-qualifying-taxpayers'>IRS VITA</a></p>"),
     { k: "city" },
-    pick("Does the federal return replace the Michigan and Detroit questions?", NO, 1, "A Detroit taxpayer still looks at Michigan and Detroit rules.", "Yes. Federal, state, and city are separate questions.")
+    pick("Does this Academy calculate one state's income-tax rate?", NO, 1, "State income tax varies by where you live. This lesson stays on the federal forms.", "Yes. Every state uses the same rate.")
   ] },
   e16: { no: 16, act: "Account", title: "Tax Readiness Is a Year-Round System", beats: [
     story("<p>Pay as you go. This lesson uses a $1,000 estimated-tax illustration, not a promise that $1,000 is your number. Tools: withholding, a reserve, estimated payments, filing, and an extension. An extension is more time to file, not more time to pay.</p>"),

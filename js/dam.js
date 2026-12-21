@@ -178,11 +178,9 @@ function dueHtml(T) {
     '<div class="res">' + (gap > 0 ? "Balance due " + money(gap) : gap < 0 ? "Overpayment " + money(-gap) : "Even. $0.00") + "</div><button type=\"button\" class=\"opt\" data-reset=\"due\">Reset</button>";
 }
 function cityHtml(T) {
-  const inc = Number(T.cityInc) || 0;
-  const mi = D.cents(inc * 0.0425), det = D.cents(inc * (T.city ? 0.024 : 0.012));
-  return '<div class="opts"><button type="button" class="opt" data-city="1">Detroit resident</button><button type="button" class="opt" data-city="0">Nonresident</button></div>' +
-    num("cityInc", "Taxable pay in this practice", T.cityInc) +
-    '<div class="res">Michigan ' + money(mi) + " · Detroit " + money(det) + " at " + (T.city ? "2.4%" : "1.2%") + "</div>";
+  return "<p>Some states also collect state income tax, which varies by where you live. Here we master the federal forms every American uses.</p>" +
+    '<div class="opts"><button type="button" class="opt" data-city="1" aria-pressed="' + (T.city ? "true" : "false") + '">My state may have an income tax</button><button type="button" class="opt" data-city="0" aria-pressed="' + (T.city ? "false" : "true") + '">My state may not</button></div>' +
+    '<div class="res">This lesson does not calculate a state rate. Federal income tax, Social Security, and Medicare stay the practice.</div>';
 }
 function planHtml() {
   const unpaid = D.cents(5063 - 3500 - 1000), more = D.cents(unpaid - 550);
@@ -204,13 +202,13 @@ function promptHtml(api) {
   return '<div class="res"><b>WEEK 7: IMPROVE MY DIGITAL ASSET</b><p>' + api.esc(D.PROMPT).replace(/\n/g, "<br>") + "</p></div><button type=\"button\" class=\"opt\" id=\"copyPrompt\">Copy the prompt</button>";
 }
 function labHtml() {
-  const tools = [["e04", "W-2"], ["e05", "W-4"], ["e06", "W-9 and 1099"], ["e08", "Schedule C"], ["e09", "Schedule SE"], ["e11", "Tax staircase"], ["e12", "Deduction or credit"], ["e13", "Form 1040"], ["e14", "Balance due"], ["e15", "Michigan and Detroit"], ["e16", "Payment plan"], ["e17", "First $1,000"], ["mastery", "Mastery exam"], ["mission", "Tax plan"]];
+  const tools = [["e04", "W-2"], ["e05", "W-4"], ["e06", "W-9 and 1099"], ["e08", "Schedule C"], ["e09", "Schedule SE"], ["e11", "Tax staircase"], ["e12", "Deduction or credit"], ["e13", "Form 1040"], ["e14", "Balance due"], ["e15", "Federal forms"], ["e16", "Payment plan"], ["e17", "First $1,000"], ["mastery", "Mastery exam"], ["mission", "Tax plan"]];
   return "<p>The 2025 teaching return connects the W-2, the Schedule C profit, the self-employment tax, and the Form 1040 balance due.</p><div class=\"opts\">" +
     tools.map(function (t) { return '<button type="button" class="opt" data-gochap="' + t[0] + '">' + t[1] + "</button>"; }).join("") + "</div>" +
     '<button type="button" class="opt" data-lib="1">Open the document library</button>';
 }
 function missionHtml(api, T) {
-  const t = api.T.tax || (api.T.tax = { profit: 6000, income: 42000, agi: 41576, ded: 16865, taxable: 24711, total: 3577, paid: 3200, due: 377, leak: "Business cash arrived with nothing withheld.", plan: "Keep a reserve and check Michigan and Detroit too." });
+  const t = api.T.tax || (api.T.tax = { profit: 6000, income: 42000, agi: 41576, ded: 16865, taxable: 24711, total: 3577, paid: 3200, due: 377, leak: "Business cash arrived with nothing withheld.", plan: "Keep a federal reserve. State tax, if any, depends on where you live." });
   const L = D.legacy();
   const keys = ["profit", "income", "agi", "ded", "taxable", "total", "paid", "due"];
   const vals = [L.profit, L.income, L.agi, L.deductions, L.taxable, L.total, L.paid, L.due];

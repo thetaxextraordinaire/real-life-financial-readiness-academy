@@ -257,7 +257,14 @@ while (guard++ < 5000) {
       if ((await ev(() => (document.getElementById("mainBtn") || {}).textContent || "")) === "Continue") await clickMain();
       continue;
     }
-    if (card.k === "bookcalc") { await clickMain(); continue; }
+    if (card.k === "bookcalc") {
+      if (!(await mainEnabled())) { const step = page.locator("[data-step][data-dir='1']").first(); if (await step.count()) await step.click(); else await page.locator("[data-range]").first().dispatchEvent("input"); await page.waitForTimeout(40); }
+      await clickMain(); continue;
+    }
+    if (card.k === "sim") {
+      if (!(await mainEnabled())) { await page.locator("[data-wsim][data-step='1']").first().click(); await page.waitForTimeout(40); }
+      await clickMain(); continue;
+    }
     if (card.k === "calc") {
       if (!(await page.inputValue("#cn").catch(() => ""))) await fill("#cn", String(card.ans));
       await clickMain();

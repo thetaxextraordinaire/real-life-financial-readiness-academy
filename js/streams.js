@@ -351,7 +351,7 @@ function docs(api) {
       docArticle("Confidentiality", "Clause 19", "Private information stays private. A hallway promise may not change the written deal.") +
       docArticle("Opportunity decision", "Practice report", "Profit is pay minus costs. $10,000 − $3,800 = $6,200, or $31 an hour at 200 hours. Cash can be short before the big payment.") +
       docArticle("Digital asset QA", "Training build", "10 × $15.50 should be $155. A build that shows $150 failed. An unrun test is not a pass."),
-    w7: docArticle("Form W-2", "2025 teaching copy", "Box 1 wages $48,000. Box 2 federal withholding $3,500. Social Security tax $2,976. Medicare tax $696. Michigan $1,900. Detroit $1,100.") +
+    w7: docArticle("Form W-2", "2025 teaching copy", "Box 1 wages $48,000. Box 2 federal withholding $3,500. Social Security tax $2,976. Medicare tax $696. State tax varies by where you live and is not calculated here.") +
       docArticle("Form W-4", "Practice steps", "Steps 1 through 5 tell an employer about withholding. Extra withholding of $25 on 26 paychecks is $650 for the year. This is not advice about what you should claim.") +
       docArticle("Form W-9, 1099-NEC, and 1099-K", "Do not double-count", "A W-9 gives a payer the details they ask for. A 1099-NEC and a 1099-K can mention the same $10,000. Count that payment once.") +
       docArticle("Schedule C", "Grand River Digital Solutions", "Gross receipts $10,000. Expenses $3,800. Line 31 net profit $6,200.") +
@@ -359,13 +359,13 @@ function docs(api) {
       docArticle("Schedules 1, 2, and A, and Form 8995", "Awareness", "Schedule 1 can carry the business profit and the half of self-employment tax. Schedule 2 can carry the self-employment tax. Schedule A is itemized deductions. Form 8995 is one place a qualified business income deduction can show up. This lesson uses the standard deduction, not Schedule A.") +
       docArticle("Form 1040", "2025 · Two pages", "Total income $54,200. AGI $53,762. Taxable income $36,860. Income tax from the table $4,187. Total tax $5,063. Payments $4,500. Balance due $563. An IRS digital-asset question is not the same as this Academy's digital product.") +
       docArticle("Form 1040-ES", "Pay as you go", "Estimated payments in this story are $1,000. A $1,000 illustration is not your personal required payment.") +
-      docArticle("Michigan MI-1040 and Detroit Form 5118", "Practice rates", "4.25% of $40,000 is $1,700 for Michigan. A Detroit resident at 2.4% is $960. A nonresident at 1.2% is $480. Check the live forms before a real return."),
+      docArticle("Federal forms", "Nationwide practice", "Some states also collect state income tax, which varies by where you live. Here we master the federal W-2, W-4, 1099, and Form 1040."),
     w8: docArticle("Functional digital asset", "Paycheck Translator version 0.2", "Gross pay keeps the cents. 10 hours at $15.50 is $155. 20 hours at $15 minus $45 is $255. A picture of the tool is not the tool.") +
       docArticle("Quality assurance report", "Retest after the fix", "An unrun test is not a pass. A failed decimal test stays failed until the result matches and the test is run again.") +
       docArticle("Revenue blueprint", "A plan, not cash received", "20 × $19 + 8 × $49 + 1 × $249 = $1,021 gross. Costs $275.63. Pre-tax profit $745.37. A 25% reserve leaves $559.03. Graduation does not require a real sale.") +
       docArticle("Personal Legacy Yearbook and graduation portfolio", "Eight chapters", "The yearbook holds the plans from each episode. A Certificate of Completion follows the records. It is not a claim that a public launch is ready.")
   };
-  const hireIds = [["i9", "Form I-9"], ["w4", "2026 Form W-4"], ["mi", "Michigan MI-W4"], ["dw", "Detroit DW-4"]];
+  const hireIds = [["i9", "Form I-9"], ["w4", "2026 Form W-4"]];
   const hireOn = api.T.paper || "i9";
   cards.hire = hireIds.map(function (x) {
     return '<button type="button" class="opt" data-paper="' + x[0] + '" aria-pressed="' + (hireOn === x[0]) + '">' + x[1] + "</button>";

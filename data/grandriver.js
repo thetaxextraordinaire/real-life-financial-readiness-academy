@@ -15,23 +15,23 @@ function withOt(hours, rate) {
 }
 function ytd(checks) {
   const n = Math.max(0, checks | 0);
-  return { n: n, gross: cents(300 * n), ded: cents(45 * n), net: cents(255 * n) };
+  return { n: n, gross: cents(300 * n), ded: cents(27.95 * n), net: cents(272.05 * n) };
 }
 const DESIGN = {
   employer: "GRAND RIVER MARKET", place: "Detroit, Michigan · Fictional employer",
   employee: "Design", empId: "001", period: "Jan. 4–10, 2027", date: "Jan. 15, 2027",
   freq: "Weekly", method: "Direct deposit",
   regH: 20, regR: 15, reg: 300, otH: 0, otR: 22.5, ot: 0, gross: 300,
-  rows: [["fed", "Federal income tax", 5], ["ss", "Social Security (6.2%)", 18.6], ["med", "Medicare (1.45%)", 4.35], ["mi", "Michigan income tax", 9.85], ["det", "Detroit income tax", 7.2], ["oth", "Other deductions", 0]],
-  ded: 45, net: 255, ytdG: 300, ytdN: 255
+  rows: [["fed", "Federal income tax", 5], ["ss", "Social Security (6.2%)", 18.6], ["med", "Medicare (1.45%)", 4.35], ["oth", "Other deductions", 0]],
+  ded: 27.95, net: 272.05, ytdG: 300, ytdN: 272.05
 };
 const LEGACY = {
   employer: "ROSEDALE COMMUNITY MARKET", place: "Fictional Detroit employer",
   employee: "Legacy", empId: "014", period: "Jan. 11–17, 2027", date: "Jan. 22, 2027",
   freq: "Weekly", method: "Direct deposit",
   regH: 25, regR: 16, reg: 400, otH: 0, otR: 24, ot: 0, gross: 400,
-  rows: [["fed", "Federal income tax", 10], ["ss", "Social Security (6.2%)", 24.8], ["med", "Medicare (1.45%)", 5.8], ["mi", "Michigan income tax", 9.8], ["det", "Detroit income tax", 9.6]],
-  ded: 60, net: 340, hideDed: true, hideNet: true
+  rows: [["fed", "Federal income tax", 10], ["ss", "Social Security (6.2%)", 24.8], ["med", "Medicare (1.45%)", 5.8]],
+  ded: 40.6, net: 359.4, hideDed: true, hideNet: true
 };
 const SECTIONS = [
   ["who", "Employee and employer"], ["period", "Pay period"], ["date", "Pay date"], ["hours", "Hours"],
@@ -70,20 +70,6 @@ const PAPERS = {
     ["w4-s4", "Step 4 · Other adjustments", "Other income, deductions, extra withholding", "Step 4 is for other income, deductions, and any extra tax you want held back. Extra withholding makes the paycheck smaller."],
     ["w4-s5", "Step 5 · Sign here", "Design · March 1, 2026", "Step 5 is your signature and the date. Give this form to your employer, not to the IRS."],
     ["w4-emp", "Employers only", "The employer keeps this section", "The employer fills in their own information. You do not send this practice copy to the IRS."]
-  ] },
-  mi: { title: "Form MI-W4", sub: "Michigan withholding exemption certificate · Rev. 12-20 · Training copy", parts: [
-    ["mi-who", "Employee information", "Design · Detroit, MI · XXX-XX-0000", "This block is your name, address, and Social Security number for Michigan withholding."],
-    ["mi-hire", "New hire date", "First day at the Grand River store", "The new-hire date tells Michigan when this job started."],
-    ["mi-l6", "Line 6 · Exemptions", "Personal and dependent exemptions", "Line 6 is the number of personal and dependent exemptions. More exemptions can mean less Michigan tax held back."],
-    ["mi-l7", "Line 7 · Extra withholding", "Extra Michigan tax, if you ask for it", "Line 7 is extra Michigan tax you want taken out of each paycheck."],
-    ["mi-l8", "Line 8 · Exemption claim", "Claim only if you truly qualify", "Line 8 is for someone who claims to be exempt from Michigan withholding. Do not claim it unless you qualify."],
-    ["mi-sign", "Line 9 and employer", "Employee signs · Employer completes the rest", "Line 9 is your signature. The employer section is for the business, not for you to send to the state yourself."]
-  ] },
-  dw: { title: "Form DW-4", sub: "City of Detroit withholding certificate · Training copy", parts: [
-    ["dw-who", "Name, SSN, and address", "Design · Detroit, MI · XXX-XX-0000", "The top is who you are and where you live for Detroit income tax."],
-    ["dw-place", "Where you work", "Grand River, Detroit · Earnings in the city", "This part names the main place you work and the share of pay earned in Detroit. Design works in the city."],
-    ["dw-ex", "Lines 4 to 7 · Exemptions", "Withholding exemptions for the city", "These lines are the exemptions that change how much Detroit tax is held back."],
-    ["dw-sign", "Signature and date", "Design · March 1, 2026", "You sign and date the form so the employer can withhold Detroit tax."]
   ] }
 };
 const chapters = {
@@ -103,8 +89,6 @@ const chapters = {
   c02: { no: 2, act: "Act I", title: "Before the First Dollar", beats: [
     { k: "paper", form: "i9" },
     { k: "paper", form: "w4" },
-    { k: "paper", form: "mi" },
-    { k: "paper", form: "dw" },
     pick("Which paper tells the employer how much federal income tax to hold back?", ["Employment offer", "Form I-9", "Form W-4", "Direct deposit form"], 2, "Look for the federal withholding form, not the ID form or the bank form.", "Yes. Form W-4 is the federal withholding form.")
   ] },
   c03: { no: 3, act: "Act I", title: "Show Me the Money", beats: [
@@ -120,7 +104,7 @@ const chapters = {
     pick("What is the gross pay for 45 hours at $20, with overtime after 40?", ["$800", "$900", "$950"], 2, "Add the regular pay and the overtime pay. The total is not just the first line.", "Yes. $800 + $150 = $950 gross.")
   ] },
   c06: { no: 6, act: "Act II", title: "Who Touched My Money?", beats: [
-    story("<p>On Design's $300 gross, $45 is taken out. That is 15%.</p><ul><li>Federal income tax $5.00</li><li>Social Security $18.60</li><li>Medicare $4.35</li><li>Michigan income tax $9.85</li><li>Detroit income tax $7.20</li><li>Other deductions $0.00</li></ul><p>$5 + $18.60 + $4.35 + $9.85 + $7.20 + $0 = $45.</p><p>Some lines are taxes. A benefit deduction, like a retirement contribution, is not a government tax.</p>"),
+    story("<p>On Design's $300 gross, $27.95 is taken out.</p><ul><li>Federal income tax $5.00</li><li>Social Security $18.60</li><li>Medicare $4.35</li><li>Other deductions $0.00</li></ul><p>$5 + $18.60 + $4.35 + $0 = $27.95. Net pay is $272.05.</p><p>Some states also collect state income tax, which varies by where you live. Here we master the federal forms every American uses.</p>"),
     pick("Is a retirement contribution a government tax?", ["Yes", "No"], 1, "A tax is money for a government. A retirement contribution is a choice to set money aside.", "Yes. A retirement contribution is not a government tax.")
   ] },
   c07: { no: 7, act: "Act II", title: "The Federal Government", beats: [
@@ -132,13 +116,13 @@ const chapters = {
     pick("What is ordinary employee FICA on $400? Social Security is 6.2%. Medicare is 1.45%.", ["$24.80", "$30.60", "$36.00"], 1, "Add 6.2% of $400 and 1.45% of $400. Don't stop at Social Security alone.", "Yes. $24.80 + $5.80 = $30.60.")
   ] },
   c09: { no: 9, act: "Act II", title: "The Detroit Difference", beats: [
-    story("<p>Three levels can touch a paycheck: federal, Michigan, and a city.</p><p>Michigan's income-tax rate referenced for 2026 is 4.25%. The Michigan dollars on Design's stub are a made-up teaching amount, not a filed return.</p><p>Detroit's wage tax in this lesson is 2.4% for a resident and 1.2% for a nonresident on Detroit earnings. 2.4% of $300 is $7.20, the Detroit line on Design's stub.</p><div class=\"cmp\"><p><b>Design</b> lives in Detroit and works in Detroit. Resident.</p><p><b>Legacy</b> lives in Southfield and works in Detroit. Nonresident on those Detroit earnings.</p><p><b>Jordan</b> lives in Livonia and works in Livonia. Generally no Detroit wage tax.</p><p><b>Cameron</b> lives in Detroit and works in Dearborn. Detroit resident rules can still apply.</p></div>"),
+    story("<p>This Academy teaches the federal lines on a paycheck: federal income tax, Social Security, and Medicare.</p><p>Some states also collect state income tax, which varies by where you live. Here we master the federal forms every American uses. Design and Legacy still live near Grand River in Detroit. The hometown stays. The tax math stays federal.</p>"),
     pick("Do two people with the same salary always take home the same pay?", ["Yes", "No"], 1, "Where you live and where you work can change city tax.", "Yes. The same salary can have a different take-home pay.")
   ] },
   c10: { no: 10, act: "Act III", title: "What You Signed Before Getting Paid", beats: [
-    story("<p>A W-4 has five steps. Design fills out a practice copy. No real Social Security number.</p><ol><li>Step 1: name and filing status.</li><li>Step 2: more than one job, if that fits.</li><li>Step 3: dependents, if any.</li><li>Step 4: other adjustments, including extra tax held back.</li><li>Step 5: sign and date.</li></ol><p>Michigan has MI-W4. Detroit has DW-4, also called Form 5527. Those are state and city forms. They are not the federal W-4.</p>"),
+    story("<p>A federal W-4 has five steps. Design fills out a practice copy. No real Social Security number.</p><ol><li>Step 1: name and filing status.</li><li>Step 2: more than one job, if that fits.</li><li>Step 3: dependents, if any.</li><li>Step 4: other adjustments, including extra tax held back.</li><li>Step 5: sign and date.</li></ol><p>Some states also collect state income tax, which varies by where you live. Here we master the federal W-4 every American employer uses.</p>"),
     { k: "extra" },
-    pick("Design's net pay is $255. He adds $10 of extra federal withholding. What is the new net pay?", ["$265", "$255", "$245"], 2, "Extra withholding comes out. The net pay gets smaller, not bigger.", "Yes. $255 − $10 = $245. Over 52 weeks, that extra $10 is $520.")
+    pick("Design's net pay is $272.05. He adds $10 of extra federal withholding. What is the new net pay?", ["$282.05", "$272.05", "$262.05"], 2, "Extra withholding comes out. The net pay gets smaller, not bigger.", "Yes. $272.05 − $10 = $262.05. Over 52 weeks, that extra $10 is $520.")
   ] },
   c11: { no: 11, act: "Act III", title: "Where Else Did My Money Go?", beats: [
     story("<p>Benefit deductions can include medical, dental, vision, a 401(k), a Roth 401(k), an HSA, an FSA, union dues, a garnishment, or an employer match.</p><p>Try this picture. Gross pay is $1,000. A traditional 401(k) takes $50.</p><p>Federal taxable wages in this picture: $950.<br>Social Security and Medicare wages in this picture: still $1,000.</p><p>Not every deduction is subtracted before every tax.</p>"),
@@ -147,7 +131,7 @@ const chapters = {
   c12: { no: 12, act: "Act III", title: "What Did I Actually Earn This Year?", beats: [
     story("<p>Pay can come weekly (52), every two weeks (26), twice a month (24), or monthly (12).</p><p>The paper trail: W-4, then the pay stub, then Form W-2, then Form 1040.</p>"),
     { k: "ytd" },
-    pick("Four identical paychecks each have $300 gross. What is YTD gross?", ["$300", "$900", "$1,200"], 2, "Add $300 four times. YTD means the running total.", "Yes. 4 × $300 = $1,200 gross. Deductions would be 4 × $45 = $180. Net would be $1,020.")
+    pick("Four identical paychecks each have $300 gross. What is YTD gross?", ["$300", "$900", "$1,200"], 2, "Add $300 four times. YTD means the running total.", "Yes. 4 × $300 = $1,200 gross. Federal deductions would be 4 × $27.95 = $111.80. Net would be $1,088.20.")
   ] },
   c13: { no: 13, act: "Act III", title: "Trust, but Verify", beats: [
     { k: "error" },
@@ -159,9 +143,9 @@ const chapters = {
     pick("Should Design assume payroll will notice and fix it with no word from him?", ["Yes", "No"], 1, "A quiet mistake can stay on the stub. He can ask, kindly, and show his hours.", "Yes. He should speak up and keep his record. Don't assume it fixes itself.")
   ] },
   c14: { no: 14, act: "Act III", title: "Your Money Has Arrived", beats: [
-    story("<p>Pay can arrive by direct deposit, a paper check, or a payroll card.</p><p>A split deposit can send one net pay to two accounts. Design's $255 could be $210 to checking and $45 to savings. $210 + $45 = $255.</p><p>Security: never share a password or a one-time code. Never put a real, unredacted paycheck into a public AI chat. Use a made-up stub, or cover private numbers first.</p>"),
+    story("<p>Pay can arrive by direct deposit, a paper check, or a payroll card.</p><p>A split deposit can send one net pay to two accounts. Design's $272.05 could be $222.05 to checking and $50 to savings. $222.05 + $50 = $272.05.</p><p>Security: never share a password or a one-time code. Never put a real, unredacted paycheck into a public AI chat. Use a made-up stub, or cover private numbers first.</p>"),
     { k: "taps", items: [["pw", "Never share a password"], ["code", "Never share a one-time code"], ["ai", "Don't upload a real paycheck to public AI"]] },
-    pick("The stub says net pay $255. Checking shows a $210 deposit. Must that be an error?", ["Yes, the bank lost $45", "No, check for a split deposit"], 1, "Look at where the rest of the net pay might have gone.", "Yes. $45 may be in savings. Check the split before you call it an error.")
+    pick("The stub says net pay $272.05. Checking shows a $222.05 deposit. Must that be an error?", ["Yes, the bank lost $50", "No, check for a split deposit"], 1, "Look at where the rest of the net pay might have gone.", "Yes. $50 may be in savings. Check the split before you call it an error.")
   ] },
   c15: { no: 15, act: "Act IV", title: "Find the Leak", beats: [
     pick("Bus fare to get to work.", ["Need", "Want", "Goal"], 0, "If he can't get to work, he can't earn the paycheck.", "Yes. Getting to work is a need."),
@@ -213,9 +197,9 @@ const mastery = [
 
 if (fica(300).ss !== 18.6 || fica(300).med !== 4.35 || fica(400).total !== 30.6) throw new Error("GRM fica");
 if (withOt(45, 20).gross !== 950 || withOt(42, 20).gross !== 860) throw new Error("GRM ot");
-if (ytd(4).gross !== 1200 || ytd(4).ded !== 180 || ytd(4).net !== 1020) throw new Error("GRM ytd");
+if (ytd(4).gross !== 1200 || ytd(4).ded !== 111.8 || ytd(4).net !== 1088.2) throw new Error("GRM ytd");
 if (cents(20 * 15) !== 300 || cents(24 * 15) !== 360 || cents(25 * 16) !== 400) throw new Error("GRM gross");
-if (cents(5 + 18.6 + 4.35 + 9.85 + 7.2) !== 45 || cents(300 - 45) !== 255) throw new Error("GRM design net");
+if (cents(5 + 18.6 + 4.35) !== 27.95 || cents(300 - 27.95) !== 272.05) throw new Error("GRM design net");
 if (cents(10 + 24.8 + 5.8 + 9.8 + 9.6) !== 60 || cents(400 - 60) !== 340) throw new Error("GRM legacy net");
 if (cents(45 * 12) !== 540 || cents(255 - 10) !== 245) throw new Error("GRM goals");
 if (mastery.length !== 20) throw new Error("GRM mastery count");

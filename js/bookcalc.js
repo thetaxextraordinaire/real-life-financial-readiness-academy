@@ -17,9 +17,8 @@
     const federal = Math.round(gross * 0.10 * 100) / 100 + s.extra;
     const ss = Math.round(gross * 0.062 * 100) / 100;
     const med = Math.round(gross * 0.0145 * 100) / 100;
-    const state = Math.round(gross * 0.0425 * 100) / 100;
-    const total = Math.round((federal + ss + med + state) * 100) / 100;
-    return { gross, federal, ss, med, state, total, net: Math.round((gross - total) * 100) / 100 };
+    const total = Math.round((federal + ss + med) * 100) / 100;
+    return { gross, federal, ss, med, total, net: Math.round((gross - total) * 100) / 100 };
   }
   function credit(s) {
     const util = s.limit ? (s.balance / s.limit) * 100 : 0;

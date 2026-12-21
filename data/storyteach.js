@@ -141,7 +141,7 @@ const Dam = {
   e10: [sc("Still might file", "Being a dependent teen does not automatically mean no filing duty. The rules still ask about the income.", "Filing", "Dependent is not the same word as exempt.", "A small boat can still owe a stop at the dam.")],
   e11: [sc("Slices", "Tax brackets are slices. A higher slice does not paint every earlier dollar with that same rate.", "Brackets", "Only the top slice uses the top rate.", "The dam taxes the river in layers, not one flat flood.")],
   e12: [sc("Deduction or credit", "A deduction changes the income the tax is figured on. A credit cuts the tax itself. They are not equal drops.", "Credit", "A credit and a deduction do different math.", "One tool lowers the water. The other lowers the toll.")],
-  e15: [sc("More than federal", "A federal return does not answer every Michigan or Detroit question. Other dams can still stand downstream.", "State and city", "Federal is not the only gate.", "Passing one dam does not mean the river is done.")],
+  e15: [sc("Federal forms", "Some states also collect state income tax, which varies by where you live. Here we master the federal forms every American uses.", "Nationwide", "Federal forms travel with you.", "The hometown can stay Detroit. The tax lesson stays federal.")],
   e16: [sc("More time to file", "An extension can allow more time to file the papers. It does not, by itself, give more time to pay the tax.", "Extension", "Filing time and payment time can differ.", "The dam may still want the water on the old day.")]
 };
 const A = {

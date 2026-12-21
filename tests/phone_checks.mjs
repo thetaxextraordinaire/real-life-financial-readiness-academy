@@ -371,7 +371,7 @@ await page.locator("[data-chip]").first().click();
 await page.waitForTimeout(280);
 const savedF = await page.evaluate(() => !!(RLRA._state().fivef && RLRA._state().fivef.day1.family && RLRA._state().fivef.day1.family.chips.length));
 if (!savedF) issues.push("5-F family chip did not save");
-await page.evaluate(() => { const s = RLRA._state(); s.preDone = true; s.unlockAll = true; RLRA.store.save(s); RLRA._go({ v: "lesson", n: 1, i: 3, started: 1 }); });
+await page.evaluate(() => { const s = RLRA._state(); s.preDone = true; s.unlockAll = true; RLRA.store.save(s); const i = RLRA.lessons[1].cards.findIndex((c) => c.k === "doc" && c.title === "Practice pay stub"); RLRA._go({ v: "lesson", n: 1, i, started: 1 }); });
 await page.waitForTimeout(250);
 const stubLesson = await page.evaluate(() => ({ stub: /Gross pay/.test(document.body.innerText), zoom: /See the full form/.test(document.body.innerText), hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, small: [...document.querySelectorAll(".phone-line")].some((el) => parseFloat(getComputedStyle(el).fontSize) < 14) }));
 if (!stubLesson.stub || !stubLesson.zoom) issues.push("week 1 pay stub lesson missing");
@@ -390,7 +390,8 @@ const hardStub = await page.evaluate(() => {
     employer: /Grand River Health & Fitness/.test(text),
     legacy: /Legacy/.test(text),
     scenario: /6 overtime hours/.test(text) && /no hints/.test(text),
-    nums: ["$960.00", "$144.00", "$1,104.00", "$110.40", "$46.92", "$68.45", "$16.01", "$32.22", "$274.00", "$830.00", "$6,624.00", "$1,644.00", "$4,980.00"].every((n) => text.indexOf(n) >= 0),
+    nums: ["$960.00", "$144.00", "$1,104.00", "$110.40", "$68.45", "$16.01", "$32.22", "$227.08", "$876.92", "$6,624.00", "$1,362.48", "$5,261.52"].every((n) => text.indexOf(n) >= 0),
+    state: /Michigan State Tax|4\.25%/.test(text),
     zoom: /See the full form/.test(text),
     hint: /Gross pay is hours|lands in|hits your bank|before anything comes out/i.test(text),
     hot: !!document.querySelector(".hot, .is-on, .ps-badge"),
@@ -401,6 +402,7 @@ const hardStub = await page.evaluate(() => {
   };
 });
 if (!hardStub.employer || !hardStub.legacy || !hardStub.scenario || !hardStub.nums || !hardStub.zoom) issues.push("comprehensive pay stub missing lines or scenario");
+if (hardStub.state) issues.push("comprehensive pay stub still shows a state tax");
 if (hardStub.hint || hardStub.hot) issues.push("comprehensive pay stub revealed a hint");
 if (hardStub.selects || hardStub.hscroll || hardStub.small.length || hardStub.taps.length) issues.push("comprehensive pay stub not phone readable");
 await page.locator("[data-zoom]").click();
@@ -446,10 +448,53 @@ for (let step = 0; step < 4; step++) {
   await page.locator("#mainBtn").click();
   await page.waitForTimeout(280);
 }
-const quizDone = await page.evaluate(() => ({ done: /Pay stub check submitted/.test(document.body.innerText) && /You got 4 of 4/.test(document.body.innerText), why: /Net Pay is \$830\.00/.test(document.body.innerText), hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }));
-if (!quizDone.done || !quizDone.why) issues.push("pay stub check did not score or explain after submit");
+const quizDone = await page.evaluate(() => ({ done: /Pay stub check submitted/.test(document.body.innerText) && /You got 4 of 4/.test(document.body.innerText), why: /Net Pay is \$876\.92/.test(document.body.innerText), state: /Michigan|4\.25%/.test(document.body.innerText), hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }));
+if (!quizDone.done || !quizDone.why || quizDone.state) issues.push("pay stub check did not score or explain after submit");
 if (quizDone.hscroll) issues.push("pay stub check results scroll sideways");
-await page.evaluate(() => RLRA._go({ v: "lesson", n: 3, i: 2, started: 1 }));
+const simCards = await page.evaluate(() => [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
+  const i = RLRA.lessons[n].cards.findIndex((c) => c.k === "sim");
+  const calc = RLRA.lessons[n].cards.findIndex((c) => c.k === "bookcalc");
+  RLRA._go({ v: "lesson", n, i, started: 1 });
+  const btn = document.querySelector("[data-wsim][data-step='1']");
+  if (btn) btn.click();
+  const kinds = RLRA.lessons[n].cards.map((c) => c.k);
+  const doc = kinds.findIndex((k) => k === "doc" || k === "paper" || k === "stubread");
+  return { n, i, calc, simBeforeCalc: doc >= 0 && i > doc && calc > i, title: (document.querySelector("h1") || {}).textContent || "", out: (document.getElementById("simOut") || {}).innerText || "", enabled: !!(document.getElementById("mainBtn") && !document.getElementById("mainBtn").disabled), selects: document.querySelectorAll("select").length, hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, small: [...document.querySelectorAll(".stepper, .stepper * , #simOut")].some((el) => (el.innerText || "").trim() && parseFloat(getComputedStyle(el).fontSize) < 14) };
+}));
+simCards.forEach((row) => {
+  if (row.i < 0 || !row.simBeforeCalc) issues.push("week " + row.n + " document, simulation, and calculator are not in one path");
+  if (!row.title || !row.out || !row.enabled) issues.push("week " + row.n + " simulation did not run");
+  if (row.selects || row.hscroll || row.small) issues.push("week " + row.n + " simulation not phone readable");
+});
+await page.evaluate(() => {
+  const s = RLRA._state();
+  s.preDone = true; s.unlockAll = false; s.weeks = { 1: { i: 9, done: true }, 2: { i: 9, done: true }, 3: { i: 9, done: true } }; s.days = {};
+  RLRA.store.save(s);
+  RLRA._go({ v: "home" });
+});
+await page.waitForTimeout(250);
+const savedFlow = await page.evaluate(() => ({ text: document.body.innerText, next: (document.querySelector(".softcard p") || {}).textContent || "", week2: RLRA._state().weeks }));
+if (!/Week 1 Mini Challenges/.test(savedFlow.next) || /Continue Week 4/.test(savedFlow.next)) issues.push("saved progress skipped unfinished mini challenges: " + savedFlow.next);
+if (!/0 of 7 mini challenges done this week/.test(savedFlow.text)) issues.push("home challenge count missing");
+await page.locator("#mainBtn").click();
+await page.waitForTimeout(280);
+const launched = await page.evaluate(() => ({ route: RLRA._state().route, text: document.body.innerText }));
+if (!launched.route || launched.route.v !== "day" || launched.route.d !== 1) issues.push("next move did not open Week 1 mini challenge 1");
+if (!/Week 1 Mini Challenges/i.test(launched.text) || !/Challenge 1 of 7/i.test(launched.text)) issues.push("mini challenge header missing: " + launched.text.slice(0, 180));
+await page.evaluate(() => {
+  const s = RLRA._state();
+  s.weeks = { 1: { i: 12, done: true } }; s.days = {}; s.unlockAll = false; s.preDone = true;
+  RLRA.store.save(s);
+  RLRA._go({ v: "lesson", n: 1, i: RLRA.lessons[1].cards.length, started: 1 });
+});
+await page.waitForTimeout(200);
+await page.locator("#mainBtn").click();
+await page.waitForTimeout(280);
+const afterWeek = await page.evaluate(() => ({ route: RLRA._state().route, text: document.body.innerText, week2: !!(RLRA._state().weeks[2]) }));
+if (!afterWeek.route || afterWeek.route.v !== "day" || afterWeek.route.d !== 1) issues.push("finishing Week 1 did not open Week 1 mini challenges");
+if (/Continue Week 2/.test(afterWeek.text)) issues.push("Week 2 opened before Week 1 mini challenges");
+await page.evaluate(() => { const s = RLRA._state(); s.unlockAll = true; RLRA.store.save(s); });
+await page.evaluate(() => { const i = RLRA.lessons[3].cards.findIndex((c) => c.title === "Part B · Jordan Carter"); RLRA._go({ v: "lesson", n: 3, i, started: 1 }); });
 await page.waitForTimeout(250);
 const credit = await page.evaluate(() => ({ jordan: /Jordan Carter/.test(document.body.innerText), pretend: /PRETEND/.test(document.body.innerText), bands: /Excellent 740/.test(document.body.innerText), hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 }));
 if (!credit.jordan || !credit.pretend || !credit.bands) issues.push("week 3 credit report missing");
@@ -495,7 +540,11 @@ const calcOut = await page.evaluate(() => {
   const ids = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => {
     const i = RLRA.lessons[n].cards.findIndex((c) => c.k === "bookcalc");
     RLRA._go({ v: "lesson", n, i, started: 1 });
-    return { n, title: document.querySelector("h1") && document.querySelector("h1").textContent, out: (document.getElementById("bookOut") || {}).innerText || "", selects: document.querySelectorAll("select").length, hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 };
+    const locked = !!(document.getElementById("mainBtn") && document.getElementById("mainBtn").disabled);
+    const step = document.querySelector("[data-step][data-dir='1']");
+    if (step) step.click();
+    const open = !!(document.getElementById("mainBtn") && !document.getElementById("mainBtn").disabled);
+    return { n, locked, open, title: document.querySelector("h1") && document.querySelector("h1").textContent, out: (document.getElementById("bookOut") || {}).innerText || "", selects: document.querySelectorAll("select").length, hscroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1 };
   });
   const range = document.querySelector('[data-range="monthly"]');
   if (range) { range.value = "200"; range.dispatchEvent(new Event("input", { bubbles: true })); }
@@ -511,7 +560,8 @@ if (calcOut.time.week !== 100 / 60) issues.push("time calculator mismatch");
 if (calcOut.profit.revenue !== 500 || calcOut.profit.net !== 350) issues.push("profit calculator mismatch");
 if (calcOut.goal.months !== 9) issues.push("goal calculator mismatch");
 calcOut.ids.forEach((row) => {
-  if (!row.title || !row.out) issues.push("week " + row.n + " calculator did not render");
+  if (!row.title || !row.out || !row.locked || !row.open) issues.push("week " + row.n + " calculator was not a required hands-on step");
+  if (row.n === 2 && /Michigan|4\.25%/.test(row.out)) issues.push("week 2 calculator still shows state tax");
   if (row.selects || row.hscroll) issues.push("week " + row.n + " calculator overflow or dropdown");
 });
 if (!/Months to goal\s*5/.test(calcOut.after.replace(/\n/g, " "))) issues.push("goal calculator did not change after the monthly amount changed: " + calcOut.after);

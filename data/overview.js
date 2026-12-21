@@ -3,7 +3,7 @@
   const R = window.RLRA;
   R.overview = [
     { n: 1, short: "Money", title: "Money: Paystub and Paycheck", outcomes: ["Tell active pay from passive pay.", "Read a pay stub and a paycheck.", "Find gross pay, deductions, and net pay."] },
-    { n: 2, short: "Taxes", title: "Taxes: The Dam and the Forms", outcomes: ["See withholding as a gate.", "Walk through I-9, W-4, MI-W4, and DW-4.", "Find take-home pay."] },
+    { n: 2, short: "Taxes", title: "Taxes: The Dam and the Forms", outcomes: ["See withholding as a gate.", "Walk through federal W-4, W-2, 1099, and 1040.", "Find take-home pay."] },
     { n: 3, short: "Systems", title: "Systems: Channels and Credit", outcomes: ["Give each dollar a job.", "Read a pretend credit report.", "Spot an error and a utilization leak."] },
     { n: 4, short: "Estate", title: "Estate Planning: The Bridge", outcomes: ["Name a will and a beneficiary.", "Know where important papers are kept.", "Ask a trusted adult the right questions."] },
     { n: 5, short: "Insurance", title: "Insurance: The Protection Wall", outcomes: ["Tell a premium from a deductible.", "Compare two pretend plans.", "See what coverage does and does not pay."] },
@@ -13,7 +13,7 @@
   ];
   const daily = {
     1: ["Where money comes from", "Read the stub", "Where you live and work", "Check the hours", "Give every dollar a job", "Save on purpose", "You vs You"],
-    2: ["The dam", "Withholding", "Form W-4", "Michigan and Detroit", "Take-home pay", "Keep the papers", "You vs You"],
+    2: ["The dam", "Withholding", "Form W-4", "W-2 and 1099", "Take-home pay", "Keep the papers", "You vs You"],
     3: ["Give dollars a job", "Money channels", "Read the report", "Credit use", "Spot the error", "Hard and soft looks", "You vs You"],
     4: ["The bridge", "What a will is", "Beneficiary", "A trusted helper", "Where papers live", "Family questions", "You vs You"],
     5: ["The wall", "Premium", "Deductible", "Coverage", "Two plans", "After a repair", "You vs You"],
