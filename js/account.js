@@ -136,7 +136,11 @@ async function boot() {
   try {
     captureHash();
     A.session = readSession();
-    if (!A.session) { try { const sent = sessionStorage.getItem("rlra_link_sent"); if (sent) { A.email = sent; A.status = "sent"; return; } } catch (e) { /* ignore */ } A.status = "out"; return; }
+    if (!A.session) {
+      if (previewBuild() && /(?:^|[?&])preview=1(?:&|$)/.test(location.search)) { enterGuest(); return; }
+      try { const sent = sessionStorage.getItem("rlra_link_sent"); if (sent) { A.email = sent; A.status = "sent"; return; } } catch (e) { /* ignore */ }
+      A.status = "out"; return;
+    }
     await loadUser();
     await ensureHousehold();
     await enrollmentActive();
@@ -242,12 +246,16 @@ async function saveLearner() {
     if (window.RLRA_render) window.RLRA_render();
   }
 }
+function previewSkip() {
+  if (!previewBuild()) return [];
+  return [{ label: "Preview without signing in", fn: () => { enterGuest(); } }];
+}
 function screen() {
   if (window.RLRA_GUEST) return null;
   if (A.status === "loading") return { title: "One moment", kicker: "Account", env: "river", html: '<h1>One moment</h1><p>LEXI is opening your place.</p>', main: { label: "Please wait", disabled: true, fn: () => {} } };
   if (!A.session || A.status === "out" || A.status === "sent") {
-    if (A.status === "sent") return { title: "Check your email", kicker: "Account", env: "river", html: '<h1>Check your email</h1><p>We sent a sign-in link to <b>' + String(A.email).replace(/[&<>"']/g, "") + '</b>. Open it on this device. The link brings you back here.</p>' + (A.err ? '<p class="fb-no">' + A.err + "</p>" : "") + '<p class="instr">The link expires. You can send another one.</p>', main: { label: "Use a different email", fn: () => { A.status = "out"; A.err = ""; try { sessionStorage.removeItem("rlra_link_sent"); } catch (e) { /* ignore */ } if (window.RLRA_render) window.RLRA_render(); } } };
-    return { title: "Sign in", kicker: "Account", env: "river", html: '<h1>Sign in</h1><p>Type the email for the adult who bought the Academy, or a parent. We will send a link. There is no password.</p><label class="f" for="em">Email</label><input class="txt" id="em" type="email" autocomplete="email" inputmode="email" value="' + String(A.email).replace(/"/g, "&quot;") + '">' + (A.err ? '<p class="fb-no">' + A.err + "</p>" : "") + '<p class="instr">Use the inbox you can open.</p>', main: { label: A.busy ? "Sending…" : "Send my link", disabled: A.busy, fn: () => { const el = document.getElementById("em"); A.email = el ? el.value : A.email; sendLink(); } }, bind: (root) => { const el = root.querySelector("#em"); if (el) el.oninput = () => { A.email = el.value; A.err = ""; }; } };
+    if (A.status === "sent") return { title: "Check your email", kicker: "Account", env: "river", html: '<h1>Check your email</h1><p>We sent a sign-in link to <b>' + String(A.email).replace(/[&<>"']/g, "") + '</b>. Open it on this device. The link brings you back here.</p>' + (A.err ? '<p class="fb-no">' + A.err + "</p>" : "") + '<p class="instr">The link expires. You can send another one.</p>', main: { label: "Use a different email", fn: () => { A.status = "out"; A.err = ""; try { sessionStorage.removeItem("rlra_link_sent"); } catch (e) { /* ignore */ } if (window.RLRA_render) window.RLRA_render(); } }, links: previewSkip() };
+    return { title: "Sign in", kicker: "Account", env: "river", html: '<h1>Sign in</h1><p>Type the email for the adult who bought the Academy, or a parent. We will send a link. There is no password.</p><label class="f" for="em">Email</label><input class="txt" id="em" type="email" autocomplete="email" inputmode="email" value="' + String(A.email).replace(/"/g, "&quot;") + '">' + (A.err ? '<p class="fb-no">' + A.err + "</p>" : "") + '<p class="instr">Use the inbox you can open.</p>', main: { label: A.busy ? "Sending…" : "Send my link", disabled: A.busy, fn: () => { const el = document.getElementById("em"); A.email = el ? el.value : A.email; sendLink(); } }, links: previewSkip(), bind: (root) => { const el = root.querySelector("#em"); if (el) el.oninput = () => { A.email = el.value; A.err = ""; }; } };
   }
   if (!A.learners.length || A.status === "setup") {
     if (A.phase === "who") return { title: "Who is learning?", kicker: "Account", env: "river", html: '<h1>Who is learning?</h1><div class="opts">' + [["me", "Me"], ["child", "My child"], ["both", "Both"]].map(([id, label]) => '<button class="opt" data-who="' + id + '" aria-pressed="' + (A.who === id) + '">' + label + "</button>").join("") + "</div>" + (A.err ? '<p class="fb-no">' + A.err + "</p>" : "") + '<p class="instr">Pick one.</p>', main: { label: "Continue", disabled: !A.who, fn: () => { A.phase = "learner"; A.which = A.who === "child" ? "child" : "me"; if (window.RLRA_render) window.RLRA_render(); } }, bind: (root) => root.querySelectorAll("[data-who]").forEach((b) => b.onclick = () => { A.who = b.dataset.who; if (window.RLRA_render) window.RLRA_render(); }) };
@@ -256,7 +264,7 @@ function screen() {
     const parent = minor ? '<button type="button" class="opt" id="okparent" aria-pressed="' + A.consent + '">A parent says this is OK for this child.</button>' : "";
     return { title: "Learner", kicker: "Account", env: "river", html: '<h1>' + (A.which === "child" ? "Your child" : "The learner") + '</h1><p>First name or a nickname only.</p><label class="f" for="ln">First name</label><input class="txt" id="ln" maxlength="40" value="' + String(A.name).replace(/"/g, "&quot;") + '"><p><b>Age range</b></p>' + ageGrid + parent + (A.err ? '<p class="fb-no">' + A.err + "</p>" : "") + '<p class="instr">' + (minor && !A.consent ? "A parent needs to say this is OK." : "Tap Save this learner.") + "</p>", main: { label: A.busy ? "Saving…" : "Save this learner", disabled: A.busy || !AGES.includes(A.age) || (minor && !A.consent), fn: () => { const el = document.getElementById("ln"); A.name = el ? el.value : A.name; saveLearner(); } }, bind: (root) => { const el = root.querySelector("#ln"); if (el) el.oninput = () => { A.name = el.value; A.err = ""; }; root.querySelectorAll("[data-age]").forEach((b) => b.onclick = () => { A.age = +b.dataset.age; if (A.age !== 13) A.consent = false; A.err = ""; if (window.RLRA_render) window.RLRA_render(); }); const c = root.querySelector("#okparent"); if (c) c.onclick = () => { A.consent = !A.consent; A.err = ""; if (window.RLRA_render) window.RLRA_render(); }; } };
   }
-  if (!A.active || A.status === "locked") return { title: "Not unlocked yet", kicker: "Account", env: "river", html: '<h1>Your Academy isn\'t unlocked yet</h1><p>This sign-in works. The lessons open after the Academy is unlocked for this email.</p><p>Questions? Write to <a href="mailto:thetaxextraordinaire@gmail.com">thetaxextraordinaire@gmail.com</a>.</p><p class="instr">You can sign out and try another email.</p>', main: { label: "Sign out", fn: signOut } };
+  if (!A.active || A.status === "locked") return { title: "Not unlocked yet", kicker: "Account", env: "river", html: '<h1>Your Academy isn\'t unlocked yet</h1><p>This sign-in works. The lessons open after the Academy is unlocked for this email.</p><p>Questions? Write to <a href="mailto:thetaxextraordinaire@gmail.com">thetaxextraordinaire@gmail.com</a>.</p><p class="instr">You can sign out and try another email.</p>', main: { label: "Sign out", fn: signOut }, links: previewSkip() };
   return null;
 }
 function onSave(state) {
