@@ -310,14 +310,12 @@
           links: [{ label: "Watch / Replay Week " + n + " Kickoff", fn: () => go({ v: "lesson", n, kick: 1 }) }] };
       }
       if (i >= lesson.cards.length) {
-        const nextDay = api.nextChallenge ? api.nextChallenge(n) : null;
-        return { title: lesson.title, env: "gold", kicker: "Week " + n + " · ~60 min · River Drops", cardClass: "duo", html: "<h1>Week " + n + " is done</h1><p>River Drops: " + (s.drops || 0) + "</p><p>" + (nextDay ? "Week " + n + " Mini Challenges come next. Finish all 7 before the next week opens." : "This week's Mini Challenges are already done.") + "</p>" + say("LEXI", "\"I can. I will. I am victorious.\""),
-          main: { label: nextDay ? "Start Week " + n + " Mini Challenges" : (n === 8 ? "Start the Post-Assessment" : "Back to Home"), gold: true, fn: () => {
+        const done = api.practiceDone && api.practiceDone(n);
+        return { title: lesson.title, env: "gold", kicker: "Week " + n + " · ~60 min · River Drops", cardClass: "duo", html: "<h1>Week " + n + " lesson is done</h1><p>River Drops: " + (s.drops || 0) + "</p><p>" + (done ? "This week's Practice & Knowledge Check is already done." : "Practice & Knowledge Check comes next. A low score does not lock the next week.") + "</p>" + say("LEXI", "\"I can. I will. I am victorious.\""),
+          main: { label: done ? (n === 8 ? "Start the Post-Assessment" : "Back to Home") : "Start Practice & Knowledge Check", gold: true, fn: () => {
             const w = api.weekWrite(n); w.done = true; w.i = lesson.cards.length; save();
-            const day = api.nextChallenge ? api.nextChallenge(n) : null;
-            if (day) go({ v: "day", d: day, i: 0 });
-            else if (n === 8) go({ v: "fin", i: 0 });
-            else go({ v: "home" });
+            if (api.practiceDone && api.practiceDone(n)) { if (n === 8) go({ v: "fin", i: 0 }); else go({ v: "home" }); }
+            else go({ v: "practice", n });
           } } };
       }
       const c = lesson.cards[i];
@@ -332,6 +330,8 @@
       if (c.k === "doc") return docScreen(lesson, n, c, next);
       if (c.k === "stubread") return stubReadScreen(lesson, n, c, next);
       if (c.k === "stubquiz") return stubQuizScreen(lesson, n, c, next);
+      if (c.k === "bookstub") return bookStubScreen(lesson, n, c, next);
+      if (c.k === "bookquiz") return bookQuizScreen(lesson, n, c, next);
       if (c.k === "paper") return paperScreen(lesson, n, c, next);
       if (c.k === "bookcalc") return bookScreen(lesson, n, c, next);
       if (c.k === "sim") return simScreen(lesson, n, c, next);
@@ -617,16 +617,132 @@
           main: { label: "Back to Toolkit", fn: () => go({ v: "toolkit" }) },
           bind: (root) => root.querySelectorAll("[data-simweek]").forEach((b) => b.onclick = () => { if (!b.disabled) go({ v: "sim", n: +b.dataset.simweek }); }) };
       }
-      if (!api.weekOpen(n)) return { title: "Simulation", env: "river", kicker: "Locked", html: "<h1>This simulation is still locked</h1><p>Finish the week before it, including that week's Mini Challenges.</p>", main: { label: "Back to Toolkit", fn: () => go({ v: "sim" }) } };
+      if (!api.weekOpen(n)) return { title: "Simulation", env: "river", kicker: "Locked", html: "<h1>This simulation is still locked</h1><p>Finish the week before it, including that week's Practice & Knowledge Check.</p>", main: { label: "Back to Toolkit", fn: () => go({ v: "sim" }) } };
       const card = R.lessons[n].cards.find((c) => c.k === "sim") || { title: "Week " + n + " Simulation", why: "Change one number and watch the result." };
       simState(n).touched = 1;
       return { title: "Week " + n + " Simulation", env: "river", kicker: "Week " + n + " · ~60 min · Simulation", cardClass: "duo", html: simHtml(n, card),
         main: { label: "Back to simulations", fn: () => go({ v: "sim" }) },
         bind: (root) => bindSim(root, n) };
     };
+    function bookStubHtml(stub, big, hideRate) {
+      const earn = stub.earn.map((r) => {
+        const detail = hideRate && r[0] === "Overtime" ? "4 hrs" : r[1];
+        return '<div class="bs-row"><span>' + esc(r[0]) + "<small>" + esc(detail) + "</small></span><b>" + esc(r[2]) + "</b></div>";
+      }).join("");
+      const deds = stub.deds.map((r) => '<div class="bs-row"><span>' + esc(r[0]) + "</span><b>" + esc(r[1]) + "</b></div>").join("");
+      const ytd = stub.ytd.map((r) => '<div class="bs-row"><span>' + esc(r[0]) + "</span><b>" + esc(r[1]) + "</b></div>").join("");
+      return '<article class="book-stub' + (big ? " big" : "") + '"><header><b>' + esc(stub.employer) + '</b><span>Sample for learning · Weekly pay</span><span>' + esc(stub.employee) + " · " + esc(stub.period) + '</span></header><div class="bs-grid"><section><h2>This week</h2>' + earn + '<div class="bs-row total"><span>Gross pay</span><b>' + esc(stub.gross) + "</b></div></section><section><h2>Taken out</h2>" + deds + '<div class="bs-row total"><span>Total deductions</span><b>' + esc(stub.dedTotal) + '</b></div><div class="bs-row total"><span>Net pay</span><b>' + esc(stub.net) + "</b></div></section></div><section><h2>Year to date</h2>" + ytd + "</section></article>";
+    }
+    function bookStubScreen(lesson, n, c, next) {
+      const t = T();
+      const full = t.zoom ? '<div class="pay-full">' + bookStubHtml(c.stub, true, false) + "</div>" : "";
+      return { title: lesson.title, env: "river", kicker: "Week " + n + " · ~60 min · Sample stub", cardClass: "duo",
+        html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.scenario) + "</p>" + bookStubHtml(c.stub, false, false) +
+          '<button type="button" class="phone-zoom" data-zoom="1">' + (t.zoom ? "Hide the full form" : "See the full form") + "</button>" + full,
+        main: { label: "Continue", fn: next },
+        bind: (root) => { const z = root.querySelector("[data-zoom]"); if (z) z.onclick = () => { t.zoom = !t.zoom; render(); }; } };
+    }
+    function fillHtml(it, a) {
+      if (it.type === "bank") return '<div class="opts">' + it.bank.map((w) => '<button type="button" class="opt" data-bank="' + esc(w) + '" aria-pressed="' + (a === w) + '">' + esc(w) + "</button>").join("") + "</div>";
+      return '<label class="f" for="filln">Your answer</label><input class="txt" id="filln" inputmode="decimal" value="' + esc(a || "") + '">';
+    }
+    function itemReady(it, a) {
+      if (it.type === "one" || it.type === "bank") return a != null && a !== "";
+      if (it.type === "fill" || it.type === "num") return !!String(a || "").trim();
+      if (it.type === "match") return matchReady(it, a);
+      return false;
+    }
+    function itemBody(it, a) {
+      if (it.type === "one") return opts(it.opts, a);
+      if (it.type === "fill" || it.type === "bank" || it.type === "num") return fillHtml(it, a);
+      return matchHtml(it, a);
+    }
+    function bindItem(root, it, set) {
+      if (it.type === "one") root.querySelectorAll("[data-opt]").forEach((b) => b.onclick = () => { set(+b.dataset.opt); render(); });
+      if (it.type === "bank") root.querySelectorAll("[data-bank]").forEach((b) => b.onclick = () => { set(b.dataset.bank); render(); });
+      if (it.type === "fill" || it.type === "num") { const el = root.querySelector("#filln"); if (el) el.oninput = () => { set(el.value.trim()); api.enable(!!el.value.trim()); }; }
+      if (it.type === "match") bindMatch(root, it, () => (T().hold), (v) => set(v));
+    }
+    function bookQuizScreen(lesson, n, c, next) {
+      const t = T();
+      const k = t.bq || 0;
+      const hide = c.hideRate && !t.bqDone;
+      const stubBlock = "<p>" + esc(c.scenario) + "</p>" + bookStubHtml(c.stub, false, hide);
+      if (t.bqDone) {
+        const ans = t.bqAns || [];
+        const right = c.items.filter((it, j) => checkItemOk(it, ans[j])).length;
+        const notes = c.items.map((it, j) => '<div class="miss"><b>Question ' + (j + 1) + "</b><p>" + esc(it.q) + "</p><p>" + (checkItemOk(it, ans[j]) ? "Correct. " : "Not yet. ") + esc(it.why) + "</p></div>").join("");
+        return { title: lesson.title, env: "nav", kicker: "Week " + n + " · ~60 min · Weekly Check · Sample stub", cardClass: "duo hard-quiz",
+          html: "<h1>Sample stub questions submitted</h1><p>You got " + right + " of " + c.items.length + ".</p>" + bookStubHtml(c.stub, false, false) + notes,
+          main: { label: "Continue", fn: () => { drops(3); next(); } },
+          links: [{ label: "Review missed questions", fn: () => { t.bqReview = 1; render(); } }, { label: "Try again", fn: () => { t.bq = 0; t.bqAns = []; t.bqDone = 0; t.bqReview = 0; t.ml = ""; render(); } }] };
+      }
+      const it = c.items[k];
+      const a = (t.bqAns || [])[k];
+      t.hold = a;
+      const last = k === c.items.length - 1;
+      return { title: lesson.title, env: "nav", kicker: "Week " + n + " · ~60 min · Weekly Check · Sample stub · Question " + (k + 1) + " of " + c.items.length, cardClass: "duo hard-quiz",
+        html: "<h1>" + esc(it.q) + "</h1>" + stubBlock + itemBody(it, a) + '<p class="instr">Answers stay hidden until you submit.</p><p class="note">' + esc(R.lexi.quiet) + "</p>",
+        main: { label: last ? "Submit my answers" : "Next", disabled: !itemReady(it, a), fn: () => { if (last) { t.bqDone = 1; render(); } else { t.bq = k + 1; t.ml = ""; render(); } window.scrollTo(0, 0); } },
+        bind: (root) => bindItem(root, it, (v) => { if (!t.bqAns) t.bqAns = []; t.bqAns[k] = v; t.hold = v; }) };
+    }
+    function practiceItems(n) {
+      const pack = R.practice[n];
+      return pack.practice.concat(pack.check);
+    }
+    function practiceScreen(r) {
+      const n = r.n || 1;
+      if (!api.weekOpen(n) && !(S().unlockAll)) return { title: "Practice", env: "river", kicker: "Locked", html: "<h1>This week is still locked</h1><p>Finish the week before it.</p>", main: { label: "Back to Home", fn: () => go({ v: "home" }) } };
+      if (!api.weekWrite(n).done && !S().unlockAll) return { title: "Practice", env: "river", kicker: "Week " + n, html: "<h1>Finish the lesson first</h1><p>The Practice & Knowledge Check opens after the calculator.</p>", main: { label: "Open the lesson", fn: () => go({ v: "lesson", n, i: api.weekWrite(n).i || 0, started: 1 }) } };
+      const items = practiceItems(n);
+      const t = T();
+      const finish = () => {
+        const ans = t.kAns || [];
+        const right = items.slice(5).filter((it, j) => checkItemOk(it, ans[j])).length;
+        S().practice[n] = { done: true, right, total: 5, date: api.today() };
+        const dates = new Set((S().streak && S().streak.dates) || []);
+        dates.add(api.today());
+        S().streak = { n: dates.size, asOf: api.today(), dates: Array.from(dates) };
+        save();
+      };
+      if (t.pDone) {
+        const ans = t.kAns || [];
+        const checks = items.slice(5);
+        const right = checks.filter((it, j) => checkItemOk(it, ans[j])).length;
+        const missed = checks.map((it, j) => checkItemOk(it, ans[j]) ? "" : '<div class="miss"><b>Question ' + (j + 6) + "</b><p>" + esc(it.q) + "</p><p>" + esc(it.why) + "</p></div>").join("");
+        return { title: "Practice & Knowledge Check", env: "nav", kicker: "Week " + n + " · Knowledge Check", cardClass: "duo",
+          html: "<h1>Knowledge Check submitted</h1><p>You got " + right + " of 5. A low score does not lock the next week.</p>" + (t.pReview ? missed || "<p>No missed questions.</p>" : "<p>Review missed questions to see the explanations.</p>"),
+          main: { label: n === 8 ? "Start the Post-Assessment" : "Continue", fn: () => { finish(); drops(4); if (n === 8) go({ v: "fin", i: 0 }); else go({ v: "home" }); } },
+          links: [{ label: "Review missed questions", fn: () => { t.pReview = 1; render(); } }] };
+      }
+      const k = t.pq || 0;
+      const it = items[k];
+      const practice = k < 5;
+      if (practice) {
+        const a = t.pPick;
+        const checked = t.pChecked;
+        const ok = checkItemOk(it, a);
+        return { title: "Practice & Knowledge Check", env: "river", kicker: "Week " + n + " · Practice · Question " + (k + 1) + " of 5", cardClass: "duo",
+          html: "<h1>" + esc(it.q) + "</h1>" + itemBody(it, a) + (checked ? (ok ? '<p class="fb-ok">Right. ' + esc(it.why) + "</p>" : '<p class="fb-no">Not yet. ' + esc(it.why) + "</p>") : ""),
+          main: { label: checked && ok ? "Continue" : "Check", disabled: !itemReady(it, a), fn: () => {
+            if (t.pChecked && checkItemOk(it, t.pPick)) { t.pq = k + 1; t.pPick = null; t.pChecked = 0; t.ml = ""; render(); window.scrollTo(0, 0); }
+            else { t.pChecked = 1; render(); }
+          } },
+          bind: (root) => { t.hold = t.pPick; bindItem(root, it, (v) => { t.pPick = v; t.pChecked = 0; t.hold = v; }); } };
+      }
+      const ck = k - 5;
+      const a = (t.kAns || [])[ck];
+      t.hold = a;
+      const last = ck === 4;
+      return { title: "Practice & Knowledge Check", env: "nav", kicker: "Week " + n + " · Knowledge Check · Question " + (ck + 1) + " of 5", cardClass: "duo",
+        html: "<h1>" + esc(it.q) + "</h1>" + itemBody(it, a) + '<p class="instr">Answers stay hidden until you submit.</p><p class="note">' + esc(R.lexi.quiet) + "</p>",
+        main: { label: last ? "Submit my answers" : "Next", disabled: !itemReady(it, a), fn: () => { if (last) { t.pDone = 1; render(); } else { t.pq = k + 1; t.ml = ""; render(); } window.scrollTo(0, 0); } },
+        bind: (root) => bindItem(root, it, (v) => { if (!t.kAns) t.kAns = []; t.kAns[ck] = v; t.hold = v; }) };
+    }
+    SCREENS.practice = practiceScreen;
     function checkItemOk(it, a) {
-      if (it.type === "num") return api.toNum(a) === it.ans;
-      if (it.type === "one") return a === it.ans;
+      if (it.type === "num" || it.type === "fill") return api.toNum(a) === it.ans;
+      if (it.type === "one" || it.type === "bank") return a === it.ans;
       if (it.type === "match") return it.left.every((p) => a && a[p[0]] === it.ans[p[0]]);
       return false;
     }

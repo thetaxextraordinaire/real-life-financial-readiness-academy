@@ -12,6 +12,15 @@ await page.addInitScript(() => { window.RLRA_GUEST = true; });
 page.on("console", (m) => { if (m.type() === "error") out.errors.push(m.text()); });
 page.on("pageerror", (e) => out.errors.push("pageerror: " + e.message));
 await page.goto(BASE); await page.evaluate(() => localStorage.clear()); await page.goto(BASE);
+if (process.env.SAVE === "1") {
+  await page.evaluate(() => {
+    const s = RLRA._state();
+    s.v = 2; s.discOK = "2026-12-16"; s.introSeen = true; s.preDone = true; s.name = "Maya"; s.age = 13;
+    s.weeks = {}; s.days = {}; s.practice = undefined; s.route = { v: "home" }; s.hist = [];
+    localStorage.setItem("rlra_tryout_v1", JSON.stringify(s));
+  });
+  await page.goto(BASE);
+}
 const OUT = process.env.OUT || "../screens/v55/";
 const shot = async (name) => { if (SHOTS) { await page.waitForTimeout(1300); await page.waitForTimeout(700); await page.screenshot({ path: OUT + name + ".png" }); } };
 const want = new Set((process.env.WANT || "").split(",").filter(Boolean));
@@ -26,7 +35,7 @@ async function check() {
   return { ...r, rv };
 }
 const ev = (f, a) => page.evaluate(f, a);
-const clickMain = async () => { await page.evaluate(() => { const b = document.getElementById("mainBtn"); if (b) b.click(); }); await page.waitForTimeout(265); };
+const clickMain = async () => { await page.evaluate(() => { const b = document.getElementById("mainBtn"); if (b) b.click(); }); await page.waitForTimeout(320); };
 const clickLink = async (j) => { await page.locator("#app [data-link='" + j + "']").evaluate((el) => el.click()); await page.waitForTimeout(265); };
 const mainEnabled = () => ev(() => { const b = document.getElementById("mainBtn"); return !!b && !b.disabled; });
 const fill = async (sel, v) => { await page.fill(sel, String(v)); };
@@ -34,7 +43,8 @@ const clickOpt = async (j) => { await page.locator('[data-opt="' + j + '"]').fir
 let guard = 0, lastRoute = "", same = 0;
 while (guard++ < 5000) {
   const c = await check(); const rv = c.rv; if (process.env.TRACE) console.error(c.route, c.kicker.slice(0,60)); out.visited[rv.v] = (out.visited[rv.v] || 0) + 1;
-  if (c.route === lastRoute) { same++; if (same > 80) { out.issues.push("stuck at " + c.route + " :: " + c.kicker); break; } } else { same = 0; lastRoute = c.route; }
+  const mark = c.route + " " + c.kicker;
+  if (mark === lastRoute) { same++; if (same > 80) { out.issues.push("stuck at " + c.route + " :: " + c.kicker); break; } } else { same = 0; lastRoute = mark; }
   const key = rv.v + (rv.n ? rv.n : "") + (rv.i != null ? "_" + rv.i : "");
   if (want.has(key)) { await shot(key); want.delete(key); }
   if (rv.v === "disc") { await shot("v53_01_disclaimer"); await clickMain(); continue; }
@@ -142,7 +152,7 @@ while (guard++ < 5000) {
     const st = await ev(() => { const s = RLRA._state(); return { pre: s.preDone, w: Object.values(s.weeks).filter((x) => x.done).length, days: Object.keys(s.days).length, post: s.post.done, bonus: Object.keys(s.bonus).length }; });
     if (out.dayWeek !== st.w) { out.dayWeek = st.w; out.noDay = false; }
     if (st.pre && st.w >= 1 && !out.learn) { await ev(() => RLRA._go({ v: "learn" })); continue; }
-    if (st.pre && st.w >= 1 && st.days < 56 && !out.noDay) { await ev(() => RLRA._go({ v: "journey" })); continue; }
+    if (false && st.pre && st.w >= 1 && st.days < 56 && !out.noDay) { await ev(() => RLRA._go({ v: "journey" })); continue; }
     if (st.post && st.bonus < 4) { const b = await ev(() => { const s = RLRA._state(); const x = RLRA.bonuses.find((b) => !s.bonus[b.id]); return x && x.id; }); if (b) { await ev((id) => RLRA._go({ v: "bonus", id, i: 0 }), b); continue; } }
     if (st.post && st.bonus >= 4) {
       if (SHOTS) { await page.evaluate(() => { const h = [...document.querySelectorAll("h2")].find((x) => x.textContent === "Bonuses"); if (h) h.scrollIntoView(); }); await page.waitForTimeout(400); await page.screenshot({ path: OUT + "v53_02_bonus_cards.png" }); }
@@ -152,7 +162,26 @@ while (guard++ < 5000) {
       break; }
     await clickMain(); continue;
   }
-  if (rv.v === "day") {
+  if (rv.v === "practice") {
+    const done = await ev(() => /Knowledge Check submitted/.test(document.body.innerText));
+    if (done) { await clickMain(); continue; }
+    const it = await ev(() => { const t = RLRA._T(); const n = RLRA._state().route.n; const pack = RLRA.practice[n]; const items = pack.practice.concat(pack.check); return items[t.pq || 0]; });
+    const practice = await ev(() => (RLRA._T().pq || 0) < 5);
+    if (it.type === "one" && (practice ? !(await ev(() => /Right\.|Not yet\./.test(document.body.innerText))) : !(await mainEnabled()))) await clickOpt(it.ans);
+    if ((it.type === "fill" || it.type === "num") && !(await page.inputValue("#filln").catch(() => ""))) await fill("#filln", String(it.ans));
+    if (it.type === "bank" && !(await mainEnabled())) await page.locator('[data-bank="' + it.ans + '"]').click();
+    if (it.type === "match" && !(await mainEnabled())) {
+      for (const pair of it.left) {
+        await page.locator('[data-ml="' + pair[0] + '"]').click(); await page.waitForTimeout(40);
+        await page.locator('[data-mr="' + it.ans[pair[0]] + '"]').click(); await page.waitForTimeout(40);
+      }
+    }
+    await clickMain();
+    if (practice && (await ev(() => /Right\./.test(document.body.innerText)))) await clickMain();
+    continue;
+  }
+  if (rv.v === "day") { await ev(() => RLRA._go({ v: "home" })); continue; }
+  if (false && rv.v === "day") {
     if (rv.i === 0) { const L = await ev((d) => RLRA.daily.lessons[d - 1], rv.d); if (L.tap) await page.locator('.paycheck [data-ps="' + L.tap.line + '"]').first().click({ force: true }); if (L.check) { await clickOpt(L.check.ans); if (rv.d === 13) await shot("26_day13_protect_credit"); } }
     if (rv.i === 1) { await fill("#dt", "Pretend answer for day " + rv.d); if (await page.$("#dp")) await fill("#dp", "Project line"); }
     if (rv.i === 2) { for (let j = 0; j < 3; j++) await fill("#lg" + j, "Reflection " + (j + 1)); if (rv.d === 9) await shot("14_captains_log"); }
@@ -313,7 +342,21 @@ while (guard++ < 5000) {
       }
       await clickMain(); continue;
     }
-    if (card.k === "stubread") { await clickMain(); continue; }
+    if (card.k === "stubread" || card.k === "bookstub") { await clickMain(); continue; }
+    if (card.k === "bookquiz") {
+      const submitted = await ev(() => /Sample stub questions submitted/.test(document.body.innerText));
+      if (submitted) { await clickMain(); continue; }
+      const it = await ev(() => { const t = RLRA._T(); const k = t.bq || 0; return RLRA.lessons[1].cards.find((c) => c.k === "bookquiz").items[k]; });
+      if (it.type === "one" && !(await mainEnabled())) await clickOpt(it.ans);
+      if (it.type === "fill" && !(await mainEnabled())) await fill("#filln", String(it.ans));
+      if (it.type === "match" && !(await mainEnabled())) {
+        for (const pair of it.left) {
+          await page.locator('[data-ml="' + pair[0] + '"]').click(); await page.waitForTimeout(40);
+          await page.locator('[data-mr="' + it.ans[pair[0]] + '"]').click(); await page.waitForTimeout(40);
+        }
+      }
+      await clickMain(); continue;
+    }
     if (card.k === "stubquiz") {
       const submitted = await ev(() => /Pay stub check submitted/.test(document.body.innerText));
       if (submitted) { await clickMain(); continue; }

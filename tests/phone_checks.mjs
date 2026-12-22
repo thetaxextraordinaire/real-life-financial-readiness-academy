@@ -474,13 +474,13 @@ await page.evaluate(() => {
 });
 await page.waitForTimeout(250);
 const savedFlow = await page.evaluate(() => ({ text: document.body.innerText, next: (document.querySelector(".softcard p") || {}).textContent || "", week2: RLRA._state().weeks }));
-if (!/Week 1 Mini Challenges/.test(savedFlow.next) || /Continue Week 4/.test(savedFlow.next)) issues.push("saved progress skipped unfinished mini challenges: " + savedFlow.next);
-if (!/0 of 7 mini challenges done this week/.test(savedFlow.text)) issues.push("home challenge count missing");
+if (!/Week 1 Practice/.test(savedFlow.next) || /Continue Week 4/.test(savedFlow.next)) issues.push("saved progress skipped the unfinished practice check: " + savedFlow.next);
+if (/mini challenge|\/56|0 of 7/i.test(savedFlow.text)) issues.push("home still shows mini challenges");
 await page.locator("#mainBtn").click();
 await page.waitForTimeout(280);
 const launched = await page.evaluate(() => ({ route: RLRA._state().route, text: document.body.innerText }));
-if (!launched.route || launched.route.v !== "day" || launched.route.d !== 1) issues.push("next move did not open Week 1 mini challenge 1");
-if (!/Week 1 Mini Challenges/i.test(launched.text) || !/Challenge 1 of 7/i.test(launched.text)) issues.push("mini challenge header missing: " + launched.text.slice(0, 180));
+if (!launched.route || launched.route.v !== "practice" || launched.route.n !== 1) issues.push("next move did not open Week 1 Practice & Knowledge Check");
+if (!/Practice/.test(launched.text)) issues.push("practice header missing");
 await page.evaluate(() => {
   const s = RLRA._state();
   s.weeks = { 1: { i: 12, done: true } }; s.days = {}; s.unlockAll = false; s.preDone = true;
@@ -491,8 +491,8 @@ await page.waitForTimeout(200);
 await page.locator("#mainBtn").click();
 await page.waitForTimeout(280);
 const afterWeek = await page.evaluate(() => ({ route: RLRA._state().route, text: document.body.innerText, week2: !!(RLRA._state().weeks[2]) }));
-if (!afterWeek.route || afterWeek.route.v !== "day" || afterWeek.route.d !== 1) issues.push("finishing Week 1 did not open Week 1 mini challenges");
-if (/Continue Week 2/.test(afterWeek.text)) issues.push("Week 2 opened before Week 1 mini challenges");
+if (!afterWeek.route || afterWeek.route.v !== "practice" || afterWeek.route.n !== 1) issues.push("finishing Week 1 did not open the Practice & Knowledge Check");
+if (/Continue Week 2/.test(afterWeek.text)) issues.push("Week 2 opened before Week 1 practice check");
 await page.evaluate(() => { const s = RLRA._state(); s.unlockAll = true; RLRA.store.save(s); });
 await page.evaluate(() => { const i = RLRA.lessons[3].cards.findIndex((c) => c.title === "Part B · Jordan Carter"); RLRA._go({ v: "lesson", n: 3, i, started: 1 }); });
 await page.waitForTimeout(250);

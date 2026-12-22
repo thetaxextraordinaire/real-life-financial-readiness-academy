@@ -104,6 +104,31 @@
       ["YTD Net", "$5,261.52"]
     ]
   };
+  const bookStub = {
+    employer: "Riverfront Books & Coffee",
+    employee: "Design",
+    period: "Apr 6–Apr 12",
+    sample: true,
+    earn: [
+      ["Regular", "40 hrs × $16.50", "$660.00"],
+      ["Overtime", "4 hrs × $24.75", "$99.00"],
+      ["Bonus", "This week", "$41.00"]
+    ],
+    gross: "$800.00",
+    deds: [
+      ["Federal income tax", "$48.00"],
+      ["Social Security 6.2%", "$49.60"],
+      ["Medicare 1.45%", "$11.60"],
+      ["401(k) contribution 5%", "$40.00"]
+    ],
+    dedTotal: "$149.20",
+    net: "$650.80",
+    ytd: [
+      ["YTD gross", "$8,000.00"],
+      ["YTD deductions", "$1,492.00"],
+      ["YTD net", "$6,508.00"]
+    ]
+  };
   const creditLines = [
     ["info", "Personal info", "Jordan Carter · 18 River Road · XXX-XX-0000", "Personal info is the name, address, and a hidden ID. This report is pretend."],
     ["acct", "Accounts", "Practice Card · limit $400 · balance $80", "Accounts show cards and loans, the limit, and the balance."],
@@ -131,6 +156,16 @@
           { type: "one", q: "How much total money was taken out of this paycheck for taxes and deductions before Net Pay?", opts: ["$110.40", "$144.00", "$227.08", "$1,362.48"], ans: 2, why: "Total Deductions are $227.08. Federal Income Tax alone is $110.40. Overtime Pay is $144.00 of earnings, not a deduction. $1,362.48 is the year-to-date deduction total, not this paycheck." },
           { type: "one", q: "How much of this paycheck came from Overtime Pay alone?", opts: ["$960.00", "$1,104.00", "$144.00", "$876.92"], ans: 2, why: "Overtime Pay alone is $144.00. Regular Pay is $960.00. Gross Pay adds both and is $1,104.00. Net Pay is $876.92 after federal taxes and the wellness plan." },
           { type: "match", q: "Match each pay stub line to its meaning.", left: [["net", "Net Pay ($876.92)"], ["gross", "Gross Pay ($1,104.00)"], ["ded", "Total Deductions ($227.08)"], ["ytd", "YTD Gross ($6,624.00)"]], right: [["year", "Total earned so far this entire year"], ["bank", "What actually hits your bank account"], ["out", "Taxes + benefits subtracted this period"], ["before", "Total earned before anything is taken out"]], ans: { net: "bank", gross: "before", ded: "out", ytd: "year" }, why: "Net Pay hits the bank. Gross Pay is earned before anything comes out. Total Deductions are this period's federal taxes and benefits. YTD Gross is everything earned so far this year." }
+        ] },
+        { k: "teach", title: "Three new stub words", say: "A bonus is extra earnings. A 401(k) is money saved for later. Year-to-date is the running total this year.", body: "Design's next stub is a sample for learning. It is weekly, from Riverfront Books & Coffee. No state or local tax is on this sample." },
+        { k: "bookstub", title: "Design's weekly sample stub", scenario: "This is a sample for learning. Design got a weekly pay stub from Riverfront Books & Coffee. Read it, then answer on your own.", stub: bookStub },
+        { k: "bookquiz", title: "Riverfront stub questions", scenario: "This is a sample for learning. Read Design's weekly stub and answer on your own—no hints.", stub: bookStub, hideRate: true, items: [
+          { type: "one", q: "Which deduction is money Design is saving for later?", opts: ["Federal income tax", "Social Security", "401(k) contribution", "Medicare"], ans: 2, why: "The 401(k) contribution is $40.00 saved for later. The tax lines are not savings." },
+          { type: "fill", q: "Social Security and Medicare are both federal taxes. What do $49.60 and $11.60 add up to?", ans: 61.2, why: "$49.60 + $11.60 = $61.20." },
+          { type: "one", q: "Next week Design works 40 regular hours, with no overtime and no bonus. What is gross pay?", opts: ["$800.00", "$99.00", "$660.00", "$650.80"], ans: 2, why: "40 × $16.50 = $660.00. This week's gross also included overtime and a bonus." },
+          { type: "fill", q: "Overtime is 1.5 times the regular rate. The regular rate is $16.50. What is the overtime rate?", ans: 24.75, why: "$16.50 × 1.5 = $24.75. The stub hid that rate until you submitted." },
+          { type: "match", q: "Match each Riverfront line to its meaning.", left: [["bonus", "Bonus"], ["k", "401(k)"], ["med", "Medicare"], ["ytd", "YTD"]], right: [["later", "Money saved for later"], ["health", "Federal health tax"], ["extra", "Extra earnings this week"], ["year", "The running total this year"]], ans: { bonus: "extra", k: "later", med: "health", ytd: "year" }, why: "A bonus is extra earnings. A 401(k) is savings. Medicare is a federal tax. YTD is the running total this year." },
+          { type: "one", q: "What does YTD net $6,508.00 tell you?", opts: ["This week's take-home only", "Total take-home so far this year", "Gross pay before deductions", "The overtime rate"], ans: 1, why: "YTD net is total take-home so far this year, not just this check. This week's net pay is $650.80." }
         ] },
         { k: "calc", title: "Paycheck math", q: "Design works 15 hours at $12. Gross pay is $180. Deductions are $25. What is net pay?", ans: 155, unit: "$", work: "15 × $12 = $180. $180 − $25 = $155." },
         { k: "bookcalc", id: "budget", title: "50/30/20 Budget Calculator", why: "A take-home plan splits money into needs, wants, and savings.", prompt: "Legacy's take-home can be split before it is spent. Move the monthly take-home, or switch Starter and Heavy Saver, and watch needs, wants, and savings change." },
@@ -327,7 +362,7 @@
         { k: "teach", who: "LEXI", title: "One river", say: "A leak in one place can show up in another. Read the stub, the tax gate, the card, the wall, and the helper before you decide.", body: "You do not have to fix every leak today. You pick the next true step." },
         { k: "try", title: "First paycheck", q: "Gross pay is $480. Withholding and other deductions are $72. What is take-home pay?", opts: ["$408", "$480", "$72"], ans: 0, why: "$480 − $72 = $408." },
         { k: "calc", title: "Tax held back", q: "Gross pay is $480. $72 is held back. What is take-home pay?", ans: 408, unit: "$", work: "$480 − $72 = $408." },
-        { k: "bookcalc", id: "goal", title: "Goal Timeline Calculator", why: "Months to a goal are the dollars still needed, divided by what you save each month.", prompt: "Pick a goal, then move the monthly save. Watch how many months the goal takes. This is the last calculator before the Week 8 mini challenges." },
+        { k: "bookcalc", id: "goal", title: "Goal Timeline Calculator", why: "Months to a goal are the dollars still needed, divided by what you save each month.", prompt: "Pick a goal, then move the monthly save. Watch how many months the goal takes. This is the last calculator before the Week 8 Practice and Knowledge Check." },
         { k: "sim", title: "Goal timeline simulation", why: "A pretend goal is $900 and $180 is already saved. Change the monthly save and watch the months left." },
         { k: "try", title: "Card use", q: "A card has a $150 balance and a $500 limit. What percent is used?", opts: ["30%", "15%", "50%"], ans: 0, why: "$150 ÷ $500 = 30%." },
         { k: "try", title: "Protection choice", q: "A phone plan costs $10 a month with a $75 deductible. A crack will cost $200 to fix. What should you compare?", opts: ["The yearly premium plus the deductible", "Only the monthly price", "Only the color of the phone"], ans: 0, why: "The monthly price is not the whole cost of a repair." },
@@ -429,6 +464,12 @@
     if (calcAt >= 0 && simAt >= 0 && calcAt < simAt) {
       const card = list.splice(calcAt, 1)[0];
       list.splice(list.findIndex((c) => c.k === "sim") + 1, 0, card);
+    }
+    const checkAt = list.findIndex((c) => c.k === "check");
+    const simNow = list.findIndex((c) => c.k === "sim");
+    if (checkAt > simNow && simNow >= 0) {
+      const checkCard = list.splice(checkAt, 1)[0];
+      list.splice(list.findIndex((c) => c.k === "sim"), 0, checkCard);
     }
   });
   after(8, "teach", [

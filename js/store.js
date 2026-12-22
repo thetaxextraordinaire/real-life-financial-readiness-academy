@@ -16,7 +16,7 @@ function fresh() {
     calcs: {}, feedback: [], large: false, sound: !!C.soundDefault, rm: false, unlockAll: false, route: { v: "intro" }, hist: [], bonus: {}, plan: [], build: null, life: {},
     notes: {}, yb: {}, prac: {}, mast: {}, done: {}, kcheck: {}, kc2: {}, base: {}, rec: {}, shared: {}, sigs: {},
     discOK: null, introSeen: false, preDone: false, resumeTo: null, streak: null,
-    fivef: { day1: {}, week8: {}, day1Done: false, week8Done: false }, drops: 0 };
+    fivef: { day1: {}, week8: {}, day1Done: false, week8Done: false }, drops: 0, practice: {} };
 }
 const kind = (x) => x === null ? "null" : Array.isArray(x) ? "array" : typeof x;
 const isObj = (x) => kind(x) === "object";
@@ -54,6 +54,7 @@ function normalize(raw) {
   if (!isObj(s.fivef.week8)) s.fivef.week8 = {};
   s.fivef.day1Done = !!s.fivef.day1Done; s.fivef.week8Done = !!s.fivef.week8Done;
   if (typeof s.drops !== "number" || !Number.isFinite(s.drops)) s.drops = 0;
+  if (!isObj(s.practice)) s.practice = {};
   s.v = SCHEMA_VERSION;
   return s;
 }

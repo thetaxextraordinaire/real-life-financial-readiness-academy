@@ -516,3 +516,13 @@ iframe[src*="vercel"], [data-vercel-feedback]{bottom:88px !important}
 .hard-quiz .opt{overflow-wrap:anywhere;white-space:normal;font-size:15px}
 .hard-quiz .miss{margin:10px 0;padding:10px;border:1px solid #d7cdb4;border-radius:12px;background:#fff}
 .hard-quiz .miss b,.hard-quiz .miss p{font-size:15px}
+.book-stub{width:100%;max-width:100%;min-width:0;background:#fffdf6;color:#111;border:2px solid #B69A45;border-radius:12px;overflow:hidden;margin:8px 0}
+.book-stub header{display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:#fff;border-bottom:2px solid #B69A45}
+.book-stub header b,.book-stub header span,.book-stub h2,.book-stub .bs-row,.book-stub .bs-row span,.book-stub .bs-row small,.book-stub .bs-row b{font-size:15px;line-height:1.35}
+.book-stub h2{margin:0;padding:8px 12px 4px;font-weight:800}
+.book-stub .bs-row{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;border-top:1px solid #eadfbf}
+.book-stub .bs-row span{min-width:0;overflow-wrap:anywhere}
+.book-stub .bs-row small{display:block;font-weight:600}
+.book-stub .bs-row b{flex:0 0 auto;text-align:right}
+.book-stub .bs-row.total{font-weight:800;background:#fff6dc}
+.book-stub.big header b,.book-stub.big header span,.book-stub.big h2,.book-stub.big .bs-row,.book-stub.big .bs-row span,.book-stub.big .bs-row small,.book-stub.big .bs-row b{font-size:18px}
