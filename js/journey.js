@@ -163,8 +163,24 @@
         bind: (root) => root.querySelectorAll("[data-ord]").forEach((b) => b.onclick = () => { const j = +b.dataset.ord; const o = T().order || []; if (!o.includes(j)) o.push(j); T().order = o; T().checked = 0; render(); }) };
     };
 
+    function stableOrder(key, n) {
+      const storeKey = "rlra_ord_" + key;
+      let raw = null;
+      try { raw = localStorage.getItem(storeKey); } catch (e) { raw = null; }
+      let order = raw ? raw.split(",").map(Number) : null;
+      if (!order || order.length !== n || order.some((x) => !(x >= 0 && x < n))) {
+        order = Array.from({ length: n }, (_, i) => i);
+        let seed = 0;
+        for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
+        for (let i = n - 1; i > 0; i--) { seed = (seed * 1664525 + 1013904223) >>> 0; const j = seed % (i + 1); const t = order[i]; order[i] = order[j]; order[j] = t; }
+        try { localStorage.setItem(storeKey, order.join(",")); } catch (e) { /* private mode */ }
+      }
+      return order;
+    }
     function opts(list, picked) {
-      return '<div class="opts">' + list.map((o, i) => '<button type="button" class="opt" data-opt="' + i + '" aria-pressed="' + (picked === i) + '">' + esc(o) + "</button>").join("") + "</div>";
+      const key = list.join("|");
+      const order = stableOrder("opt:" + key, list.length);
+      return '<div class="opts">' + order.map((i) => '<button type="button" class="opt" data-opt="' + i + '" aria-pressed="' + (picked === i) + '">' + esc(list[i]) + "</button>").join("") + "</div>";
     }
     function matchReady(q, a) {
       if (!a || typeof a !== "object") return false;
@@ -174,8 +190,13 @@
       a = a || {};
       const used = {};
       Object.keys(a).forEach((k) => { used[a[k]] = k; });
-      const left = q.left.map((pair) => '<button type="button" class="opt" data-ml="' + pair[0] + '" aria-pressed="' + (T().ml === pair[0] || !!a[pair[0]]) + '">' + esc(pair[1]) + (a[pair[0]] ? " · matched" : "") + "</button>").join("");
-      const right = q.right.map((pair) => '<button type="button" class="opt" data-mr="' + pair[0] + '" aria-pressed="' + !!used[pair[0]] + '">' + esc(pair[1]) + "</button>").join("");
+      const leftOrder = stableOrder("ml:" + q.q, q.left.length);
+      let rightOrder = stableOrder("mr:" + q.q, q.right.length);
+      const ansMap = q.ans || (q.id && R.key && R.key[q.id]) || null;
+      const straight = leftOrder.every((li, i) => ansMap && q.right[rightOrder[i]] && ansMap[q.left[li][0]] === q.right[rightOrder[i]][0]);
+      if (straight && rightOrder.length > 1) rightOrder = rightOrder.slice(1).concat(rightOrder[0]);
+      const left = leftOrder.map((j) => { const pair = q.left[j]; return '<button type="button" class="opt" data-ml="' + pair[0] + '" aria-pressed="' + (T().ml === pair[0] || !!a[pair[0]]) + '">' + esc(pair[1]) + (a[pair[0]] ? " · matched" : "") + "</button>"; }).join("");
+      const right = rightOrder.map((j) => { const pair = q.right[j]; return '<button type="button" class="opt" data-mr="' + pair[0] + '" aria-pressed="' + !!used[pair[0]] + '">' + esc(pair[1]) + "</button>"; }).join("");
       return '<p class="note">Tap a word, then tap its meaning. Tap a matched word to undo.</p><div class="match"><div>' + left + '</div><div>' + right + "</div></div>";
     }
     function bindMatch(root, q, get, set) {
@@ -649,7 +670,7 @@
         bind: (root) => { const z = root.querySelector("[data-zoom]"); if (z) z.onclick = () => { t.zoom = !t.zoom; render(); }; } };
     }
     function fillHtml(it, a) {
-      if (it.type === "bank") return '<div class="opts">' + it.bank.map((w) => '<button type="button" class="opt" data-bank="' + esc(w) + '" aria-pressed="' + (a === w) + '">' + esc(w) + "</button>").join("") + "</div>";
+      if (it.type === "bank") { const order = stableOrder("bank:" + it.q, it.bank.length); return '<div class="opts">' + order.map((i) => { const w = it.bank[i]; return '<button type="button" class="opt" data-bank="' + esc(w) + '" aria-pressed="' + (a === w) + '">' + esc(w) + "</button>"; }).join("") + "</div>"; }
       return '<label class="f" for="filln">Your answer</label><input class="txt" id="filln" inputmode="decimal" value="' + esc(a || "") + '">';
     }
     function itemReady(it, a) {

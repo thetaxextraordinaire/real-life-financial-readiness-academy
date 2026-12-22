@@ -199,7 +199,21 @@ function renderUnsafe() {
   } else if (!sheetOpen && keepFocus) { const el = app.querySelector(keepFocus); if (el) try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
   MO.afterRender(app, changed, key);
 }
-function opts(list, picked, multi) { return '<div class="opts" role="group">' + list.map((o, i) => '<button class="opt" data-opt="' + i + '" aria-pressed="' + (multi ? (picked || []).includes(i) : picked === i) + '">' + o + "</button>").join("") + "</div>"; }
+function stableOrder(key, n) {
+  const storeKey = "rlra_ord_" + key;
+  let raw = null;
+  try { raw = localStorage.getItem(storeKey); } catch (e) { raw = null; }
+  let order = raw ? raw.split(",").map(Number) : null;
+  if (!order || order.length !== n || order.some((x) => !(x >= 0 && x < n))) {
+    order = Array.from({ length: n }, (_, i) => i);
+    let seed = 0;
+    for (let i = 0; i < key.length; i++) seed = (seed * 31 + key.charCodeAt(i)) >>> 0;
+    for (let i = n - 1; i > 0; i--) { seed = (seed * 1664525 + 1013904223) >>> 0; const j = seed % (i + 1); const t = order[i]; order[i] = order[j]; order[j] = t; }
+    try { localStorage.setItem(storeKey, order.join(",")); } catch (e) { /* private mode */ }
+  }
+  return order;
+}
+function opts(list, picked, multi) { const order = stableOrder("opt:" + list.join("|"), list.length); return '<div class="opts" role="group">' + order.map((i) => '<button class="opt" data-opt="' + i + '" aria-pressed="' + (multi ? (picked || []).includes(i) : picked === i) + '">' + list[i] + "</button>").join("") + "</div>"; }
 function chips(list, picked, attr) { return '<div class="chips">' + list.map((o) => '<button class="chip" data-' + (attr || "chip") + '="' + esc(o) + '" aria-pressed="' + picked.includes(o) + '">' + esc(o) + "</button>").join("") + "</div>"; }
 const onOpt = (root, f) => root.querySelectorAll("[data-opt]").forEach((b) => b.onclick = () => f(+b.dataset.opt));
 const toNum = SC.toNum, scoreOf = SC.scoreOf;

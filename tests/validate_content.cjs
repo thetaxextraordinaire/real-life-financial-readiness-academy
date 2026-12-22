@@ -66,7 +66,7 @@ function pairs(it){
 }
 function addQ(list, where, it){
   if(!it || !it.q) return;
-  list.push({ where, q: it.q, type: it.type||'', ans: it.ans, pairs: pairs(it), nums: nums(it.q), nans: typeof it.ans==='number'? it.ans : null });
+  list.push({ where, q: it.q, type: it.type||'', ans: it.ans, pairs: pairs(it), nums: nums(it.q), nans: (it.type==='num'||it.type==='fill') && typeof it.ans==='number'? it.ans : null });
 }
 const bank=[];
 (R.questions||[]).forEach(q=>addQ(bank,'assessment '+q.id, Object.assign({}, q, { ans: R.key[q.id] })));
@@ -102,8 +102,67 @@ for(let i=0;i<weekly.length;i++){
     if(b.nans!=null && a.nans===b.nans && a.nums && a.nums===b.nums && a.nums.split(',').length>=2) bad('weekly numbers copy assessment: '+b.where);
   });
 }
+function weekOf(where){ const m=/^W(\d+)/.exec(where); return m? m[1] : (where.indexOf('assessment')===0? 'assess' : where.indexOf('bonus')===0? 'bonus' : 'other'); }
+function skillOf(it, where){
+  if(it.skill) return it.skill;
+  const q=norm(it.q);
+  if(/what is |what does |which one is /.test(q)) return 'def:'+q.replace(/\d+/g,'#');
+  if(it.type==='match') return 'match:'+pairs(it);
+  return 'q:'+q.replace(/\d+(?:\.\d+)?/g,'#');
+}
+function templateOf(q){ return norm(q).replace(/\d+(?:\.\d+)?/g,'#'); }
+const tagged=[];
+function tagItem(where, it){
+  if(!it || !it.q) return;
+  tagged.push({ where, week: weekOf(where), skill: skillOf(it, where), template: templateOf(it.q), type: it.type||'', q: it.q, pairs: pairs(it) });
+}
+(R.questions||[]).forEach(q=>tagItem('assessment '+q.id, q));
+Object.keys(R.lessons||{}).forEach(n=>{
+  (R.lessons[n].cards||[]).forEach((c,i)=>{
+    if(c.q) tagItem('W'+n+' '+c.k, c);
+    (c.items||[]).forEach(it=>tagItem('W'+n+' '+c.k, it));
+  });
+});
+Object.keys(R.practice||{}).forEach(n=>{
+  ['practice','check'].forEach(half=>(R.practice[n][half]||[]).forEach(it=>tagItem('W'+n+' '+half, it)));
+});
+const byWeek={};
+tagged.filter(x=>x.week!=='assess' && x.week!=='bonus' && x.week!=='other').forEach(x=>{
+  const key=x.week+'|'+x.skill;
+  byWeek[key]=byWeek[key]||[];
+  byWeek[key].push(x);
+});
+Object.keys(byWeek).forEach(key=>{
+  const rows=byWeek[key];
+  const def=key.indexOf('|def:')>=0 || key.indexOf('|match:')>=0;
+  const limit=def?1:2;
+  if(rows.length>limit) bad('skill over limit ('+rows.length+'>'+limit+'): '+key+' :: '+rows.map(r=>r.where).join(', '));
+});
+const templates={};
+tagged.filter(x=>x.week!=='assess').forEach(x=>{
+  const key=x.week+'|'+x.template;
+  templates[key]=templates[key]||[];
+  templates[key].push(x);
+});
+Object.keys(templates).forEach(key=>{
+  if(templates[key].length>1) bad('question template repeats: '+key+' :: '+templates[key].map(r=>r.where).join(', '));
+});
+const pairSeen={};
+tagged.filter(x=>x.week!=='assess' && x.pairs).forEach(x=>{
+  x.pairs.split('|').forEach(pair=>{
+    const key=x.week+'|'+pair;
+    if(pairSeen[key]) bad('match pair repeats in week '+x.week+': '+pair+' :: '+pairSeen[key]+' / '+x.where);
+    else pairSeen[key]=x.where;
+  });
+});
+const listPath=process.env.QLIST;
+if(listPath){
+  const lines=['# v5.9.37 question list',''];
+  tagged.forEach(x=>lines.push('- ['+x.week+'] ['+x.skill+'] '+x.where+': '+x.q));
+  fs.writeFileSync(listPath, lines.join('\n')+'\n');
+}
 const prePostSame=(R.questions||[]).length;
 console.log('pre and post share', prePostSame, 'assessment questions on purpose');
-console.log('question bank', bank.length);
+console.log('question bank', bank.length, 'tagged', tagged.length);
 console.log('ISSUES',issues.length); issues.forEach(i=>console.log(' -',i));
 if(issues.length) process.exitCode=1;
