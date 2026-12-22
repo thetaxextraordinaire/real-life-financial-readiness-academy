@@ -951,7 +951,7 @@ SCREENS.stop = (r) => {
   const w = R.weeks[(r.n || 1) - 1], open = weekOpen(w.n), done = weekComplete(w.n), lessonDone = wk(w.n).done;
   return { title: w.title, env: w.env, kicker: "Week " + w.n, html: "<h1>" + esc((R.lessons[w.n] && R.lessons[w.n].title) || w.title) + "</h1><p><b>" + esc(w.short || w.topic) + "</b></p><p>Kickoff, lesson, simulation, calculator, then Practice & Knowledge Check.</p><p class=\"note\">" + esc(practiceNote(w.n)) + "</p>",
     main: { label: !open ? "Locked" : done ? "Replay this week" : lessonDone ? "Start Practice & Knowledge Check" : "Start this week", disabled: !open, fn: () => { if (lessonDone && !done) go({ v: "practice", n: w.n }); else go({ v: "lesson", n: w.n, i: done ? 0 : (wk(w.n).i || 0), started: done || wk(w.n).i ? 1 : 0 }); } },
-    links: open ? [{ label: "Watch / Replay Week " + w.n + " Kickoff", fn: () => go({ v: "lesson", n: w.n, kick: 1 }) }] : [],
+    links: open ? [{ label: "Watch / Replay Week " + w.n + " Kickoff", fn: () => go({ v: "lesson", n: w.n, kick: 1 }) }].concat(lessonDone && R.lessons[w.n] ? [{ label: "Retry the Weekly Check", fn: () => { const i = R.lessons[w.n].cards.findIndex((card) => card.k === "check"); go({ v: "lesson", n: w.n, i: i < 0 ? 0 : i, started: 1, retry: 1 }); } }] : []) : [],
     bind: bindGo };
 };
 SCREENS.tool = (r) => {
@@ -1654,11 +1654,18 @@ const weekly = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) =>
 function certGaps() {
   const out = [];
   R.weeks.forEach((w) => {
-    if (!(S.weeks[w.n] && S.weeks[w.n].done)) { out.push({ label: "Finish " + w.ep + ": " + w.title, best: "Not finished", r: weekOpen(w.n) ? { v: "wk", n: w.n, i: wk(w.n).i || 0 } : null }); return; }
+    if (!(S.weeks[w.n] && S.weeks[w.n].done)) { out.push({ label: "Finish " + w.ep + ": " + w.title, best: "Not finished", r: weekOpen(w.n) ? { v: "lesson", n: w.n, i: wk(w.n).i || 0, started: 1 } : null }); return; }
+    const lesson = S.kcheck["lesson" + w.n];
+    if (lesson && typeof lesson.pct === "number") {
+      if (!lesson.met) {
+        const i = R.lessons[w.n] ? R.lessons[w.n].cards.findIndex((card) => card.k === "check") : 0;
+        out.push({ label: "Week " + w.n + " Weekly Check needs 80%", best: lesson.pct + "%", r: { v: "lesson", n: w.n, i: i < 0 ? 0 : i, started: 1, retry: 1 } });
+      }
+      return;
+    }
+    if (lesson && lesson.met) return;
     buildWeek(w.n).forEach((sc, i) => {
       const key = "w" + w.n + "s" + i;
-      const lesson = S.kcheck["lesson" + w.n];
-      if (lesson && lesson.met) return;
       if (sc.t === "quiz") { const q = S.kcheck[key]; if (!q || !q.met) out.push({ label: "Week " + w.n + " Knowledge Check", best: q ? q.pct + "%" : "Not taken", r: { v: "wk", n: w.n, i } }); }
       if (sc.t === "challenge" || sc.t === "mastery") { const m = S.mast[key]; if (!m || !m.pass) out.push({ label: "Week " + w.n + (sc.t === "mastery" ? " Mastery" : " Captain's Challenge"), best: m && m.total ? (m.pts != null ? m.pts + " of 100" : m.pct + "%") : "Not taken", r: { v: "wk", n: w.n, i } }); }
     });
@@ -1683,7 +1690,7 @@ SCREENS.fin = (r) => {
   if (i === 5) return { title, env: "gold", envOpts: { gold: true, boat: true }, kicker: "Graduation · The completed river map", html: "<h1>Your river map is complete</h1>" + '<div class="map">' + ["Pre-Game · Every River Has a Beginning"].concat(R.weeks.map((w) => w.ep + " · " + w.title)).concat(["Graduation · Ownership and Legacy — The End Is Only the Beginning"]).map((t, j) => '<div class="stop done"><span class="dot">✓</span><span><b>' + esc(t) + "</b></span></div>").join("") + "</div>" + quoteHtml("map") + '<p class="instr">Every stop is lit in gold.</p>', main: { label: "Roll the credits", fn: nx } };
   if (i === 6) return { title, env: "night", letterbox: true, dark: true, kicker: "Credits", html: '<div class="credits"><div class="roll"><h1>Real Life Readiness Academy</h1><p>Starring<br><b>' + esc(S.name || "You") + "</b> as the Captain</p><p>LEXI · AI Wingman</p><p>Design · the owl</p><p>Legacy · the key</p><p>Written by the co-authors of <i>Building Wealth and Legacy With AI</i><br><b>Adriane Mayes</b> and <b>Enyka Gaines</b></p><p>Filmed on location: the River</p><p>" + esc(R.quotes.leak.text) + "</p><p><b>" + esc(R.motto) + "</b></p></div></div>", main: { label: "See my certificate", gold: true, fn: nx } };
   if (i === 7) { const miss = certGaps(), earned = !miss.length, tester = !earned && S.unlockAll;
-    if (!earned && !tester) return { title, env: "river", kicker: "Certificate", html: pic("lexi", "sm") + "<h1>Your certificate is almost yours</h1>" + say("LEXI", "\"You finished the river, and that counts. To earn the certificate, every Knowledge Check and Captain's Challenge needs " + C.masteryTarget + "% or better. Here's what to retake. Take as many tries as you need.\"") + '<table class="t"><tr><th>Retake</th><th>Best so far</th></tr>' + miss.map((m) => "<tr><td>" + esc(m.label) + "</td><td>" + esc(m.best) + "</td></tr>").join("") + '</table><p class="instr">Tap a retake below, or keep going to graduation.</p>',
+    if (!earned && !tester) return { title, env: "river", kicker: "Certificate", html: pic("lexi", "sm") + "<h1>Your certificate is almost yours</h1>" + say("LEXI", "\"You finished the river, and that counts. To earn the certificate, every Weekly Check needs " + C.masteryTarget + "% or better. You can keep going and come back to raise a score.\"") + '<table class="t"><tr><th>Retake</th><th>Best so far</th></tr>' + miss.map((m) => "<tr><td>" + esc(m.label) + "</td><td>" + esc(m.best) + "</td></tr>").join("") + '</table><p class="instr">Tap a retake below, or keep going to graduation.</p>',
       main: { label: "Keep going to graduation", fn: nx }, links: miss.filter((m) => m.r).slice(0, 8).map((m) => ({ label: "Retake: " + m.label, fn: () => go(m.r) })) };
     return { title, env: "river", kicker: "Certificate", html: '<div class="cert">' + (tester ? '<p><span class="stamp-tester">Tester preview · not earned</span></p>' : "") + '<p style="font-size:1.35rem;font-weight:900;letter-spacing:.04em;margin:0">BUILDING WEALTH AND LEGACY WITH AI</p><div class="goldline"></div><h1 style="margin-top:6px">Certificate of Completion</h1><p style="font-size:1.4rem;font-weight:800">' + esc(S.name || "First name") + "</p><p>" + esc(S.name || "First name") + " completed the Building Wealth and Legacy With AI Real Life Readiness Academy.</p><p><b>Signed: Adriane Mayes and Enyka Gaines, Co-Authors.</b></p><p><i>I Can. I Will. I Am Victorious.</i></p><p class=\"note\">" + today() + " · Tryout preview</p><p class=\"note\">This certificate recognizes completed learning activities. It is not an accredited credential and does not award academic credit. Schools decide credit under their own rules.</p></div><p class=\"instr\">Print it or keep going.</p>", main: { label: "Celebrate", gold: true, fn: nx }, links: [{ label: "Print my certificate", fn: () => window.print() }] }; }
   if (i === 8) { const g = (side) => S[side].chips.join(" · ") + (S[side].text ? (S[side].chips.length ? " · " : "") + "“" + S[side].text + "”" : "");

@@ -9,7 +9,7 @@
   R.practice = {
     1: {
       practice: [
-        one("compare-deposit", "Check A deposits $155. Check B deposits $210. Which check puts more in the bank?", ["Check B", "Check A", "They deposit the same"], 0, "Compare the deposit amounts. $210 is more than $155."),
+        fill("hours-total", "Design worked 4 hours Monday, 6 Wednesday and 5 Friday. How many hours should the stub show?", 15, "4 + 6 + 5 = 15 hours."),
         fill("rate-gap", "The stub rate is $12. The agreed rate is $14. How many dollars is the rate short?", 2, "$14 − $12 = $2."),
         match("paycheck-lines", "Match each starter paycheck line.", [["head", "Header"], ["amt", "Amount"], ["acct", "Account number"]], [["who", "Names who is paying"], ["dep", "The net pay in numbers"], ["acctn", "Names the account"]], { head: "who", amt: "dep", acct: "acctn" }, "The header names the payer. The amount is the net pay. The account number names the account."),
         one("budget-split", "A 50/30/20 plan uses $900 take-home. What are needs?", ["$270", "$180", "$450", "$900"], 2, "50% of $900 is $450."),
@@ -17,10 +17,10 @@
       ],
       check: [
         one("pay-schedule", "Legacy's Grand River stub covers two weeks. What is that pay schedule called?", ["Weekly", "Biweekly", "Yearly"], 1, "Biweekly pay covers two weeks."),
+        one("pay-count", "In 4 weeks, how many checks does weekly pay bring, and how many does biweekly pay bring?", ["4 weekly checks and 2 biweekly checks", "2 weekly checks and 4 biweekly checks", "4 weekly checks and 4 biweekly checks"], 0, "Weekly pay brings 4 checks in 4 weeks. Biweekly pay brings 2."),
         fill("overtime-hours", "Overtime pay is $144 and the overtime rate is $24. How many overtime hours is that?", 6, "$144 ÷ $24 = 6 hours."),
         match("paper-jobs", "Match each paper part to its job.", [["stub", "Pay stub"], ["check", "Paycheck"], ["memo", "Memo"]], [["pay", "The payment itself"], ["math", "The paper that explains the math"], ["note", "A short note on the check"]], { stub: "math", check: "pay", memo: "note" }, "The stub explains the math. The check is the payment. The memo is a short note."),
-        one("bonus-gross", "Regular pay is $660 and the bonus is $41, with no overtime. What is gross pay?", ["$701", "$660", "$41", "$800"], 0, "$660 + $41 = $701."),
-        bank("memo-word", "A memo is a short ____ on the check.", ["note", "bank", "tax"], "note", "The memo is a short note.")
+        bank("pay-period", "The days a stub covers are called the pay ____.", ["period", "bank", "tax"], "period", "The pay period is the days the stub covers.")
       ]
     },
     2: {
@@ -28,7 +28,7 @@
         one("gross-hours", "A job pays $16 an hour for 25 hours. What is gross pay?", ["$400", "$16", "$25", "$41"], 0, "16 × 25 = $400."),
         fill("ss-tax", "Social Security is 6.2%. On $500 gross, what is the Social Security tax?", 31, "6.2% of $500 is $31.00."),
         match("form-timing", "Match each federal paper to when you use it.", [["w4", "Form W-4"], ["w2", "Form W-2"], ["f1040", "Form 1040"]], [["start", "When you start a job"], ["year", "After the year, from the employer"], ["file", "The federal return"]], { w4: "start", w2: "year", f1040: "file" }, "The W-4 starts withholding. The W-2 reports the year. Form 1040 is the federal return."),
-        one("medicare-rate", "Medicare tax on the practice W-2 is $271.44 on $18,720. What rate is that?", ["6.2%", "1.45%", "10%"], 1, "Medicare tax is 1.45%. Social Security is 6.2%."),
+        one("two-w2", "Design worked for two employers this year. How many W-2 forms should he expect?", ["Two, one from each", "One for both jobs", "None, because tax was held"], 0, "Each employer sends its own W-2."),
         fill("find-withholding", "Gross pay is $260. Take-home is $221. How much was held back?", 39, "$260 − $221 = $39.")
       ],
       check: [
@@ -41,18 +41,18 @@
     },
     3: {
       practice: [
-        one("soft-look", "A soft inquiry is which kind of look?", ["A look that does not affect the score", "A new loan", "A late mark"], 0, "A soft inquiry is only a look."),
-        fill("unused-limit", "A card limit is $400 and the balance is $100. How many dollars of the limit are still unused?", 300, "$400 − $100 = $300."),
+        one("own-look", "You look at your own credit report. Which kind of inquiry is that?", ["Soft", "Hard", "A late mark"], 0, "Looking at your own report is a soft inquiry."),
+        fill("inquiry-count", "Jordan has 2 hard inquiries in March and 3 in May. How many is that?", 5, "2 + 3 = 5 hard inquiries."),
         match("report-parts", "Match each report part to what it shows.", [["info", "Personal info"], ["acct", "Accounts"], ["late", "Late mark"]], [["who", "Name and a hidden ID"], ["cards", "Cards, limits, and balances"], ["hurt", "A month that was not on time"]], { info: "who", acct: "cards", late: "hurt" }, "Each part of the report has one job."),
-        one("collection-meaning", "A collection on a report is…", ["An unpaid account sent away", "A paid-on-time mark", "The bank's logo"], 0, "A collection is an unpaid account sent away."),
-        fill("pay-down", "A $500 limit is at 40% use. The balance is $200. How many dollars must be paid to reach a $150 balance?", 50, "$200 − $150 = $50.")
+        one("longer-history", "One account opened in 2019 and one in 2025. Which shows the longer history?", ["The 2019 account", "The 2025 account", "They opened in the same year"], 0, "The 2019 account has been open longer."),
+        one("helps-report", "Which habit can help a credit report?", ["Paying on time", "Using most of the limit", "Missing a due date"], 0, "On-time pay can help the report.")
       ],
       check: [
-        one("helps-hurts", "Which item usually hurts a credit report?", ["A payment that is 30 days late", "A payment that is on time", "A hidden ID"], 0, "A late payment can hurt the report."),
-        fill("work-back-limit", "A balance of $60 is 20% of the limit. What is the limit?", 300, "$60 ÷ 0.20 = $300."),
+        one("helps-hurts", "Which item usually helps a credit report?", ["A payment that is on time", "A payment that is 30 days late", "A hidden ID"], 0, "A payment that is on time can help the report."),
+        fill("late-count", "A report shows 12 payments. 9 were on time. How many were late?", 3, "12 − 9 = 3 late payments."),
         match("score-habits", "Match each habit to its usual effect.", [["ontime", "On-time pay"], ["highuse", "High card use"], ["manyapps", "Many new applications"]], [["help", "Can help the report"], ["hurt", "Can pull a score down"], ["inq", "Can add hard inquiries"]], { ontime: "help", highuse: "hurt", manyapps: "inq" }, "On-time pay can help. High use and many applications can hurt."),
         one("limit-meaning", "On a card, the limit is what?", ["The most the card lets you use", "The bank name", "A late fee"], 0, "The limit is the most the card lets you use."),
-        bank("hard-inquiry", "A hard inquiry happens when you ____ for credit.", ["apply", "wait", "save"], "apply", "Applying creates a hard inquiry.")
+        bank("report-word", "A month that was not paid on time can show as a late ____.", ["mark", "logo", "raise"], "mark", "A late mark shows a month that was not on time.")
       ]
     },
     4: {
@@ -60,62 +60,62 @@
         one("missing-share", "Three shares are 25%, 25%, and 30%. What percent is still missing?", ["20%", "30%", "80%", "0%"], 0, "100 − 25 − 25 − 30 = 20%."),
         fill("share-dollars", "A pretend asset is $40,000. One share is 25%. How many dollars is that share?", 10000, "25% of $40,000 is $10,000."),
         match("estate-papers", "Match each estate paper to its job.", [["will", "Will"], ["poa", "Power of attorney"], ["benform", "Beneficiary form"]], [["after", "A written plan for after death"], ["alive", "A helper who can act while the person is alive"], ["named", "Names who receives an account"]], { will: "after", poa: "alive", benform: "named" }, "A will is for after death. A power of attorney can work while the person is alive. A beneficiary form names who receives an account."),
-        one("poa-not-will", "A helper can act while the person is alive. Which paper is that?", ["Power of attorney", "A pay stub", "A credit card"], 0, "A power of attorney can work while the person is alive."),
-        fill("fund-total", "A fund needs $80 each month for 6 months. What total is that?", 480, "$80 × 6 = $480.")
+        one("poa-ends", "A power of attorney ends at death. What does that mean for the helper?", ["The helper can no longer act under that paper", "The helper becomes the executor", "The paper turns into a pay stub"], 0, "A power of attorney can work while the person is alive. It ends at death."),
+        one("known-folder", "A family keeps the will in a labeled folder. What does that help them do?", ["Find the papers when they are needed", "Raise a credit score", "Change the hourly rate"], 0, "A plan that nobody can find cannot be used.")
       ],
       check: [
         one("contingent", "The primary beneficiary cannot receive an account. Who is next?", ["The contingent beneficiary", "The store clerk", "The bus driver"], 0, "The contingent name is the backup."),
-        fill("share-back", "A 20% share is $3,000. What is the whole amount?", 15000, "$3,000 ÷ 0.20 = $15,000."),
-        match("estate-roles", "Match each role to the person.", [["exec", "Executor"], ["heir", "Person who receives"], ["helper", "Trusted adult"]], [["carry", "Carries out the will"], ["gets", "Receives what is named"], ["ask", "Helps a young person ask questions"]], { exec: "carry", heir: "gets", helper: "ask" }, "Each role has one job."),
-        one("trust-job", "Which paper can hold things for someone?", ["A trust", "A bus pass", "A movie ticket"], 0, "A trust can hold things for the person named."),
+        one("contacts-job", "Why keep emergency contacts with the family papers?", ["So someone knows who to call", "So the hourly rate goes up", "So a card limit disappears"], 0, "Emergency contacts say who to call if something happens."),
+        match("estate-roles", "Match each paper place to its job.", [["folder", "Labeled folder"], ["contacts", "Emergency contacts"], ["helper", "Trusted adult"]], [["find", "Where the family can find the papers"], ["call", "Who to call if something happens"], ["ask", "Helps a young person ask questions"]], { folder: "find", contacts: "call", helper: "ask" }, "The folder holds the papers. Contacts are who to call. A trusted adult helps with questions."),
+        one("update-form", "A person marries, but the old form still names someone else. What is the careful move?", ["Update the beneficiary form", "Leave the old name", "Hide the form"], 0, "The form should name the person who should receive the account now."),
         bank("ask-adult", "A young person should ask a trusted ____ before signing a real form.", ["adult", "store", "bus"], "adult", "A real form needs a qualified adult.")
       ]
     },
     5: {
       practice: [
-        one("copay-meaning", "A declarations page lists a $25 copay. What is a copay?", ["A set amount for a covered visit", "The whole repair bill", "A credit score"], 0, "A copay is a set amount for a covered visit."),
-        fill("months-from-year", "A yearly premium is $132. The plan is paid monthly. What is one month?", 11, "$132 ÷ 12 = $11."),
+        one("read-first", "Which document do you read first to see what a plan covers?", ["The declarations page", "A bus pass", "A credit score"], 0, "The declarations page lists what the plan covers."),
+        fill("three-copays", "A covered visit has a $25 copay. What is the total for three visits?", 75, "3 × $25 = $75."),
         match("insurance-words", "Match each insurance word to its meaning.", [["ded", "Deductible"], ["copay", "Copay"], ["limit", "Coverage limit"]], [["first", "Paid before the plan pays"], ["visit", "A set amount for a covered visit"], ["most", "The most the plan agrees to pay"]], { ded: "first", copay: "visit", limit: "most" }, "Deductible, copay, and limit are three different jobs."),
-        one("exclusion", "The declarations page lists an exclusion. What is an exclusion?", ["A loss the plan does not cover", "A gift from the company", "The monthly premium"], 0, "An exclusion is a loss the plan does not cover."),
-        fill("repair-compare", "Plan D costs $120 for the year and has a $75 deductible. What is the year cost with one covered repair if the plan pays the rest?", 195, "$120 + $75 = $195.")
+        one("stolen-laptop", "A laptop is stolen from a rented room. Which plan is meant for belongings in that room?", ["Renters insurance", "Auto insurance", "A credit card"], 0, "Renters insurance can protect belongings in a rented home. Auto insurance is for a covered car loss."),
+        fill("repair-left", "A covered repair is $90. The plan pays $60. How many dollars are left for the person?", 30, "$90 − $60 = $30.")
       ],
       check: [
         one("life-target", "Income to replace is $30,000 for 8 years. Debts are $4,000 and savings are $2,000. What is the target?", ["$242,000", "$30,000", "$4,000", "$2,000"], 0, "$30,000 × 8 = $240,000, plus $4,000, minus $2,000, is $242,000."),
         fill("deductible-back", "Design paid $40 first on a covered repair, and the plan paid the rest. What was the deductible?", 40, "The amount paid first is the deductible."),
         match("plan-types", "Match each plan to what it protects.", [["auto", "Auto insurance"], ["rent", "Renters insurance"], ["life", "Life insurance"]], [["car", "A covered car loss"], ["things", "Belongings in a rented home"], ["named", "Money for a named person"]], { auto: "car", rent: "things", life: "named" }, "Different plans protect different things."),
-        one("exclusion-claim", "A loss is listed as an exclusion. What should you expect?", ["The plan does not cover that loss", "The plan always pays it", "The premium becomes zero"], 0, "An exclusion is a loss the plan does not cover."),
-        bank("life-beneficiary", "On a life plan, the person named to receive the benefit is the ____.", ["beneficiary", "premium", "copay"], "beneficiary", "The beneficiary is the person named to receive the benefit.")
+        one("exclusion", "The declarations page lists an exclusion. What is an exclusion?", ["A loss the plan does not cover", "A gift from the company", "The monthly premium"], 0, "An exclusion is a loss the plan does not cover."),
+        bank("wall-word", "Insurance is a ____ for money emergencies.", ["wall", "stub", "score"], "wall", "Insurance is a wall for money emergencies.")
       ]
     },
     6: {
       practice: [
-        one("prompt-table", "The job is named and the dollars are pretend. What can you ask the helper to show?", ["A table of the pretend costs", "A real password", "A guess with no numbers"], 0, "After the job and pretend numbers, you can ask for a table."),
+        one("clear-prompt", "What does a clear prompt include?", ["The job, pretend numbers, and the shape of the answer", "A real password", "A guess with no job named"], 0, "A clear prompt names the job, uses pretend numbers, and says how to show the answer."),
         fill("time-saved", "A helper saves 12 minutes on each of 6 tasks. How many minutes are saved?", 72, "6 × 12 = 72 minutes."),
-        match("prompt-fixes", "Match each prompt problem to the fix.", [["weak", "Do my money"], ["leak", "A real card number"], ["wrong", "7 × $6 = $40"]], [["name", "Name the job and pretend dollars"], ["out", "Take the number out"], ["math", "Recalculate. The total is $42"]], { weak: "name", leak: "out", wrong: "math" }, "Name the job, keep private numbers out, and check the math."),
-        one("ai-wrong-step", "AI wrote 7 × $6 = $40. Which step did it skip?", ["Checking the multiplication", "Adding a password", "Deleting the budget"], 0, "The multiplication was not checked. 7 × $6 = $42."),
-        fill("hours-saved", "72 minutes were saved. How many hours is that?", 1.2, "72 ÷ 60 = 1.2 hours.")
+        match("draft-fixes", "Match each draft problem to the fix.", [["weak", "Do my money"], ["gap", "The bus fare is left out"], ["draft", "A first draft with no example"]], [["name", "Name the job and pretend dollars"], ["add", "Put the bus fare in"], ["ask", "Ask for one example"]], { weak: "name", gap: "add", draft: "ask" }, "Name the job, put the bus fare in, and ask for one example."),
+        one("follow-up", "A draft budget has no example. What can a follow-up ask for?", ["One pretend example of a weekly cost", "A real password", "A guess with no numbers"], 0, "A follow-up can ask for the missing example."),
+        fill("missing-detail", "A snack plan lists food at $20. The missing bus fare is $8. What is the new total?", 28, "$20 + $8 = $28.")
       ],
       check: [
-        one("password-leak", "A prompt includes a bank password. What comes out before you send it?", ["The password", "The word budget", "The request for a table"], 0, "A password does not belong in a prompt."),
-        fill("wrong-total-gap", "AI says 4 × $8 = $30. The correct total is $32. How many dollars is the AI answer off?", 2, "$32 − $30 = $2."),
-        match("ai-roles", "Match each safe habit to its meaning.", [["draft", "Draft"], ["verify", "Verify"], ["decide", "Decide"]], [["make", "Let AI write a first version"], ["look", "See if the answer is true"], ["you", "You make the choice"]], { draft: "make", verify: "look", decide: "you" }, "AI can draft. You verify, and you decide."),
-        one("source-check", "AI gives a money fact with no source. What should you do?", ["Find where the fact came from", "Use it with no check", "Paste a real account number"], 0, "Check the source before you use the fact."),
-        bank("private-out", "A real account number should stay ____ of an AI chat.", ["out", "inside", "public"], "out", "Private numbers stay out of the chat.")
+        one("trusted-adult", "When should you ask a trusted adult about an AI money draft?", ["Before a real account, a signature, or a money choice", "Only after you paste a password", "Never, because AI decides"], 0, "A real account, a signature, or a money choice needs a trusted adult."),
+        fill("hours-saved", "72 minutes were saved. How many hours is that?", 1.2, "72 ÷ 60 = 1.2 hours."),
+        match("ai-roles", "Match each helper step to its meaning.", [["draft", "First version"], ["adult", "Trusted adult"], ["decide", "Choice"]], [["make", "Let AI write a first version"], ["ask", "Ask before a real signature"], ["you", "You make the choice"]], { draft: "make", adult: "ask", decide: "you" }, "AI can draft. A trusted adult helps before a real signature. You decide."),
+        one("source-check", "AI gives a money fact with no source. What should you do?", ["Find the original source", "Use it with no check", "Treat the guess as a fact"], 0, "Find where the fact came from before you use it."),
+        bank("fact-guess", "A money sentence with no source stays a ____ until you check it.", ["guess", "fact", "receipt"], "guess", "Without a source, treat the sentence as a guess.")
       ]
     },
     7: {
       practice: [
-        one("revenue-units", "A shop sells 12 items at $15. What is revenue?", ["$180", "$15", "$12", "$27"], 0, "12 × $15 = $180."),
-        fill("find-cost", "Revenue is $90 and profit is $35. What were the costs?", 55, "$90 − $35 = $55."),
-        match("loan-words", "Match each loan word to its meaning.", [["apr", "APR"], ["total", "Total paid"], ["min", "Minimum payment"]], [["year", "The yearly rate"], ["all", "Monthly bill times the months"], ["trap", "Paying only this can stretch the debt"]], { apr: "year", total: "all", min: "trap" }, "APR, total paid, and the minimum payment are different ideas."),
-        one("loan-length", "A smaller monthly bill can still cost more. Why?", ["The loan can last more months", "The monthly bill is the total", "Interest is always zero"], 0, "Total cost is the monthly bill times the number of months."),
+        one("cost-or-revenue", "On the shop list, which item is a cost and which is revenue?", ["Paper is a cost. Print sales are revenue.", "Print sales are a cost. Paper is revenue.", "Both are the credit score."], 0, "A cost is money that goes out. Revenue is money that comes in."),
+        fill("still-owed", "A loan is 8 payments of $25. Five payments are made. How much is still owed?", 75, "3 payments are left. 3 × $25 = $75."),
+        match("cost-timing", "Match each shop cost to when it happens.", [["printer", "Used printer"], ["paper", "Paper"], ["rent", "Shop rent"]], [["once", "Paid once"], ["month", "Paid each month"], ["year", "Paid once a year"]], { printer: "once", paper: "month", rent: "year" }, "Some costs happen once. Some repeat."),
+        one("price-rise", "The shop raises the print price and costs stay the same. What happens to profit?", ["Profit can go up", "Profit must go down", "The printer disappears"], 0, "A higher price can leave more profit when costs stay the same."),
         fill("price-back", "Revenue is $96 from 12 sales. What was the price of one sale?", 8, "$96 ÷ 12 = $8.")
       ],
       check: [
-        one("profit-compare", "Shop A profit is $80. Shop B profit is $45. Which shop kept more?", ["Shop A", "Shop B", "They kept the same"], 0, "$80 is more than $45."),
+        one("stock-count", "A shop has 10 prints and sells 4. How many prints are left?", ["6", "4", "10"], 0, "10 − 4 = 6 prints left."),
         fill("break-even-gap", "Costs are $48. Seven cards at $6 bring in $42. How many more dollars are needed to cover the costs?", 6, "$48 − $42 = $6."),
-        match("shop-words", "Match each shop word to its meaning.", [["sale", "One sale"], ["stock", "Items on hand"], ["left", "Profit"]], [["price", "Money from that sale"], ["count", "What the shop can sell"], ["remain", "What remains after costs"]], { sale: "price", stock: "count", left: "remain" }, "A sale brings money in. Stock is what can be sold. Profit remains after costs."),
-        one("apr-use", "What does APR help you compare?", ["The yearly price of borrowing", "The color of the form", "The shop logo"], 0, "APR is the yearly rate."),
+        match("shop-words", "Match each shop word to its meaning.", [["sale", "One sale"], ["stock", "Items on hand"], ["left", "Amount left"]], [["price", "Money from that sale"], ["count", "What the shop can sell"], ["remain", "What is still on the shelf"]], { sale: "price", stock: "count", left: "remain" }, "A sale brings money in. Stock is what can be sold. The amount left is still on the shelf."),
+        one("units-sold", "A shop sells 5 prints on Monday and 3 on Tuesday. How many prints is that?", ["8", "5", "3"], 0, "5 + 3 = 8 prints."),
         bank("pretend-only", "This shop practice uses ____ numbers only.", ["pretend", "real", "secret"], "pretend", "The Academy uses pretend numbers.")
       ]
     },
@@ -129,9 +129,9 @@
       ],
       check: [
         one("bill-and-card", "A bill is due, and the card is nearly maxed. What is the careful next step?", ["Pay the bill and lower the card balance", "Use the rest of the limit", "Ignore the due date"], 0, "Pay the bill and lower the balance."),
-        fill("save-for-months", "A goal needs $300 more. You can save $60 a month. How many months is that?", 5, "$300 ÷ $60 = 5 months."),
-        match("week-checks", "Match each first-paycheck check to the careful move.", [["stub", "Read the stub"], ["card", "Check card use"], ["helper", "Check the helper"]], [["tax", "See what was held back"], ["use", "See the percent of the limit"], ["math", "See if the answer matches"]], { stub: "tax", card: "use", helper: "math" }, "Read the stub, check the card, and check the helper."),
-        one("renters", "Renters insurance is meant to protect what?", ["Belongings in a rented home", "Only the monthly rent", "A credit score"], 0, "Renters insurance can protect belongings in a rented home."),
+        one("steps-order", "Which order fits a first paycheck?", ["Read the stub, split take-home, then save", "Save first, then ignore the stub", "Spend the card limit, then read the stub"], 0, "Read the stub, split take-home, then save."),
+        match("first-steps", "Match each first-paycheck step to its place.", [["read", "Read the stub"], ["plan", "Split take-home"], ["save", "Save a set amount"]], [["first", "First"], ["second", "Second"], ["third", "Third"]], { read: "first", plan: "second", save: "third" }, "Read the stub, split take-home, then save a set amount."),
+        one("stub-line", "Which line on this week's stub shows the deposit?", ["Take-home pay", "Gross pay", "Year-to-date from last year"], 0, "The deposit is this week's take-home pay."),
         bank("growth-compare", "Day 1 You and Week 8 You compares you with ____.", ["yourself", "a stranger", "a score promise"], "yourself", "The comparison is you against your own start.")
       ]
     }

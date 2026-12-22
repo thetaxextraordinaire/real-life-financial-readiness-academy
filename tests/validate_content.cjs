@@ -103,43 +103,108 @@ for(let i=0;i<weekly.length;i++){
   });
 }
 function weekOf(where){ const m=/^W(\d+)/.exec(where); return m? m[1] : (where.indexOf('assessment')===0? 'assess' : where.indexOf('bonus')===0? 'bonus' : 'other'); }
-function skillOf(it, where){
-  if(it.skill) return it.skill;
-  const q=norm(it.q);
-  if(/what is |what does |which one is /.test(q)) return 'def:'+q.replace(/\d+/g,'#');
-  if(it.type==='match') return 'match:'+pairs(it);
-  return 'q:'+q.replace(/\d+(?:\.\d+)?/g,'#');
+function blobOf(it){
+  const bits=[it.q, it.title, it.prompt];
+  (it.left||[]).forEach(o=>bits.push(o[1]));
+  (it.right||[]).forEach(o=>bits.push(o[1]));
+  if(it.type==='sort' || (!it.q && it.prompt)) bits.push(it.q);
+  return norm(bits.filter(Boolean).join(' '));
+}
+function broadSkill(it){
+  const q=blobOf(it);
+  const rules=[
+    ['check-ai-math', /8 7|9 snack|15 12|7 6|4 8|multiplication|correct total|ai says a|ai says 8|ai wrote|ai s total|recalculate|price of one|does not match|answer off|multiply 8/],
+    ['keep-secrets-out', /password|account number|card number|secrets|stay out|real card|social security number|login|private/],
+    ['check-before-use', /check it before|check the answer|before you use|use the checked|see if the answer is true|careful next step|check catches/],
+    ['refund-math', /refund|1040 shows/],
+    ['gross-net-withheld', /what is net pay|what is take-home pay|what was gross pay|how much was held back|take-home is \$[0-9]+ and|net pay is \$|gross pay is \$[0-9]+\. (withholding|deductions)|bonus is/],
+    ['months-to-goal', /how many months|months does|months is that|save \$[0-9]+ a month/],
+    ['copay', /copay/],
+    ['deductible', /deductible|pay first|paid first|paid 40 first/],
+    ['premium-year', /yearly premium|12 months|monthly payment|paid monthly|what is one month/],
+    ['exclusion', /exclusion|does not cover|not every kind/],
+    ['coverage-limit', /coverage limit|over the limit|not covered|up to 1 000|limit is 1 000/],
+    ['card-utilization', /what percent|utilization|still unused|dollars are unused|of the limit|balance is \$|limit is \$|% use|% used|percent used/],
+    ['credit-inquiry', /which kind of inquiry|how many is that|match each inquiry|hard inquiry happens|soft inquiry is/],
+    ['credit-history', /opened in|months old|longer history|history is still short|not much history/],
+    ['collection', /collection on a report|what is a collection|a collection is/],
+    ['share-math', /shares add|one share|still missing|whole amount|20% share/],
+    ['monthly-fund', /each month|a month for|fund collects|fund needs|how much is that each month/],
+    ['beneficiary', /who is a beneficiary|what is a beneficiary|person named to receive|update the beneficiary|asks for a beneficiary/],
+    ['power-of-attorney', /power of attorney|while the person is alive|helper can act/],
+    ['executor', /executor|carries out|carry out|carries it out/],
+    ['trust-paper', /what can a trust|paper can hold|a trust can/],
+    ['break-even', /break even|cover the costs|prints cover|more dollars are needed|needed to cover/],
+    ['revenue-meaning', /what is revenue/],
+    ['profit-math', /what is profit|costs are \$|what were the costs|what was revenue|shop kept|profit goes|about profit/],
+    ['loan-cost', /which loan|apr|monthly bill|total cost|still owed|loan total|costs less in total|weaker credit do to borrowing/],
+    ['pretend-only', /pretend numbers|asks you to/],
+    ['trust-stub', /what do you trust|copied gross|called it take home|ignores a deduction|helper uses/],
+    ['pay-schedule', /biweekly|weekly pay|pay schedule|how many checks/],
+    ['hours-rate', /how many hours|hours should|rate is short|overtime hours|overtime rate/],
+    ['w2-count', /w 2 forms|two employers/],
+    ['time-saved', /minutes|hours is that|time saved/],
+    ['clear-prompt', /prompt/],
+    ['fact-or-guess', /fact or a guess|is that sentence|stays a/],
+    ['source-check', /original source|original page|find the original|no source/],
+    ['who-decides', /who makes the final|you decide|final money choice|can not do|cannot do/],
+    ['follow-up', /follow up|improve|missing detail|missing the/],
+    ['trusted-adult', /trusted adult/]
+  ];
+  for(const [name, re] of rules) if(re.test(q)) return name;
+  if(/^(what is|what does|who is|which paper)/.test(norm(it.q||''))) return 'definition';
+  if(it.type==='match') return 'match-set';
+  return 'other';
+}
+function definitionKey(it){
+  const q=norm(it.q||'');
+  if(!/^(what is|what does|who is|a .+ is|which paper can|what can a)/.test(q) && !/ is which| is what| is called/.test(q)) return '';
+  return q.replace(/\d+(?:\.\d+)?/g,'#').replace(/\b(design|legacy|jordan|maya|marcus)\b/g,'');
 }
 function templateOf(q){ return norm(q).replace(/\d+(?:\.\d+)?/g,'#'); }
+function answerText(it){
+  if(it.ans==null) return '';
+  if(it.left && it.ans && typeof it.ans==='object'){
+    const right={}; (it.right||[]).forEach(r=>right[r[0]]=r[1]);
+    return it.left.map(l=>l[1]+' = '+(right[it.ans[l[0]]]||it.ans[l[0]])).join('; ');
+  }
+  if((it.type==='one'||!it.type) && Array.isArray(it.opts) && typeof it.ans==='number') return String(it.opts[it.ans]);
+  return String(it.ans);
+}
 const tagged=[];
 function tagItem(where, it){
-  if(!it || !it.q) return;
-  tagged.push({ where, week: weekOf(where), skill: skillOf(it, where), template: templateOf(it.q), type: it.type||'', q: it.q, pairs: pairs(it) });
+  if(!it) return;
+  const q=it.q || it.prompt || it.title;
+  if(!q && it.k!=='sort') return;
+  tagged.push({ where, week: weekOf(where), skill: it.docRead ? 'read-the-document' : broadSkill(Object.assign({}, it, { q: q||'' })), template: templateOf(q||''), type: it.type||it.k||'', q: q||'', pairs: pairs(it), ans: answerText(it), def: definitionKey(it), docRead: !!it.docRead });
 }
-(R.questions||[]).forEach(q=>tagItem('assessment '+q.id, q));
+(R.questions||[]).forEach(q=>tagItem('assessment '+q.id, Object.assign({}, q, { ans: R.key[q.id] })));
 Object.keys(R.lessons||{}).forEach(n=>{
   (R.lessons[n].cards||[]).forEach((c,i)=>{
-    if(c.q) tagItem('W'+n+' '+c.k, c);
-    (c.items||[]).forEach(it=>tagItem('W'+n+' '+c.k, it));
+    if(c.k==='sort') (c.items||[]).forEach((item,j)=>tagItem('W'+n+' sort '+i+'.'+j, { q: Array.isArray(item)?item[0]:String(item), ans: Array.isArray(item)?item[1]:'', type: 'sort' }));
+    else if(c.q) tagItem('W'+n+' '+c.k+' '+i, c);
+    if(c.k==='stubquiz'||c.k==='bookquiz') (c.items||[]).forEach((it,j)=>tagItem('W'+n+' '+c.k+' '+i+'.'+j, Object.assign({}, it, { docRead: true })));
+    else (c.items||[]).forEach((it,j)=>tagItem('W'+n+' '+c.k+' '+i+'.'+j, it));
   });
 });
 Object.keys(R.practice||{}).forEach(n=>{
-  ['practice','check'].forEach(half=>(R.practice[n][half]||[]).forEach(it=>tagItem('W'+n+' '+half, it)));
+  ['practice','check'].forEach(half=>(R.practice[n][half]||[]).forEach((it,j)=>tagItem('W'+n+' '+half+' '+j, it)));
 });
 const byWeek={};
-tagged.filter(x=>x.week!=='assess' && x.week!=='bonus' && x.week!=='other').forEach(x=>{
+tagged.filter(x=>x.week!=='assess' && x.week!=='bonus' && x.week!=='other' && !x.docRead && x.type!=='sort' && x.skill!=='other' && x.skill!=='definition' && x.skill!=='match-set' && x.skill!=='read-the-document').forEach(x=>{
   const key=x.week+'|'+x.skill;
   byWeek[key]=byWeek[key]||[];
   byWeek[key].push(x);
 });
-Object.keys(byWeek).forEach(key=>{
+Object.keys(byWeek).sort().forEach(key=>{
   const rows=byWeek[key];
-  const def=key.indexOf('|def:')>=0 || key.indexOf('|match:')>=0;
-  const limit=def?1:2;
-  if(rows.length>limit) bad('skill over limit ('+rows.length+'>'+limit+'): '+key+' :: '+rows.map(r=>r.where).join(', '));
+  console.log('skill', key, rows.length);
+  const week8Once = key==='8|months-to-goal' || key==='8|beneficiary';
+  const limit = week8Once ? 1 : 2;
+  if(rows.length>limit) bad('skill over limit ('+rows.length+'>'+limit+'): '+key+' :: '+rows.map(r=>r.where+' '+r.q).join(' | '));
 });
 const templates={};
-tagged.filter(x=>x.week!=='assess').forEach(x=>{
+tagged.filter(x=>x.week!=='assess' && x.type!=='sort').forEach(x=>{
   const key=x.week+'|'+x.template;
   templates[key]=templates[key]||[];
   templates[key].push(x);
@@ -148,17 +213,27 @@ Object.keys(templates).forEach(key=>{
   if(templates[key].length>1) bad('question template repeats: '+key+' :: '+templates[key].map(r=>r.where).join(', '));
 });
 const pairSeen={};
+const meaningSeen={};
 tagged.filter(x=>x.week!=='assess' && x.pairs).forEach(x=>{
   x.pairs.split('|').forEach(pair=>{
-    const key=x.week+'|'+pair;
-    if(pairSeen[key]) bad('match pair repeats in week '+x.week+': '+pair+' :: '+pairSeen[key]+' / '+x.where);
-    else pairSeen[key]=x.where;
+    if(pairSeen[pair]) bad('match pair repeats in the app: '+pair+' :: '+pairSeen[pair]+' / '+x.where);
+    else pairSeen[pair]=x.where;
+    const meaning=pair.split('=')[1]||'';
+    if(meaning.length>12){
+      if(meaningSeen[meaning]) bad('match meaning repeats in the app: '+meaning+' :: '+meaningSeen[meaning]+' / '+x.where);
+      else meaningSeen[meaning]=x.where;
+    }
   });
+});
+const defSeen={};
+tagged.filter(x=>x.week!=='assess' && x.def).forEach(x=>{
+  if(defSeen[x.def]) bad('definition repeats in the app: '+x.def+' :: '+defSeen[x.def]+' / '+x.where);
+  else defSeen[x.def]=x.where;
 });
 const listPath=process.env.QLIST;
 if(listPath){
-  const lines=['# v5.9.37 question list',''];
-  tagged.forEach(x=>lines.push('- ['+x.week+'] ['+x.skill+'] '+x.where+': '+x.q));
+  const lines=['# v5.9.38 question list',''];
+  tagged.forEach(x=>lines.push('- ['+x.week+'] ['+x.skill+'] '+x.where+': '+x.q+' → '+x.ans));
   fs.writeFileSync(listPath, lines.join('\n')+'\n');
 }
 const prePostSame=(R.questions||[]).length;

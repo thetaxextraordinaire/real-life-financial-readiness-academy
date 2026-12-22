@@ -608,8 +608,9 @@ for (const id of matchIds) {
   await page.waitForTimeout(280);
   const wrong = await page.evaluate((id) => {
     const card = RLRA.lessons[3].cards.find((c) => c.k === "match");
-    const hit = [...document.querySelectorAll("[data-mr]")].find((r) => r.getAttribute("data-mr") !== card.ans[id]);
-    return hit ? hit.getAttribute("data-mr") : null;
+    const ids = card.left.map((p) => p[0]);
+    const at = ids.indexOf(id);
+    return card.ans[ids[(at + 1) % ids.length]];
   }, id);
   if (wrong) await page.locator('[data-mr="' + wrong + '"]').click();
   await page.waitForTimeout(280);
@@ -659,7 +660,7 @@ for (let q = 0; q < 5; q++) {
   await page.waitForTimeout(280);
 }
 const review = await page.evaluate(() => document.body.innerText);
-if (!/Check submitted/.test(review) || !/Question /.test(review) || !/Try again/.test(await page.evaluate(() => (document.getElementById("mainBtn") || {}).textContent || ""))) issues.push("failed weekly check did not show missed questions");
+if (!/Check submitted/.test(review) || !/keep going/.test(review) || /Question 1/.test(review) || (await page.evaluate(() => (document.getElementById("mainBtn") || {}).textContent || "")) !== "Continue" || !(await page.evaluate(() => [...document.querySelectorAll("[data-link]")].some((b) => /Try again/.test(b.textContent))))) issues.push("low weekly check did not offer Continue and Try again");
 await page.evaluate(() => RLRA._go({ v: "lesson", n: 4, i: 0 }));
 await page.waitForTimeout(200);
 const art = await page.evaluate(() => {

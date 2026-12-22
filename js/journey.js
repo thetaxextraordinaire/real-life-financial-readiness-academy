@@ -375,7 +375,7 @@
           } },
           bind: (root) => bindMatch(root, c, () => T().match, (v) => { T().match = v; T().bad = 0; }) };
       }
-      if (c.k === "check") return checkScreen(lesson, n, c, i);
+      if (c.k === "check") { if (r.retry) T().ckRetry = T().ckRetry || 0; return checkScreen(lesson, n, c, i); }
       return { title: lesson.title, html: "<p>…</p>", main: { label: "Continue", fn: next } };
     };
 
@@ -792,22 +792,44 @@
       if (it.type === "match") return it.left.every((p) => a && a[p[0]] === it.ans[p[0]]);
       return false;
     }
+    function checkIndex(n) { return lessonOf(n).cards.findIndex((card) => card.k === "check"); }
+    function keepBestCheck(n, pct, right, total) {
+      const key = "lesson" + n;
+      const prev = S().kcheck[key];
+      const bestPct = prev && typeof prev.pct === "number" ? Math.max(prev.pct, pct) : pct;
+      const bestRight = prev && prev.pct > pct ? prev.right : right;
+      S().kcheck[key] = { pct: bestPct, met: bestPct >= 80, right: bestRight == null ? right : bestRight, total, last: pct, submitted: true };
+      save();
+      return S().kcheck[key];
+    }
     function checkScreen(lesson, n, c, i) {
       const t = T();
       const k = t.ck || 0;
+      const saved = S().kcheck["lesson" + n];
+      const weekDone = !!(api.weekWrite(n) && api.weekWrite(n).done);
+      if (!t.ckDone && !t.ckRetry && saved && typeof saved.pct === "number" && !weekDone && (api.weekWrite(n).i || 0) === i) {
+        t.ckDone = 1;
+        t.ckRight = saved.right;
+        t.ckPct = saved.pct;
+      }
       if (t.ckDone) {
         const ans = t.ckAns || [];
-        const right = c.items.filter((it, j) => checkItemOk(it, ans[j])).length;
-        const pct = Math.round(right / c.items.length * 100);
-        const met = pct >= 80;
-        const missed = met ? "" : c.items.map((it, j) => checkItemOk(it, ans[j]) ? "" : '<div class="miss"><b>Question ' + (j + 1) + "</b><p>" + esc(it.q) + "</p><p>" + esc(it.why || "Review this week's practice, then try again.") + "</p></div>").join("");
-        return { title: lesson.title, env: "nav", kicker: "Week " + n + " · ~60 min · Weekly Check", cardClass: "duo", html: "<h1>Check submitted</h1><p>You got " + right + " of " + c.items.length + ".</p><p>" + (met ? "That meets the 80% bar." : "These questions need another look before you try again.") + "</p>" + missed,
-          main: { label: met ? "Continue" : "Try again", fn: () => {
-            S().kcheck["lesson" + n] = { pct, met, right, total: c.items.length };
-            save();
-            if (met) { drops(5); const w = api.weekWrite(n); w.i = i + 1; save(); go({ v: "lesson", n, i: i + 1, started: 1 }); }
-            else { t.ck = 0; t.ckAns = []; t.ckDone = 0; render(); }
-          } } };
+        const right = t.ckRight != null ? t.ckRight : c.items.filter((it, j) => checkItemOk(it, ans[j])).length;
+        const pct = t.ckPct != null ? t.ckPct : Math.round(right / c.items.length * 100);
+        const best = keepBestCheck(n, pct, right, c.items.length);
+        const low = best.pct < 80;
+        const note = low
+          ? "You can keep going. Come back later to raise this score for the certificate."
+          : "This score is saved. You can keep going.";
+        return { title: lesson.title, env: "nav", kicker: "Week " + n + " · ~60 min · Weekly Check", cardClass: "duo",
+          html: "<h1>Check submitted</h1><p>You got " + right + " of " + c.items.length + ".</p><p>Best score: " + best.pct + "%.</p><p>" + note + "</p><p class=\"note\">Answers stay hidden.</p>",
+          main: { label: "Continue", fn: () => {
+            drops(5);
+            t.ck = 0; t.ckAns = []; t.ckDone = 0; t.ckRetry = 0; t.ckRight = null; t.ckPct = null;
+            if (weekDone || (S().route && S().route.retry)) { save(); go({ v: "stop", n }); return; }
+            const w = api.weekWrite(n); w.i = i + 1; save(); go({ v: "lesson", n, i: i + 1, started: 1 });
+          } },
+          links: [{ label: "Try again", fn: () => { t.ck = 0; t.ckAns = []; t.ckDone = 0; t.ckRetry = 1; t.ckRight = null; t.ckPct = null; render(); } }] };
       }
       const it = c.items[k];
       const a = (t.ckAns || [])[k];
@@ -818,7 +840,16 @@
       const last = k === c.items.length - 1;
       return { title: lesson.title, env: "nav", kicker: "Week " + n + " · ~60 min · Weekly Check · Question " + (k + 1) + " of " + c.items.length, cardClass: "duo",
         html: "<h1>" + esc(it.q) + "</h1>" + body + '<p class="instr">Answers stay hidden until you submit.</p><p class="note">' + esc(R.lexi.quiet) + "</p>",
-        main: { label: last ? "Submit my answers" : "Next", disabled: !ready, fn: () => { if (last) { t.ckDone = 1; render(); } else { t.ck = k + 1; render(); } } },
+        main: { label: last ? "Submit my answers" : "Next", disabled: !ready, fn: () => {
+          if (last) {
+            const ans = t.ckAns || [];
+            const right = c.items.filter((it, j) => checkItemOk(it, ans[j])).length;
+            const pct = Math.round(right / c.items.length * 100);
+            t.ckRight = right; t.ckPct = pct; t.ckDone = 1;
+            keepBestCheck(n, pct, right, c.items.length);
+            render();
+          } else { t.ck = k + 1; render(); }
+        } },
         bind: (root) => {
           const set = (v) => { if (!t.ckAns) t.ckAns = []; t.ckAns[k] = v; };
           if (it.type === "one") root.querySelectorAll("[data-opt]").forEach((b) => b.onclick = () => { set(+b.dataset.opt); render(); });
