@@ -15,7 +15,8 @@ function fresh() {
     pre: { ans: {}, conf: null, done: false }, post: { ans: {}, conf: null, done: false }, lane: null, weeks: {}, days: {}, dayData: {}, choices: [],
     calcs: {}, feedback: [], large: false, sound: !!C.soundDefault, rm: false, unlockAll: false, route: { v: "intro" }, hist: [], bonus: {}, plan: [], build: null, life: {},
     notes: {}, yb: {}, prac: {}, mast: {}, done: {}, kcheck: {}, kc2: {}, base: {}, rec: {}, shared: {}, sigs: {},
-    discOK: null, introSeen: false, preDone: false, resumeTo: null };
+    discOK: null, introSeen: false, preDone: false, resumeTo: null, streak: null,
+    fivef: { day1: {}, week8: {}, day1Done: false, week8Done: false }, drops: 0, practice: {}, riverfrontDone: false };
 }
 const kind = (x) => x === null ? "null" : Array.isArray(x) ? "array" : typeof x;
 const isObj = (x) => kind(x) === "object";
@@ -41,12 +42,20 @@ function normalize(raw) {
   if (s.resumeTo !== null && !(isObj(s.resumeTo) && typeof s.resumeTo.v === "string")) s.resumeTo = null;
   if (s.build !== null && !(isObj(s.build) && kind(s.build.problem) === "array" && kind(s.build.privacy) === "array" && kind(s.build.entries) === "array" && isObj(s.build.tests))) s.build = null;
   if (typeof s.discOK !== "string") s.discOK = null;
+  if (s.streak !== null && !isObj(s.streak)) s.streak = null;
   if (typeof s.age !== "number" || !Number.isFinite(s.age)) s.age = null;
   else if (!R.ages.includes(s.age)) { const lower = R.ages.filter((a) => a <= s.age); s.age = lower.length ? lower[lower.length - 1] : R.ages[0]; }   // old single-age saves
   Object.keys(s.weeks).forEach((n) => { const w = s.weeks[n]; if (!isObj(w)) { delete s.weeks[n]; return; } w.i = Number.isInteger(w.i) && w.i >= 0 ? w.i : 0; w.done = !!w.done; });
   Object.keys(s.dayData).forEach((d) => { const x = s.dayData[d]; if (!isObj(x) || kind(x.log) !== "array") delete s.dayData[d]; else { if (typeof x.turn !== "string") x.turn = ""; if (typeof x.proj !== "string") x.proj = ""; } });
   ["introSeen", "preDone", "pledge", "large", "sound", "rm", "unlockAll"].forEach((k) => { s[k] = !!s[k]; });
   if (typeof s.name !== "string") s.name = "";
+  if (!isObj(s.fivef)) s.fivef = { day1: {}, week8: {}, day1Done: false, week8Done: false };
+  if (!isObj(s.fivef.day1)) s.fivef.day1 = {};
+  if (!isObj(s.fivef.week8)) s.fivef.week8 = {};
+  s.fivef.day1Done = !!s.fivef.day1Done; s.fivef.week8Done = !!s.fivef.week8Done;
+  if (typeof s.drops !== "number" || !Number.isFinite(s.drops)) s.drops = 0;
+  if (!isObj(s.practice)) s.practice = {};
+  s.riverfrontDone = !!s.riverfrontDone;
   s.v = SCHEMA_VERSION;
   return s;
 }

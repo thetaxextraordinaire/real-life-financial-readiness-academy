@@ -1,6 +1,6 @@
 /* v5.4 (Dec 9, 2026): Weeks 5–8 story scenes, days and Playbooks are replaced by data/weeks48.js, which loads after this file. Snippet 17 checks and challenges here are reused unchanged. */
 RLRA.weeks.push(
-{ n: 5, ep: "Episode 005", title: "When the Storm Comes", so: "So One Bad Day Doesn't Wash Away Everything You Built", topic: "Protection and Legacy", env: "storm", deliverable: "Protection and Legacy Playbook",
+{ n: 5, ep: "Episode 005", title: "When the Storm Comes", so: "So You Protect What You Build", topic: "Insurance, Protection, Estate Planning and Legacy", env: "storm", deliverable: "My Protection and Legacy Playbook",
   power: "If something unexpected happened tomorrow, what would happen to everything you have worked to build?", belief: "Building wealth and protecting wealth are two different responsibilities.",
   analogy: "Levees protect the river from overflowing. Bridges help resources, knowledge and opportunities reach the next generation.",
   lanes: "Protection · Legacy · Systems Ready", comps: "P01–P10, L01, L04, L05, L06, L07, L08, L10",
@@ -11,7 +11,7 @@ RLRA.weeks.push(
   cliff: [["LEXI", "The storm passes. Legacy discovers a golden envelope at the dock."], ["LEXI", "LEXI, someone wants to offer Legacy $10,000!"], ["LEXI", "Before you celebrate, Captain, let's find out what they want in return."]],
   trailer: ["Next time…", "A fork in the river. A golden envelope.", "All Legacy has to do is sign!", "Let's read before we celebrate."] },
 
-{ n: 6, ep: "Episode 006", title: "The Bridge to Opportunity", so: "So You Know What an Offer Really Costs Before You Sign", topic: "Opportunities and Contracts", env: "bridge", deliverable: "Opportunity and Contract Playbook",
+{ n: 6, ep: "Episode 006", title: "The Bridge to Opportunity", so: "So You Evaluate the Deal Before You Cross", topic: "Opportunities, Contracts, Negotiation and Ownership", env: "bridge", deliverable: "My Opportunity Decision Report",
   power: "Is every opportunity actually an opportunity?", belief: "The value of an opportunity is determined by what you receive, what you give up and what you are responsible for.",
   analogy: "Every fork in the river represents a decision. The most attractive route may contain hidden obstacles.",
   lanes: "Systems · Money · Protection · Tax · AI Ready", comps: "S05, S07, S08, M03, M09, M10, P09, P10, T05, A04",
@@ -22,7 +22,7 @@ RLRA.weeks.push(
   cliff: [["LEXI", "The $10,000 payment arrives. Design and Legacy begin celebrating. The dam ahead slowly closes."], ["LEXI", "Before you spend that money, there's one more question. How much of it is actually yours to keep?"]],
   trailer: ["Next time…", "The water rushes toward a giant wall.", "Wait! What happened to Design's money?", "Let's go see what happens at the dam."] },
 
-{ n: 7, ep: "Episode 007", title: "What Happens at the Dam?", so: "So You Know How Much of Your Money Is Really Yours to Keep", topic: "Paying Taxes", env: "dam", deliverable: "Tax Readiness Playbook",
+{ n: 7, ep: "Episode 007", title: "What Happens at the Dam?", so: "So You Know What You Can Keep", topic: "Taxes, Recordkeeping and Financial Responsibility", env: "dam", deliverable: "My Tax Readiness Plan",
   power: "If you received $10,000 today, would you know what tax responsibilities you need to prepare for?", belief: "Tax readiness begins when you earn money, not when it is time to file a tax return.",
   analogy: "The dam represents taxes. Understanding how money flows through the dam helps you plan how much money may be available for spending, saving and future goals.",
   lanes: "Tax · Money · Systems · Protection Ready", comps: "T01–T10, M03, M04, S04, P06",
@@ -33,7 +33,7 @@ RLRA.weeks.push(
   cliff: [["LEXI", "The boat passes through the dam. LEXI opens the door to the engine room."], ["LEXI", "They've learned how to manage money, protect ourselves and make better decisions. What's left?"], ["LEXI", "What if you could build your own technology to help solve one of those problems?"], ["LEXI", "You mean they can actually build it ourselves?"], ["LEXI", "That's exactly what we're doing next."]],
   trailer: ["Next time…", "Deep in the boat, the engine room lights up.", "Design can build that?", "You're not just riding the river anymore. You're designing it."] },
 
-{ n: 8, ep: "Episode 008", title: "Become the Architect of Your River", so: "So You Build the Tools That Solve Your Own Problems", topic: "Build Your Own Technology", env: "engine", deliverable: "AI Builder Playbook and Technology Showcase", drafted: true,
+{ n: 8, ep: "Episode 008", title: "Become the Architect of Your River", so: "So You Build What You Know", topic: "AI, Technology, Financial Independence and Digital Asset Ownership", env: "engine", deliverable: "My Legacy Blueprint and 90-Day Action Plan", drafted: true,
   power: "What problem in your life could you solve with a tool you build yourself?", belief: "You don't just consume technology. You can create it.",
   analogy: "AI is the engine of the boat. It doesn't choose the destination. You do.",
   lanes: "Systems · AI · Legacy", before: [["Uses apps others build", "Designs a tool for a real problem"], ["Trusts AI answers", "Tests and verifies"], ["Shares private data", "Builds with pretend data"]],

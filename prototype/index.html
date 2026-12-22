@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Academy home prototype · sample</title>
+<style>
+  :root { --gold:#B69A45; --ink:#111; --soft:#f4f4f2; --line:#e6e6e4; --muted:#5c5c5c; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; padding:0; background:#fff; color:var(--ink); font:16px/1.45 Georgia, "Iowan Old Style", Palatino, serif; overflow-x:clip; }
+  button, input { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  img { max-width:100%; height:auto; display:block; }
+  .app { width:min(100%, 960px); margin:0 auto; padding:12px 12px 108px; overflow-x:clip; }
+  .sample { background:var(--soft); border-radius:12px; padding:8px 12px; font-size:14px; margin:0 0 12px; }
+  .top { display:flex; align-items:center; gap:8px; min-height:48px; }
+  .back, .avatar { min-height:44px; min-width:44px; border:1px solid var(--line); background:#fff; border-radius:12px; padding:8px 12px; }
+  .back[hidden] { display:none; }
+  .spacer { flex:1; }
+  .avatar { border-radius:999px; font-weight:700; }
+  h1 { font-size:1.7rem; line-height:1.15; margin:8px 0; }
+  h2 { font-size:1.05rem; margin:18px 0 8px; }
+  p { margin:8px 0; }
+  .muted { color:var(--muted); font-size:14px; }
+  .stats { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+  .stat, .card, .tool, .gps, .state, .stop button, .day { background:#fff; border:1px solid var(--line); border-radius:16px; }
+  .stat { padding:10px 8px; text-align:center; min-height:72px; }
+  .stat b { display:block; font-size:1.15rem; }
+  .stat span { font-size:14px; color:var(--muted); }
+  .card { padding:14px; background:var(--soft); }
+  .next { display:grid; grid-template-columns:72px minmax(0,1fr); gap:12px; align-items:center; }
+  .next img { width:72px; height:96px; object-fit:cover; object-position:top; border-radius:12px; background:#fff; }
+  .primary { display:block; width:100%; min-height:48px; margin-top:12px; border:0; border-radius:14px; background:#111; color:#fff; font-weight:700; padding:12px 16px; }
+  .primary:focus-visible, .back:focus-visible, .avatar:focus-visible, .nav button:focus-visible, .stop button:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  .days { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:4px; }
+  .day { min-height:44px; border:0; font-weight:700; }
+  .day.done { background:#111; color:#fff; }
+  .day.today { box-shadow:inset 0 0 0 2px var(--gold); }
+  .day.lock { color:#8a8a8a; background:var(--soft); }
+  .shortcuts { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; }
+  .tool, .gps, .state { min-height:44px; padding:10px 8px; text-align:center; border-width:1px; }
+  .tool small, .gps small { display:block; color:var(--muted); font-size:14px; }
+  .strip { margin-top:16px; padding:12px; border-radius:16px; background:var(--soft); text-align:center; }
+  .strip b { color:var(--gold); letter-spacing:.04em; font-size:14px; }
+  .river { position:relative; display:flex; flex-direction:column; gap:14px; margin-top:8px; }
+  .river::before { content:""; position:absolute; left:22px; top:22px; bottom:22px; width:3px; background:linear-gradient(#111 0 18%, var(--line) 18% 100%); border-radius:3px; }
+  .stop button { width:100%; min-height:56px; display:grid; grid-template-columns:44px minmax(0,1fr); gap:8px; align-items:center; text-align:left; padding:8px; position:relative; }
+  .stop:nth-child(even) button { grid-template-columns:minmax(0,1fr) 44px; }
+  .stop:nth-child(even) .node { order:2; }
+  .node { width:44px; height:44px; border-radius:999px; display:grid; place-items:center; background:#fff; border:2px solid var(--line); font-weight:700; }
+  .stop.done .node { background:#111; color:#fff; border-color:#111; }
+  .stop.now .node { border-color:var(--gold); box-shadow:0 0 0 3px rgba(182,154,69,.25); }
+  .stop.lock .node { color:#8a8a8a; }
+  .stop b { display:block; }
+  .lexi-stage { display:grid; grid-template-columns:120px minmax(0,1fr); gap:12px; align-items:center; background:var(--soft); border-radius:16px; padding:12px; }
+  .lexi-stage img { width:120px; border-radius:16px; background:#fff; }
+  .lexi-stage.thinking img { filter:saturate(.7); }
+  .lexi-stage.celebrating { box-shadow:inset 0 0 0 2px var(--gold); }
+  .states { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin-top:12px; }
+  .state[aria-pressed="true"] { border-color:var(--gold); }
+  .sheet { position:fixed; z-index:20; left:50%; transform:translateX(-50%); width:min(420px, calc(100% - 24px)); top:64px; bottom:96px; background:#fff; border:1px solid var(--line); border-radius:20px; padding:16px; box-shadow:0 12px 40px rgba(0,0,0,.12); overflow:auto; }
+  .sheet[hidden] { display:none; }
+  .sheet button { display:block; width:100%; text-align:left; min-height:44px; margin-top:8px; border-radius:12px; border:1px solid var(--line); background:#fff; padding:10px 12px; }
+  .nav { position:fixed; z-index:30; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:4px 8px calc(6px + env(safe-area-inset-bottom)); }
+  .nav ul { list-style:none; display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:4px; margin:0 auto; padding:0; max-width:960px; }
+  .nav button { width:100%; min-height:52px; border:0; background:transparent; border-radius:12px; font-size:14px; line-height:1.1; padding:4px 2px; }
+  .nav button[aria-current="page"] { background:var(--soft); }
+  .toast { min-height:44px; margin-top:8px; }
+  @media (min-width:768px) {
+    body { background:#f7f7f5; }
+    .app { background:#fff; min-height:100vh; }
+    .states { grid-template-columns:repeat(5, minmax(0,1fr)); }
+  }
+  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <p class="sample">Prototype only. Sample progress for Adriane, age 13–17. This is not your saved Academy.</p>
+  <div class="top">
+    <button class="back" id="back" type="button" hidden>Back</button>
+    <span class="spacer"></span>
+    <button class="avatar" id="avatar" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile">A</button>
+  </div>
+  <main id="main"></main>
+</div>
+<nav class="nav" aria-label="Primary">
+  <ul>
+    <li><button type="button" data-tab="home">Home</button></li>
+    <li><button type="button" data-tab="journey">Journey</button></li>
+    <li><button type="button" data-tab="toolkit">Toolkit</button></li>
+    <li><button type="button" data-tab="gps">My GPS</button></li>
+    <li><button type="button" data-tab="lexi">LEXI</button></li>
+  </ul>
+</nav>
+<div class="sheet" id="profile" role="dialog" aria-modal="true" aria-labelledby="profileTitle" hidden>
+  <h2 id="profileTitle">Adriane</h2>
+  <p class="muted">Ages 13–17 · sample learner</p>
+  <button type="button" data-profile="text">Bigger text: Off</button>
+  <button type="button" data-profile="sound">Sound: Off</button>
+  <button type="button" data-profile="motion">Reduce motion: Off</button>
+  <button type="button" data-profile="feedback">Feedback</button>
+  <button type="button" data-profile="about">About and disclaimer</button>
+  <button type="button" data-profile="out">Sign out</button>
+  <button type="button" id="closeProfile">Close</button>
+</div>
+<script>
+(function () {
+  "use strict";
+  var EP = [
+    { id:"pre", k:"P", title:"Pre-Game", name:"Every River Has a Beginning", state:"done" },
+    { id:"e1", k:"1", title:"Episode 001", name:"The River Begins With You", topic:"Your First Paycheck", state:"now" },
+    { id:"e2", k:"2", title:"Episode 002", name:"The Current That Pulls You Backward", topic:"Credit and Debt", state:"lock", need:"Episode 001" },
+    { id:"e3", k:"3", title:"Episode 003", name:"One River. Multiple Streams.", topic:"Business, Entrepreneurship, Income and Ownership", state:"lock", need:"Episode 002" },
+    { id:"e4", k:"4", title:"Episode 004", name:"What Lies Beneath the Surface", topic:"Housing, Assets, Liabilities and Ownership", state:"lock", need:"Episode 003" },
+    { id:"e5", k:"5", title:"Episode 005", name:"When the Storm Comes", topic:"Insurance, Protection, Estate Planning and Legacy", state:"lock", need:"Episode 004" },
+    { id:"e6", k:"6", title:"Episode 006", name:"The Bridge to Opportunity", topic:"Opportunities, Contracts, Negotiation and Ownership", state:"lock", need:"Episode 005" },
+    { id:"e7", k:"7", title:"Episode 007", name:"What Happens at the Dam?", topic:"Taxes, Recordkeeping and Financial Responsibility", state:"lock", need:"Episode 006" },
+    { id:"e8", k:"8", title:"Episode 008", name:"Become the Architect of Your River", topic:"AI, Technology, Financial Independence and Digital Asset Ownership", state:"lock", need:"Episode 007" },
+    { id:"grad", k:"★", title:"Graduation", name:"Ownership and Legacy — The End Is Only the Beginning", state:"lock", need:"Episode 008" }
+  ];
+  var DAYS = ["Know Your Worth", "Follow the Money", "The Detroit Difference", "Trust but Verify", "Give Every Dollar a Job", "Think Like a Builder", "You vs You"];
+  var DAY_STATE = ["done", "done", "today", "lock", "lock", "lock", "lock"];
+  var TOOLS = [
+    { id:"docs", name:"Documents", note:"Weeks 1–8 library" },
+    { id:"calc", name:"Calculators", note:"Practice math" },
+    { id:"sim", name:"Simulators", note:"Grand River life" },
+    { id:"own", name:"Ownership", note:"Ready check" },
+    { id:"gloss", name:"Glossary", note:"One word at a time" },
+    { id:"bonus", name:"Bonus lessons", note:"Optional episodes" }
+  ];
+  var GPS = [
+    { id:"records", name:"Records", note:"What you have, where it is kept" },
+    { id:"assess", name:"Assessments", note:"Starting point, 2 of 12 sample" },
+    { id:"growth", name:"Growth report", note:"Opens at graduation" },
+    { id:"cert", name:"Certificate", note:"Not issued yet" },
+    { id:"plans", name:"Financial plans", note:"Paycheck plan in progress" },
+    { id:"year", name:"Yearbook", note:"Chapters you finish" },
+    { id:"family", name:"Family legacy conversations", note:"Questions, not documents" }
+  ];
+  var LEXI = {
+    welcoming: ["Welcoming", "Hey, Adriane. I am LEXI. You make the call. I help you think."],
+    teaching: ["Teaching", "Gross pay is before anything comes out. Net pay is what you take home."],
+    thinking: ["Thinking", "I am looking at the paycheck with you. One line at a time."],
+    encouraging: ["Encouraging", "You are on the check. I will not point to the answer. You can do this."],
+    celebrating: ["Celebrating", "Two lessons done. That is you versus you. Keep the next one small."]
+  };
+  var tab = "home";
+  var sub = null;
+  var mood = "welcoming";
+  var note = "";
+  var main = document.getElementById("main");
+  var back = document.getElementById("back");
+  var profile = document.getElementById("profile");
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;" }[c]; }); }
+  function stopLabel(s) {
+    if (s.state === "done") return "Done";
+    if (s.state === "now") return "Your next episode";
+    return "Locked · finish " + s.need + " first";
+  }
+  function river(list) {
+    return "<ol class=\"river\">" + list.map(function (s) {
+      return "<li class=\"stop " + s.state + "\"><button type=\"button\" data-stop=\"" + s.id + "\"><span class=\"node\">" + esc(s.k) + "</span><span><b>" + esc(s.title) + "</b><span class=\"muted\">" + esc(s.name) + " · " + esc(stopLabel(s)) + "</span></span></button></li>";
+    }).join("") + "</ol>";
+  }
+  function days() {
+    return "<div class=\"days\">" + DAYS.map(function (name, i) {
+      var st = DAY_STATE[i];
+      return "<button type=\"button\" class=\"day " + st + "\" data-day=\"" + i + "\" aria-label=\"Day " + (i + 1) + " " + name + ", " + st + "\">" + (i + 1) + "</button>";
+    }).join("") + "</div>";
+  }
+  function render() {
+    back.hidden = !sub;
+    document.querySelectorAll(".nav button").forEach(function (b) {
+      if (b.dataset.tab === tab) b.setAttribute("aria-current", "page");
+      else b.removeAttribute("aria-current");
+    });
+    var html = "";
+    if (tab === "home") {
+      html = "<h1>Hey, Adriane!</h1><p class=\"muted\">Ages 13–17 · My First Paycheck</p>" +
+        "<div class=\"stats\"><div class=\"stat\"><b>2</b><span>Day streak</span></div><div class=\"stat\"><b>0/8</b><span>Episodes</span></div><div class=\"stat\"><b>4%</b><span>Progress</span></div></div>" +
+        "<h2>Your next move</h2><section class=\"card\"><div class=\"next\"><img src=\"../art/lexi.webp\" alt=\"LEXI, the Academy guide\"><div><b>Every River Has a Beginning</b><p class=\"muted\">Today: Follow the Money. About 10 minutes.</p></div></div><button class=\"primary\" type=\"button\" id=\"go\">Continue my journey</button></section>" +
+        "<h2>This week</h2><p class=\"muted\">Episode 001 · The River Begins With You</p>" + days() +
+        "<p class=\"muted\">2 of 7 daily activities completed · 29%</p>" +
+        "<h2>Grand River</h2>" + river(EP.slice(0, 4)) +
+        "<h2>Toolkit</h2><div class=\"shortcuts\">" + TOOLS.slice(0, 4).map(function (t) { return "<button class=\"tool\" type=\"button\" data-tool=\"" + t.id + "\"><b>" + esc(t.name) + "</b></button>"; }).join("") + "</div>" +
+        "<div class=\"strip\"><b>EARN. KEEP. GROW. PROTECT.</b><p>Find the Leak. Fix the Plan. Build the Legacy.</p></div>";
+    } else if (tab === "journey" && sub === "e1") {
+      html = "<h1>Episode 001</h1><p>The River Begins With You</p><p class=\"muted\">Your First Paycheck · sample, 2 of 7 days done</p>" + days() +
+        "<p>2 of 7 daily activities completed · 29%</p><section class=\"card\"><b>Today's 10-minute action</b><p>Follow the Money. See where $15 an hour goes.</p><button class=\"primary\" type=\"button\" id=\"today\">Start today's lesson</button></section>";
+    } else if (tab === "journey") {
+      html = "<h1>Journey</h1><p class=\"muted\">Sample map. Completed, current, and locked use the real lock rules.</p>" + river(EP) + (note ? "<p class=\"toast\" role=\"status\">" + esc(note) + "</p>" : "");
+    } else if (tab === "toolkit" && sub) {
+      var tool = TOOLS.filter(function (t) { return t.id === sub; })[0];
+      html = "<h1>" + esc(tool.name) + "</h1><p>" + esc(tool.note) + "</p><p class=\"muted\">Sample list. Lessons stay here. Price and purchase info stay out of this list.</p><section class=\"card\"><p>Week 1 document: Grand River Market pay stub. Gross $300. Net $255. Practice only.</p></section>";
+    } else if (tab === "toolkit") {
+      html = "<h1>Toolkit</h1><div class=\"shortcuts\" style=\"grid-template-columns:repeat(2,minmax(0,1fr))\">" + TOOLS.map(function (t) {
+        return "<button class=\"tool\" type=\"button\" data-tool=\"" + t.id + "\"><b>" + esc(t.name) + "</b><small>" + esc(t.note) + "</small></button>";
+      }).join("") + "</div>";
+    } else if (tab === "gps" && sub) {
+      var g = GPS.filter(function (x) { return x.id === sub; })[0];
+      html = "<h1>" + esc(g.name) + "</h1><p>" + esc(g.note) + "</p><p class=\"muted\">Sample record. Nothing here is a real score.</p>";
+    } else if (tab === "gps") {
+      html = "<h1>My GPS</h1><p class=\"muted\">Your records. You vs you.</p>" + GPS.map(function (g) {
+        return "<button class=\"gps\" type=\"button\" data-gps=\"" + g.id + "\" style=\"display:block;width:100%;text-align:left;margin-top:8px\"><b>" + esc(g.name) + "</b><small>" + esc(g.note) + "</small></button>";
+      }).join("");
+    } else if (tab === "lexi") {
+      var line = LEXI[mood];
+      html = "<h1>LEXI</h1><div class=\"lexi-stage " + mood + "\"><img src=\"../art/lexi.webp\" alt=\"\"><div><b>" + esc(line[0]) + "</b><p>" + esc(line[1]) + "</p></div></div>" +
+        "<div class=\"states\">" + Object.keys(LEXI).map(function (k) {
+          return "<button class=\"state\" type=\"button\" data-mood=\"" + k + "\" aria-pressed=\"" + (k === mood) + "\">" + esc(LEXI[k][0]) + "</button>";
+        }).join("") + "</div><p class=\"muted\">On a check, LEXI cheers you on and does not hint.</p><button class=\"primary\" type=\"button\" id=\"ask\">Ask LEXI</button>";
+    }
+    main.innerHTML = html;
+    var go = document.getElementById("go");
+    if (go) go.onclick = function () { tab = "journey"; sub = "e1"; note = ""; render(); };
+    var today = document.getElementById("today");
+    if (today) today.onclick = function () { note = "Sample only. The real lesson stays in the Academy."; var p = document.createElement("p"); p.className = "toast"; p.setAttribute("role", "status"); p.textContent = note; main.appendChild(p); };
+    main.querySelectorAll("[data-stop]").forEach(function (b) { b.onclick = function () {
+      var id = b.dataset.stop;
+      var item = EP.filter(function (s) { return s.id === id; })[0];
+      if (item.state === "lock") { note = item.title + " is locked. Finish " + item.need + " first."; render(); return; }
+      note = "";
+      if (id === "e1" || id === "pre") { tab = "journey"; sub = "e1"; render(); }
+    }; });
+    main.querySelectorAll("[data-day]").forEach(function (b) { b.onclick = function () {
+      var i = +b.dataset.day;
+      note = DAY_STATE[i] === "lock" ? "That day opens after today's lesson." : DAYS[i] + " is a sample of the real daily title.";
+      var old = main.querySelector(".toast"); if (old) old.remove();
+      var p = document.createElement("p"); p.className = "toast"; p.setAttribute("role", "status"); p.textContent = note; main.appendChild(p);
+    }; });
+    main.querySelectorAll("[data-tool]").forEach(function (b) { b.onclick = function () { tab = "toolkit"; sub = b.dataset.tool; render(); }; });
+    main.querySelectorAll("[data-gps]").forEach(function (b) { b.onclick = function () { tab = "gps"; sub = b.dataset.gps; render(); }; });
+    main.querySelectorAll("[data-mood]").forEach(function (b) { b.onclick = function () { mood = b.dataset.mood; render(); }; });
+    var ask = document.getElementById("ask");
+    if (ask) ask.onclick = function () { mood = "thinking"; render(); };
+  }
+  document.querySelectorAll(".nav button").forEach(function (b) { b.onclick = function () { tab = b.dataset.tab; sub = null; note = ""; closeProfile(); render(); }; });
+  back.onclick = function () { sub = null; note = ""; render(); };
+  function closeProfile() { profile.hidden = true; document.getElementById("avatar").setAttribute("aria-expanded", "false"); }
+  document.getElementById("avatar").onclick = function () {
+    profile.hidden = !profile.hidden;
+    this.setAttribute("aria-expanded", String(!profile.hidden));
+  };
+  document.getElementById("closeProfile").onclick = closeProfile;
+  profile.querySelectorAll("[data-profile]").forEach(function (b) { b.onclick = function () {
+    var key = b.dataset.profile;
+    if (key === "text") {
+      var big = document.body.style.fontSize !== "18px";
+      document.body.style.fontSize = big ? "18px" : "";
+      b.textContent = "Bigger text: " + (big ? "On" : "Off");
+    } else if (key === "sound" || key === "motion") {
+      var on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.textContent = (key === "sound" ? "Sound: " : "Reduce motion: ") + (on ? "On" : "Off");
+    } else if (key === "about") b.textContent = "Educational purposes only. Not legal, tax, or money advice.";
+    else if (key === "feedback") b.textContent = "Feedback stays in the real Academy.";
+    else b.textContent = "Sign out is a sample. You stay on this prototype.";
+  }; });
+  render();
+})();
+</script>
+</body>
+</html>

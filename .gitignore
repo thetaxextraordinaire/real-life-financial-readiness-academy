@@ -25,4 +25,5 @@ Thumbs.db
 # local environment (never commit secrets)
 .env
 .env.*
+!.env.example
 .vercel
