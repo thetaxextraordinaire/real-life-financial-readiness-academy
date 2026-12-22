@@ -262,7 +262,7 @@ tagged.filter(x=>x.week!=='assess' && x.def).forEach(x=>{
 });
 const listPath=process.env.QLIST;
 if(listPath){
-  const lines=['# v5.9.39 question list',''];
+  const lines=['# v5.9.40 question list',''];
   tagged.forEach(x=>lines.push('- ['+x.week+'] ['+x.skill+'] '+x.where+': '+x.q+' → '+x.ans));
   fs.writeFileSync(listPath, lines.join('\n')+'\n');
 }

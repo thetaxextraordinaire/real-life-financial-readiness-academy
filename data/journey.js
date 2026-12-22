@@ -326,7 +326,7 @@
           { type: "one", skill: "chat-private", q: "What should stay out of an AI chat?", opts: ["Passwords and account numbers", "A pretend budget", "A practice question"], ans: 0, why: "Private numbers stay out." },
           { type: "match", q: "Match each safe habit.", left: [["prompt", "Clear prompt"], ["shape", "Answer shape"], ["check", "Check"]], right: [["where", "A list, a table, or steps"], ["job", "Name the job"], ["true", "See if the answer is true"]], ans: { prompt: "job", shape: "where", check: "true" }, why: "Name the job, say how the answer should look, and see if the answer is true." },
           { type: "num", skill: "minutes-saved", q: "A 30-minute task takes 10 minutes with a helper. How many minutes are saved?", ans: 20, why: "30 − 10 = 20 minutes." },
-          { type: "one", skill: "answer-shape", q: "How should the answer look?", opts: ["As a list, a table, or steps", "As a password", "As a guess with no shape"], ans: 0, why: "Say the shape of the answer, such as a list, a table, or steps." },
+          { type: "one", skill: "ai-job", q: "Which job is a good one for an AI helper?", opts: ["Draft a practice budget", "Sign a real form", "Be your trusted adult"], ans: 0, why: "AI can draft a practice budget. It should not sign a real form or replace a trusted adult." },
         ])
       ]
     },

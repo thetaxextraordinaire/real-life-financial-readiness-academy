@@ -91,14 +91,14 @@
       practice: [
         one("clear-prompt", "What does a clear prompt include?", ["The job, pretend numbers, and the shape of the answer", "A real password", "A guess with no job named"], 0, "A clear prompt names the job, uses pretend numbers, and says how to show the answer."),
         fill("time-saved", "A helper saves 12 minutes on each of 6 tasks. How many minutes are saved?", 72, "6 × 12 = 72 minutes."),
-        match("draft-fixes", "Match each draft problem to the fix.", [["weak", "Do my money"], ["gap", "The bus fare is left out"], ["draft", "A first draft with no example"]], [["name", "Name the job and pretend dollars"], ["add", "Put the bus fare in"], ["ask", "Ask for one example"]], { weak: "name", gap: "add", draft: "ask" }, "Name the job, put the bus fare in, and ask for one example."),
+        match("draft-fixes", "Match each draft problem to the fix.", [["weak", "Do my money"], ["gap", "The words are too hard"], ["draft", "The steps are mixed up"]], [["name", "Name the job and pretend dollars"], ["add", "Ask for simpler words"], ["ask", "Ask for the steps in order"]], { weak: "name", gap: "add", draft: "ask" }, "Name the job, ask for simpler words, and ask for the steps in order."),
         one("follow-up", "A draft budget has no example. What can a follow-up ask for?", ["One pretend example of a weekly cost", "A real password", "A guess with no numbers"], 0, "A follow-up can ask for the missing example."),
-        fill("missing-detail", "A snack plan lists food at $20. The missing bus fare is $8. What is the new total?", 28, "$20 + $8 = $28.")
+        fill("meal-ideas", "A helper lists 3 meal ideas for each day. How many ideas is that for 7 days?", 21, "3 × 7 = 21 ideas.")
       ],
       check: [
         one("trusted-adult", "When should you ask a trusted adult about an AI money draft?", ["Before a real account, a signature, or a money choice", "Only after you paste a password", "Never, because AI decides"], 0, "A real account, a signature, or a money choice needs a trusted adult."),
         fill("hours-saved", "72 minutes were saved. How many hours is that?", 1.2, "72 ÷ 60 = 1.2 hours."),
-        match("ai-roles", "Match each helper step to its meaning.", [["draft", "Start order"], ["adult", "Trusted adult"], ["decide", "Missing detail"]], [["make", "Name the job before the pretend numbers"], ["ask", "Ask before a real signature"], ["you", "Put a left-out number in"]], { draft: "make", adult: "ask", decide: "you" }, "Name the job first, ask a trusted adult before a real signature, and put a left-out number in."),
+        match("ai-roles", "Match each helper step to its meaning.", [["draft", "Follow-up"], ["adult", "Trusted adult"], ["decide", "Time saved"]], [["make", "A second request that improves the draft"], ["ask", "Ask before a real signature"], ["you", "Minutes you get back"]], { draft: "make", adult: "ask", decide: "you" }, "A follow-up improves the draft. A trusted adult helps before a real signature. Time saved is minutes you get back."),
         one("short-follow", "The first draft is too long to use. What is a good follow-up?", ["Ask for a shorter version with the same numbers", "Paste a real password", "Use the long draft with no change"], 0, "A follow-up can ask for a shorter version with the same numbers."),
         bank("draft-word", "The first version AI writes is called a ____.", ["draft", "password", "receipt"], "draft", "The first version AI writes is a draft.")
       ]
@@ -131,7 +131,7 @@
         one("bill-and-card", "A bill is due, and the card is nearly maxed. What is the careful next step?", ["Pay the bill and lower the card balance", "Use the rest of the limit", "Ignore the due date"], 0, "Pay the bill and lower the balance."),
         fill("wants-left", "Take-home is $300. Needs are $150 and savings are $60. How much is left for wants?", 90, "$300 − $150 − $60 = $90."),
         match("first-steps", "Match each first-paycheck step to its place.", [["read", "Read the stub"], ["plan", "Split take-home"], ["save", "Save a set amount"]], [["first", "First"], ["second", "Second"], ["third", "Third"]], { read: "first", plan: "second", save: "third" }, "Read the stub, split take-home, then save a set amount."),
-        one("file-claim", "A covered phone crack happens. What should you file so the plan can help?", ["A claim", "A password", "A credit score"], 0, "A claim asks the plan to help with a covered loss."),
+        fill("plan-and-goal", "A phone plan costs $10 a month, and a goal needs $40 a month. How many dollars do both take each month?", 50, "$10 + $40 = $50."),
         bank("growth-compare", "Day 1 You and Week 8 You compares you with ____.", ["yourself", "a stranger", "a score promise"], "yourself", "The comparison is you against your own start.")
       ]
     }
