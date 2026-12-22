@@ -97,11 +97,11 @@ RLRA.bonuses = [
       { k: "Knowledge Check", title: "Bonus 02 Knowledge Check", t: "quiz", target: 80, items: [
         { q: "What should a business start with?", type: "one", opts: ["A logo", "Understanding a real customer problem", "An LLC"], ans: 1 },
         { q: "Does a logo prove people will buy?", type: "one", opts: ["Yes", "No"], ans: 1 },
-        { q: "What is revenue?", type: "one", opts: ["Money from sales before expenses", "Money left after expenses", "Money you borrow"], ans: 0 },
+        { q: "Sales money before costs are taken out is called what?", type: "one", opts: ["Revenue", "Profit", "A loan"], ans: 0 },
         { q: "A variable cost is…", type: "one", opts: ["A cost that changes with sales", "A cost that never changes", "A tax refund"], ans: 0 },
         { q: "A fixed cost is…", type: "one", opts: ["A cost that changes with each sale", "A cost that stays about the same each month", "A customer review"], ans: 1 },
         { q: "20 sales at $50 each. Revenue? ($)", type: "num", ans: 1000 },
-        { q: "$1,000 revenue and $300 total expenses. What's left before taxes? ($)", type: "num", ans: 700 },
+        { q: "$800 revenue and $250 total expenses. What's left before taxes? ($)", type: "num", ans: 550 },
         { q: "Customer validation means…", type: "one", opts: ["Getting evidence customers need it and will buy", "Asking only your best friend", "Guessing"], ans: 0 },
         { q: "Does an LLC remove every personal risk?", type: "one", opts: ["Yes", "No"], ans: 1 },
         { q: "Should AI claims about a market be checked?", type: "one", opts: ["Yes", "No"], ans: 0 } ] },

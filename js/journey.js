@@ -397,10 +397,13 @@
         main: { label: "Continue", fn: next },
         bind: (root) => { const z = root.querySelector("[data-zoom]"); if (z) z.onclick = () => { t.zoom = !t.zoom; render(); }; } };
     }
+    function stubPanel(html, open) {
+      return '<button type="button" class="phone-zoom" data-stub="1">' + (open ? "Hide pay stub" : "View pay stub") + "</button>" + (open ? '<div class="stub-panel">' + html + "</div>" : "");
+    }
     function stubQuizScreen(lesson, n, c, next) {
       const t = T();
       const k = t.sq || 0;
-      const stubBlock = "<p>" + esc(c.scenario) + "</p>" + hardStubHtml(c.stub);
+      const stubBlock = stubPanel(hardStubHtml(c.stub), t.stubOpen);
       if (t.sqDone) {
         const ans = t.sqAns || [];
         const right = c.items.filter((it, j) => checkItemOk(it, ans[j])).length;
@@ -417,12 +420,14 @@
       else { body = matchHtml(it, a); ready = matchReady(it, a); }
       const last = k === c.items.length - 1;
       return { title: lesson.title, env: "nav", kicker: "Week " + n + " · ~60 min · Weekly Check · Pay Stub · Question " + (k + 1) + " of " + c.items.length, cardClass: "duo hard-quiz",
-        html: "<h1>" + esc(it.q) + "</h1>" + stubBlock + body + '<p class="instr">Answers stay hidden until you submit.</p><p class="note">' + esc(R.lexi.quiet) + "</p>",
+        html: "<h1>" + esc(it.q) + "</h1>" + body + stubBlock + '<p class="instr">Answers stay hidden until you submit.</p><p class="note">' + esc(R.lexi.quiet) + "</p>",
         main: { label: last ? "Submit my answers" : "Next", disabled: !ready, fn: () => { if (last) { t.sqDone = 1; render(); } else { t.sq = k + 1; t.ml = ""; render(); } window.scrollTo(0, 0); } },
         bind: (root) => {
           const set = (v) => { if (!t.sqAns) t.sqAns = []; t.sqAns[k] = v; };
           if (it.type === "one") root.querySelectorAll("[data-opt]").forEach((b) => b.onclick = () => { set(+b.dataset.opt); render(); });
           if (it.type === "match") bindMatch(root, it, () => (t.sqAns || [])[k], set);
+          const stubBtn = root.querySelector("[data-stub]");
+          if (stubBtn) stubBtn.onclick = () => { t.stubOpen = !t.stubOpen; render(); };
         } };
     }
     function paperScreen(lesson, n, c, next) {
@@ -635,9 +640,10 @@
     }
     function bookStubScreen(lesson, n, c, next) {
       const t = T();
-      const full = t.zoom ? '<div class="pay-full">' + bookStubHtml(c.stub, true, false) + "</div>" : "";
+      const hide = !S().riverfrontDone;
+      const full = t.zoom ? '<div class="pay-full">' + bookStubHtml(c.stub, true, hide) + "</div>" : "";
       return { title: lesson.title, env: "river", kicker: "Week " + n + " · ~60 min · Sample stub", cardClass: "duo",
-        html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.scenario) + "</p>" + bookStubHtml(c.stub, false, false) +
+        html: "<h1>" + esc(c.title) + "</h1><p>" + esc(c.scenario) + "</p>" + bookStubHtml(c.stub, false, hide) +
           '<button type="button" class="phone-zoom" data-zoom="1">' + (t.zoom ? "Hide the full form" : "See the full form") + "</button>" + full,
         main: { label: "Continue", fn: next },
         bind: (root) => { const z = root.querySelector("[data-zoom]"); if (z) z.onclick = () => { t.zoom = !t.zoom; render(); }; } };
@@ -666,15 +672,15 @@
     function bookQuizScreen(lesson, n, c, next) {
       const t = T();
       const k = t.bq || 0;
-      const hide = c.hideRate && !t.bqDone;
-      const stubBlock = "<p>" + esc(c.scenario) + "</p>" + bookStubHtml(c.stub, false, hide);
+      const hide = c.hideRate && !t.bqDone && !S().riverfrontDone;
+      const stubBlock = stubPanel(bookStubHtml(c.stub, false, hide), t.stubOpen);
       if (t.bqDone) {
         const ans = t.bqAns || [];
         const right = c.items.filter((it, j) => checkItemOk(it, ans[j])).length;
         const notes = c.items.map((it, j) => '<div class="miss"><b>Question ' + (j + 1) + "</b><p>" + esc(it.q) + "</p><p>" + (checkItemOk(it, ans[j]) ? "Correct. " : "Not yet. ") + esc(it.why) + "</p></div>").join("");
         return { title: lesson.title, env: "nav", kicker: "Week " + n + " · ~60 min · Weekly Check · Sample stub", cardClass: "duo hard-quiz",
           html: "<h1>Sample stub questions submitted</h1><p>You got " + right + " of " + c.items.length + ".</p>" + bookStubHtml(c.stub, false, false) + notes,
-          main: { label: "Continue", fn: () => { drops(3); next(); } },
+          main: { label: "Continue", fn: () => { S().riverfrontDone = true; save(); drops(3); next(); } },
           links: [{ label: "Review missed questions", fn: () => { t.bqReview = 1; render(); } }, { label: "Try again", fn: () => { t.bq = 0; t.bqAns = []; t.bqDone = 0; t.bqReview = 0; t.ml = ""; render(); } }] };
       }
       const it = c.items[k];
@@ -682,9 +688,13 @@
       t.hold = a;
       const last = k === c.items.length - 1;
       return { title: lesson.title, env: "nav", kicker: "Week " + n + " · ~60 min · Weekly Check · Sample stub · Question " + (k + 1) + " of " + c.items.length, cardClass: "duo hard-quiz",
-        html: "<h1>" + esc(it.q) + "</h1>" + stubBlock + itemBody(it, a) + '<p class="instr">Answers stay hidden until you submit.</p><p class="note">' + esc(R.lexi.quiet) + "</p>",
-        main: { label: last ? "Submit my answers" : "Next", disabled: !itemReady(it, a), fn: () => { if (last) { t.bqDone = 1; render(); } else { t.bq = k + 1; t.ml = ""; render(); } window.scrollTo(0, 0); } },
-        bind: (root) => bindItem(root, it, (v) => { if (!t.bqAns) t.bqAns = []; t.bqAns[k] = v; t.hold = v; }) };
+        html: "<h1>" + esc(it.q) + "</h1>" + itemBody(it, a) + stubBlock + '<p class="instr">Answers stay hidden until you submit.</p><p class="note">' + esc(R.lexi.quiet) + "</p>",
+        main: { label: last ? "Submit my answers" : "Next", disabled: !itemReady(it, a), fn: () => { if (last) { t.bqDone = 1; S().riverfrontDone = true; save(); render(); } else { t.bq = k + 1; t.ml = ""; render(); } window.scrollTo(0, 0); } },
+        bind: (root) => {
+          bindItem(root, it, (v) => { if (!t.bqAns) t.bqAns = []; t.bqAns[k] = v; t.hold = v; });
+          const stubBtn = root.querySelector("[data-stub]");
+          if (stubBtn) stubBtn.onclick = () => { t.stubOpen = !t.stubOpen; render(); };
+        } };
     }
     function practiceItems(n) {
       const pack = R.practice[n];
@@ -696,6 +706,21 @@
       if (!api.weekWrite(n).done && !S().unlockAll) return { title: "Practice", env: "river", kicker: "Week " + n, html: "<h1>Finish the lesson first</h1><p>The Practice & Knowledge Check opens after the calculator.</p>", main: { label: "Open the lesson", fn: () => go({ v: "lesson", n, i: api.weekWrite(n).i || 0, started: 1 }) } };
       const items = practiceItems(n);
       const t = T();
+      const sig = items.map((it) => it.q).join("|");
+      const saved = S().practice[n] && S().practice[n].progress;
+      if (!t.practiceReady) {
+        t.practiceReady = 1;
+        if (saved && saved.sig === sig && !S().practice[n].done) {
+          t.pq = saved.pq || 0; t.kAns = saved.kAns || []; t.pPick = saved.pPick; t.pChecked = saved.pChecked || 0;
+        } else if (saved && saved.sig !== sig) {
+          S().practice[n].progress = null; save();
+        }
+      }
+      const keep = () => {
+        if (!S().practice[n]) S().practice[n] = {};
+        if (!S().practice[n].done) S().practice[n].progress = { sig, pq: t.pq || 0, kAns: t.kAns || [], pPick: t.pPick, pChecked: t.pChecked || 0 };
+        save();
+      };
       const finish = () => {
         const ans = t.kAns || [];
         const right = items.slice(5).filter((it, j) => checkItemOk(it, ans[j])).length;
@@ -725,10 +750,10 @@
         return { title: "Practice & Knowledge Check", env: "river", kicker: "Week " + n + " · Practice · Question " + (k + 1) + " of 5", cardClass: "duo",
           html: "<h1>" + esc(it.q) + "</h1>" + itemBody(it, a) + (checked ? (ok ? '<p class="fb-ok">Right. ' + esc(it.why) + "</p>" : '<p class="fb-no">Not yet. ' + esc(it.why) + "</p>") : ""),
           main: { label: checked && ok ? "Continue" : "Check", disabled: !itemReady(it, a), fn: () => {
-            if (t.pChecked && checkItemOk(it, t.pPick)) { t.pq = k + 1; t.pPick = null; t.pChecked = 0; t.ml = ""; render(); window.scrollTo(0, 0); }
-            else { t.pChecked = 1; render(); }
+            if (t.pChecked && checkItemOk(it, t.pPick)) { t.pq = k + 1; t.pPick = null; t.pChecked = 0; t.ml = ""; keep(); render(); window.scrollTo(0, 0); }
+            else { t.pChecked = 1; keep(); render(); }
           } },
-          bind: (root) => { t.hold = t.pPick; bindItem(root, it, (v) => { t.pPick = v; t.pChecked = 0; t.hold = v; }); } };
+          bind: (root) => { t.hold = t.pPick; bindItem(root, it, (v) => { t.pPick = v; t.pChecked = 0; t.hold = v; keep(); }); } };
       }
       const ck = k - 5;
       const a = (t.kAns || [])[ck];
@@ -736,8 +761,8 @@
       const last = ck === 4;
       return { title: "Practice & Knowledge Check", env: "nav", kicker: "Week " + n + " · Knowledge Check · Question " + (ck + 1) + " of 5", cardClass: "duo",
         html: "<h1>" + esc(it.q) + "</h1>" + itemBody(it, a) + '<p class="instr">Answers stay hidden until you submit.</p><p class="note">' + esc(R.lexi.quiet) + "</p>",
-        main: { label: last ? "Submit my answers" : "Next", disabled: !itemReady(it, a), fn: () => { if (last) { t.pDone = 1; render(); } else { t.pq = k + 1; t.ml = ""; render(); } window.scrollTo(0, 0); } },
-        bind: (root) => bindItem(root, it, (v) => { if (!t.kAns) t.kAns = []; t.kAns[ck] = v; t.hold = v; }) };
+        main: { label: last ? "Submit my answers" : "Next", disabled: !itemReady(it, a), fn: () => { if (last) { t.pDone = 1; keep(); render(); } else { t.pq = k + 1; t.ml = ""; keep(); render(); } window.scrollTo(0, 0); } },
+        bind: (root) => bindItem(root, it, (v) => { if (!t.kAns) t.kAns = []; t.kAns[ck] = v; t.hold = v; keep(); }) };
     }
     SCREENS.practice = practiceScreen;
     function checkItemOk(it, a) {

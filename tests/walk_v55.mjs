@@ -16,7 +16,7 @@ if (process.env.SAVE === "1") {
   await page.evaluate(() => {
     const s = RLRA._state();
     s.v = 2; s.discOK = "2026-12-16"; s.introSeen = true; s.preDone = true; s.name = "Maya"; s.age = 13;
-    s.weeks = {}; s.days = {}; s.practice = undefined; s.route = { v: "home" }; s.hist = [];
+    s.weeks = {}; s.days = {}; s.practice = {}; s.riverfrontDone = false; s.route = { v: "home" }; s.hist = [];
     localStorage.setItem("rlra_tryout_v1", JSON.stringify(s));
   });
   await page.goto(BASE);

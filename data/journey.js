@@ -146,7 +146,7 @@
       open: "The river is the water. Money is the water in your life. Design just got a first paycheck from a market on Grand River.",
       cards: [
         { k: "teach", title: "Active and passive", say: "Active income comes from work you do. Passive income comes from something you already set up. This week we only practice pretend pay.", body: "Design works a shift. That pay is active. A story that pays later, with no shift that day, is passive. Most first paychecks are active." },
-        { k: "try", title: "Try it", q: "Design works 4 hours at the market. What kind of income is that?", opts: ["Active income", "Passive income", "A bill"], ans: 0, why: "He worked the hours, so the pay is active." },
+        { k: "try", title: "Try it", q: "A story pays Design later, and he does not work a shift that day. What kind of income is that?", opts: ["Passive income", "Active income", "A bill"], ans: 0, why: "The pay comes from something already set up, with no shift that day, so it is passive." },
         { k: "activity", title: "Design's first check", say: "The stub and the check are two papers. The stub explains the math. The check is the payment.", body: "Gross pay is before anything comes out. Net pay is what Design can take home." },
         { k: "doc", title: "Practice pay stub", doc: "Pay stub", lines: stubLines },
         { k: "doc", title: "Practice paycheck", doc: "Paycheck", lines: checkLines },
@@ -171,11 +171,11 @@
         { k: "bookcalc", id: "budget", title: "50/30/20 Budget Calculator", why: "A take-home plan splits money into needs, wants, and savings.", prompt: "Legacy's take-home can be split before it is spent. Move the monthly take-home, or switch Starter and Heavy Saver, and watch needs, wants, and savings change." },
         { k: "sim", title: "Paycheck savings simulation", why: "Legacy takes home $876.92. Change the paychecks and the save amount, and watch the saved dollars move." },
         check([
-          { type: "one", q: "What is gross pay?", opts: ["Pay before anything comes out", "Pay after deductions", "A tip only"], ans: 0 },
-          { type: "one", q: "What is net pay?", opts: ["Hours only", "Pay after deductions", "The routing number"], ans: 1 },
-          { type: "match", q: "Match each pay stub part.", left: [["gross", "Gross pay"], ["ded", "Deductions"], ["net", "Net pay"]], right: [["left", "Pay after amounts come out"], ["before", "Pay before anything comes out"], ["out", "Amounts taken out"]] , ans: { gross: "before", ded: "out", net: "left" } },
+          { type: "one", q: "Design works 8 hours at $14. What is gross pay?", opts: ["$112", "$14", "$8", "$94"], ans: 0 },
+          { type: "one", q: "Gross pay is $210 and deductions are $30. What is net pay?", opts: ["$240", "$180", "$30", "$210"], ans: 1 },
+          { type: "match", q: "Match each starter stub line.", left: [["hrs", "Hours"], ["rate", "Rate"], ["date", "Pay date"]], right: [["when", "The day the money is sent"], ["time", "How long Design worked"], ["pay", "Dollars for one hour"]], ans: { hrs: "time", rate: "pay", date: "when" } },
           { type: "match", q: "Match each paycheck part.", left: [["payee", "Payee"], ["memo", "Memo"], ["route", "Routing number"]], right: [["bank", "Names the bank"], ["who", "Who the check pays"], ["note", "A short note on the check"]], ans: { payee: "who", memo: "note", route: "bank" } },
-          { type: "num", q: "15 hours × $12 = $180 gross. Deductions are $25. What is net pay?", ans: 155 }
+          { type: "num", q: "8 hours × $14 = $112 gross. Deductions are $18. What is net pay?", ans: 94 }
         ])
       ]
     },
@@ -212,14 +212,14 @@
           ["withheld", "Federal tax withheld", "$1,872.00", "This is Box 2 from the W-2. The 1099 had none."],
           ["result", "Refund or amount owed", "Compare tax with tax withheld", "If the federal tax is less than the tax withheld, the difference can be a refund. If it is more, you can owe."]
         ] },
-        { k: "calc", title: "Take-home math", q: "Gross pay is $240. Withholding is $36. What is take-home pay?", ans: 204, unit: "$", work: "$240 − $36 = $204." },
+        { k: "calc", title: "Take-home math", q: "Gross pay is $200. Withholding is $30. What is take-home pay?", ans: 170, unit: "$", work: "$200 − $30 = $170." },
         { k: "bookcalc", id: "tax", title: "Paycheck Take-Home / Federal Tax Withholding Calculator", why: "Gross pay is not take-home pay.", prompt: "Design's hours and rate change the federal tax estimate. Move the hourly rate or the hours, and watch Social Security, Medicare, and take-home pay change. This calculator stays federal." },
         { k: "sim", title: "Withholding simulation", why: "Gross pay stays $240. Change how much is held back, and watch take-home pay change." },
         check([
           { type: "one", q: "What is a deduction on a pay stub?", opts: ["An amount taken out", "A new job title", "The pay date only"], ans: 0 },
-          { type: "one", q: "Which form tells an employer how much tax to hold?", opts: ["A grocery list", "Form W-4", "A movie ticket"], ans: 1 },
-          { type: "match", q: "Match each federal form to its job.", left: [["w4", "Form W-4"], ["w2", "Form W-2"], ["nec", "Form 1099-NEC"]], right: [["year", "Reports wages after the year"], ["hold", "Tells the employer how much federal tax to hold"], ["side", "Reports contractor pay"]], ans: { w4: "hold", w2: "year", nec: "side" } },
-          { type: "num", q: "Gross pay is $240. $36 is held back. What is take-home pay?", ans: 204 },
+          { type: "one", q: "Which federal paper is the yearly return?", opts: ["A grocery list", "Form 1040", "A movie ticket"], ans: 1 },
+          { type: "match", q: "Match each W-2 box to what it shows.", left: [["b1", "Box 1"], ["b2", "Box 2"], ["b4", "Box 4"]], right: [["ss", "Social Security tax"], ["wage", "Taxable wages"], ["held", "Federal income tax withheld"]], ans: { b1: "wage", b2: "held", b4: "ss" } },
+          { type: "num", q: "A paycheck starts at $180. After $27 is held, how much is left?", ans: 153 },
           { type: "one", q: "These forms in the Academy are…", opts: ["Real forms to sign with a real SSN", "Practice only. Never enter a real SSN", "A bill you must pay"], ans: 1 }
         ])
       ]
@@ -251,8 +251,8 @@
           { type: "one", q: "A score under 580 is in which band?", opts: ["Poor", "Excellent", "Good"], ans: 0 },
           { type: "one", q: "What is credit utilization?", opts: ["The percent of a limit that is used", "The name of the bank", "A late fee only"], ans: 0 },
           { type: "match", q: "Match each report part.", left: [["pay", "Payment history"], ["inq", "Inquiries"], ["pub", "Collections"]], right: [["ask", "Applications and looks"], ["owe", "Unpaid accounts sent away"], ["time", "On time or late"]], ans: { pay: "time", inq: "ask", pub: "owe" } },
-          { type: "num", q: "$150 balance ÷ $200 limit. What percent is used?", ans: 75 },
-          { type: "num", q: "$150 balance ÷ $500 limit. What percent is used?", ans: 30 }
+          { type: "num", q: "$80 balance ÷ $400 limit. What percent is used?", ans: 20 },
+          { type: "num", q: "A $500 limit. 15% is used. How many dollars are used?", ans: 75 }
         ])
       ]
     },
@@ -262,7 +262,7 @@
       open: "A bridge lets people cross after you. Estate planning is the bridge for papers, wishes, and the people a family names.",
       cards: [
         { k: "teach", who: "Legacy", title: "Wills and names", say: "A will is a written plan. A beneficiary is the person named to receive something. A trust can hold things for someone.", body: "Adults make these papers with qualified help. In this Academy you only learn the words and the questions." },
-        { k: "try", title: "Try it", q: "What is a beneficiary?", opts: ["The person named to receive something", "The company that prints a form", "The day a bill is due"], ans: 0, why: "A beneficiary is the person named to receive something." },
+        { k: "try", title: "Try it", q: "A beneficiary form lists shares. What must those shares add up to?", opts: ["100%", "50%", "10%"], ans: 0, why: "The shares need to add to 100% or the form is incomplete." },
         { k: "papers", title: "Where are the important papers?", prompt: "Tap each item. Mark whether a family knows where it is, or still needs to ask. Do not type a real number.", items: ["Will", "Beneficiary form", "Trusted adult or executor", "Emergency contacts"] },
         { k: "try", title: "A missing place", q: "A family cannot find the papers. What leak is that?", opts: ["Nobody knows where the papers are kept", "The savings goal is too small", "The paycheck arrived on Friday"], ans: 0, why: "If nobody knows the place, the plan cannot be used." },
         { k: "activity", who: "Design", title: "Questions, not secrets", say: "Design asks a parent: Who is named? Where is the folder? Who can help if something happens?", body: "You never upload a real will, a real ID, or a password here." },
@@ -276,7 +276,7 @@
           { type: "one", q: "What is a will?", opts: ["A written plan for what you leave", "A pay stub", "A credit card"], ans: 0, why: "A will is a written plan." },
           { type: "one", q: "What should you never type into this lesson?", opts: ["A real Social Security number", "A pretend first name", "A practice question"], ans: 0, why: "Real ID numbers stay out of the Academy." },
           { type: "match", q: "Match each word.", left: [["will", "Will"], ["ben", "Beneficiary"], ["exec", "Executor"]], right: [["named", "Person named to receive"], ["carry", "Person who carries out the will"], ["plan", "Written plan"]], ans: { will: "plan", ben: "named", exec: "carry" }, why: "Each estate word has one job." },
-          { type: "num", q: "$1,200 split across 4 months. How much each month?", ans: 300, why: "$1,200 ÷ 4 = $300." },
+          { type: "num", q: "$800 split across 5 months. How much each month?", ans: 160, why: "$800 ÷ 5 = $160." },
           { type: "one", q: "In this Academy, estate papers are…", opts: ["Practice words and questions only", "Real papers to upload", "A password list"], ans: 0, why: "This week is practice. Real papers stay with a trusted adult." }
         ])
       ]
@@ -292,17 +292,17 @@
         { k: "activity", who: "Design", title: "Storm card", say: "Design lists three risks: a phone crack, a bike theft, and a missed bus. Not every risk needs the same wall.", body: "Name the risk, then ask what the plan covers." },
         { k: "try", title: "Deductible first", q: "The deductible is $100. The repair is $250. If the plan covers the rest, what does Design pay first?", opts: ["$100", "$250", "$150"], ans: 0, why: "The deductible is paid first." },
         { k: "try", title: "Coverage limit", q: "Does insurance pay for every kind of loss?", opts: ["No. Coverage has limits", "Yes, every loss", "Only if the premium is low"], ans: 0, why: "A plan pays only what it covers." },
-        { k: "calc", title: "Yearly premium", q: "A pretend plan costs $15 a month. How much is 12 months?", ans: 180, unit: "$", work: "$15 × 12 = $180." },
+        { k: "calc", title: "Yearly premium", q: "A pretend plan costs $18 a month. How much is 12 months?", ans: 216, unit: "$", work: "$18 × 12 = $216." },
         { k: "bookcalc", id: "life", title: "Life Insurance Needs Calculator", why: "A protection target starts with income to replace.", prompt: "Move the income to replace, or the years of protection, and watch the target. This is an estimate, not a policy." },
         { k: "sim", title: "Premium and deductible simulation", why: "A pretend phone repair is $400. Change the monthly premium and the deductible, and watch the yearly cost." },
         { k: "try", title: "Bike repair", q: "A bike repair is $180. The deductible is $50. If the plan covers the rest, what does the rider pay first?", opts: ["$50", "$180", "$130"], ans: 0, why: "The rider pays the $50 deductible first." },
         { k: "try", title: "A password text", q: "A text asks for a bank password. What do you do?", opts: ["Contact the bank yourself with the official number", "Reply with the password", "Send a photo of the card"], ans: 0, why: "You contact the bank yourself. You do not send a password." },
         check([
-          { type: "one", q: "What is a deductible?", opts: ["What you pay before insurance pays", "A gift", "The company logo"], ans: 0, why: "A deductible is paid before the plan pays." },
+          { type: "one", q: "What is a copay?", opts: ["A set amount for a covered visit", "The yearly premium only", "The company logo"], ans: 0, why: "A copay is a set amount for a covered visit." },
           { type: "one", q: "Does the lowest monthly price always mean the lowest cost after a repair?", opts: ["No. Add the deductible too", "Yes, always", "Only in December"], ans: 0, why: "A lower premium can hide a higher deductible." },
           { type: "match", q: "Match each insurance word.", left: [["prem", "Premium"], ["ded", "Deductible"], ["cov", "Coverage"]], right: [["first", "Paid before the plan pays"], ["price", "Price to keep the plan"], ["help", "What the plan agrees to help with"]], ans: { prem: "price", ded: "first", cov: "help" }, why: "Premium, deductible, and coverage are three different jobs." },
-          { type: "num", q: "$15 × 12 months. What is the yearly cost?", ans: 180, why: "$15 × 12 = $180." },
-          { type: "one", q: "Plan A costs $12 a month and has a $100 deductible. What is 12 months of premiums?", opts: ["$144", "$100", "$12"], ans: 0, why: "$12 × 12 = $144." }
+          { type: "num", q: "$20 × 12 months. What is the yearly cost?", ans: 240, why: "$20 × 12 = $240." },
+          { type: "one", q: "Plan C costs $9 a month. What is 12 months of premiums?", opts: ["$108", "$9", "$100"], ans: 0, why: "$9 × 12 = $108." }
         ])
       ]
     },
@@ -325,8 +325,8 @@
           { type: "one", q: "Does AI always give correct answers?", opts: ["No", "Yes", "Only on tests"], ans: 0, why: "AI can be wrong, so you check." },
           { type: "one", q: "What should stay out of an AI chat?", opts: ["Passwords and account numbers", "A pretend budget", "A practice question"], ans: 0, why: "Private numbers stay out." },
           { type: "match", q: "Match each safe habit.", left: [["prompt", "Clear prompt"], ["priv", "Private"], ["check", "Check"]], right: [["hide", "Keep secrets out"], ["job", "Name the job"], ["true", "See if the answer is true"]], ans: { prompt: "job", priv: "hide", check: "true" }, why: "A clear job, private numbers kept out, and a check." },
-          { type: "num", q: "$9 × 4. What is the total?", ans: 36, why: "$9 × 4 = $36." },
-          { type: "one", q: "Which prompt is safer?", opts: ["Use pretend numbers and name the job", "Paste a real password", "Ask for a guess with no details"], ans: 0, why: "Pretend numbers and a clear job are safer." }
+          { type: "num", q: "$6 × 5. What is the total?", ans: 30, why: "$6 × 5 = $30." },
+          { type: "one", q: "After AI drafts a budget, who checks it?", opts: ["You", "The AI alone", "Nobody"], ans: 0, why: "You check the draft before you use it." }
         ])
       ]
     },
@@ -347,9 +347,9 @@
         { k: "try", title: "Credit and the loan", q: "What can weaker credit do to borrowing?", opts: ["It can make the loan cost more", "It always makes the loan free", "It deletes the loan"], ans: 0, why: "Weaker credit can raise the cost of borrowing." },
         check([
           { type: "one", q: "What is revenue?", opts: ["Money that comes in", "Money that goes out", "A credit score"], ans: 0, why: "Revenue is money coming in." },
-          { type: "one", q: "Loan A costs $240 total. Loan B costs $420 total. Which costs less?", opts: ["Loan A", "Loan B", "They cost the same"], ans: 0, why: "$240 is less than $420." },
-          { type: "match", q: "Match each business word.", left: [["rev", "Revenue"], ["cost", "Costs"], ["prof", "Profit"]], right: [["out", "Money that goes out"], ["left", "What remains"], ["in", "Money that comes in"]], ans: { rev: "in", cost: "out", prof: "left" }, why: "Revenue comes in, costs go out, profit remains." },
-          { type: "num", q: "Revenue $160 minus costs $70. What is profit?", ans: 90, why: "$160 − $70 = $90." },
+          { type: "one", q: "A loan is $25 a month for 8 months. What is the total?", opts: ["$200", "$25", "$8"], ans: 0, why: "$25 × 8 = $200." },
+          { type: "match", q: "Match each shop number.", left: [["price", "Price"], ["units", "Units sold"], ["rev", "Revenue"]], right: [["count", "How many sold"], ["each", "Dollars for one item"], ["in", "Price times units"]], ans: { price: "each", units: "count", rev: "in" }, why: "Revenue is the price times the units sold." },
+          { type: "num", q: "Revenue $200 minus costs $50. What is profit?", ans: 150, why: "$200 − $50 = $150." },
           { type: "one", q: "This business practice asks you to…", opts: ["Use pretend numbers only", "Sell to strangers today", "Sign a real loan"], ans: 0, why: "The Academy uses pretend numbers. No real sale or loan." }
         ])
       ]
@@ -364,17 +364,17 @@
         { k: "calc", title: "Tax held back", q: "Gross pay is $480. $72 is held back. What is take-home pay?", ans: 408, unit: "$", work: "$480 − $72 = $408." },
         { k: "bookcalc", id: "goal", title: "Goal Timeline Calculator", why: "Months to a goal are the dollars still needed, divided by what you save each month.", prompt: "Pick a goal, then move the monthly save. Watch how many months the goal takes. This is the last calculator before the Week 8 Practice and Knowledge Check." },
         { k: "sim", title: "Goal timeline simulation", why: "A pretend goal is $900 and $180 is already saved. Change the monthly save and watch the months left." },
-        { k: "try", title: "Card use", q: "A card has a $150 balance and a $500 limit. What percent is used?", opts: ["30%", "15%", "50%"], ans: 0, why: "$150 ÷ $500 = 30%." },
+        { k: "try", title: "Card use", q: "A card has a $200 balance and an $800 limit. What percent is used?", opts: ["25%", "20%", "80%"], ans: 0, why: "$200 ÷ $800 = 25%." },
         { k: "try", title: "Protection choice", q: "A phone plan costs $10 a month with a $75 deductible. A crack will cost $200 to fix. What should you compare?", opts: ["The yearly premium plus the deductible", "Only the monthly price", "Only the color of the phone"], ans: 0, why: "The monthly price is not the whole cost of a repair." },
         { k: "try", title: "Papers", q: "A first job asks for a beneficiary on a workplace form. What is that person?", opts: ["The person named to receive something", "The person who sets the hourly rate", "The bank's routing number"], ans: 0, why: "A beneficiary is the person named to receive something." },
-        { k: "try", title: "AI helper", q: "AI says take-home pay is $480 because it ignored the $72 held back. What do you do?", opts: ["Check the stub. Take-home is $408.", "Use $480 because AI wrote it", "Paste the real Social Security number so AI can be sure"], ans: 0, why: "You check the stub. $480 − $72 = $408." },
+        { k: "try", title: "AI helper", q: "AI says take-home pay is $510 because it ignored the $60 held back. What do you do?", opts: ["Check the stub. Take-home is $450.", "Use $510 because AI wrote it", "Paste the real Social Security number so AI can be sure"], ans: 0, why: "You check the stub. $510 − $60 = $450." },
         { k: "activity", who: "Design", title: "Next true step", say: "Design writes one step: read every stub, keep the card balance low, and ask a trusted adult before signing.", body: "That is Find the Leak, Fix the Plan, Build the Legacy." },
         check([
-          { type: "one", q: "Gross pay is $480 and $72 is held back. What is take-home pay?", opts: ["$408", "$480", "$552"], ans: 0, why: "$480 − $72 = $408." },
-          { type: "one", q: "$150 used of a $500 limit is…", opts: ["30%", "50%", "15%"], ans: 0, why: "$150 ÷ $500 = 30%." },
-          { type: "match", q: "Match each river picture.", left: [["dam", "Dam"], ["wall", "Seawall"], ["wheel", "Waterwheel"]], right: [["ai", "AI engine"], ["tax", "Taxes and withholding"], ["ins", "Insurance"]], ans: { dam: "tax", wall: "ins", wheel: "ai" }, why: "The dam is taxes, the wall is insurance, and the wheel is AI." },
-          { type: "num", q: "$480 − $72. What is take-home pay?", ans: 408, why: "$480 − $72 = $408." },
-          { type: "one", q: "AI gives a money answer. What should you do?", opts: ["Check it against the stub or the math", "Use it with no check", "Send a real password"], ans: 0, why: "You check the answer before you use it." }
+          { type: "one", q: "Gross pay is $360 and $54 is held back. What is take-home pay?", opts: ["$306", "$360", "$414"], ans: 0, why: "$360 − $54 = $306." },
+          { type: "one", q: "$75 used of a $500 limit is…", opts: ["15%", "75%", "50%"], ans: 0, why: "$75 ÷ $500 = 15%." },
+          { type: "match", q: "Match each river step.", left: [["leak", "Find the Leak"], ["plan", "Fix the Plan"], ["legacy", "Build the Legacy"]], right: [["write", "Write the next step"], ["keep", "Keep what worked"], ["spot", "Spot where money slipped"]], ans: { leak: "spot", plan: "write", legacy: "keep" }, why: "Find the leak, fix the plan, then build the legacy." },
+          { type: "num", q: "Start with $420 and subtract the $60 held back. How much remains?", ans: 360, why: "$420 − $60 = $360." },
+          { type: "one", q: "A helper ignores a deduction on the stub. What should you do?", opts: ["Check the stub and the math", "Use the helper with no check", "Send a real password"], ans: 0, why: "You check the stub before you use the answer." }
         ])
       ]
     }

@@ -57,4 +57,53 @@ const L=R.lab1040; Object.entries(L.profiles).forEach(([k,p])=>{ const agi=p.wag
 console.log('lab steps',L.steps.map(s=>s.key).join(','));
 // credit
 console.log('credit sections',R.creditReport.sections.length, 'each has ok opt', R.creditReport.sections.every(s=>s.opts.some(o=>o.ok)));
+function norm(s){ return String(s||'').toLowerCase().replace(/[^a-z0-9$%. ]+/g,' ').replace(/\s+/g,' ').trim(); }
+function nums(s){ return (String(s||'').match(/\d+(?:\.\d+)?/g)||[]).map(Number).sort((a,b)=>a-b).join(','); }
+function pairs(it){
+  if(!it || it.type!=='match' || !it.left || !it.ans) return '';
+  const right={}; (it.right||[]).forEach(r=>right[r[0]]=norm(r[1]));
+  return it.left.map(l=>norm(l[1])+'='+(right[it.ans[l[0]]]||it.ans[l[0]])).sort().join('|');
+}
+function addQ(list, where, it){
+  if(!it || !it.q) return;
+  list.push({ where, q: it.q, type: it.type||'', ans: it.ans, pairs: pairs(it), nums: nums(it.q), nans: typeof it.ans==='number'? it.ans : null });
+}
+const bank=[];
+(R.questions||[]).forEach(q=>addQ(bank,'assessment '+q.id, Object.assign({}, q, { ans: R.key[q.id] })));
+Object.keys(R.lessons||{}).forEach(n=>{
+  (R.lessons[n].cards||[]).forEach((c,i)=>{
+    if(c.q) addQ(bank,'W'+n+' '+c.k+' '+i,c);
+    (c.items||[]).forEach((it,j)=>addQ(bank,'W'+n+' '+c.k+' '+i+'.'+j,it));
+  });
+});
+Object.keys(R.practice||{}).forEach(n=>{
+  ['practice','check'].forEach(half=>(R.practice[n][half]||[]).forEach((it,j)=>addQ(bank,'W'+n+' '+half+' '+j,it)));
+});
+(R.bonuses||[]).forEach(b=>(b.scenes||[]).forEach((sc,i)=>(sc.items||[]).forEach((it,j)=>addQ(bank,'bonus '+b.id+' '+i+'.'+j,it))));
+const assess=bank.filter(x=>x.where.indexOf('assessment')===0);
+const weekly=bank.filter(x=>x.where.indexOf('assessment')!==0);
+for(let i=0;i<weekly.length;i++){
+  for(let j=i+1;j<weekly.length;j++){
+    const a=weekly[i], b=weekly[j];
+    if(norm(a.q)===norm(b.q)) bad('duplicate question: '+a.where+' / '+b.where);
+    else {
+      const aw=new Set(norm(a.q).split(' ').filter(w=>w.length>3));
+      const bw=norm(b.q).split(' ').filter(w=>w.length>3);
+      const hit=bw.filter(w=>aw.has(w)).length;
+      if(aw.size>=6 && hit>=Math.min(aw.size,bw.length)-1 && hit/Math.max(aw.size,1)>0.85 && (!a.nums || a.nums===b.nums)) bad('near-duplicate question: '+a.where+' / '+b.where);
+    }
+    if(a.nans!=null && a.nans===b.nans && a.nums && a.nums===b.nums && a.nums.split(',').length>=2) bad('same numbers and answer: '+a.where+' / '+b.where+' ('+a.nums+' -> '+a.nans+')');
+    if(a.pairs && a.pairs===b.pairs) bad('duplicate match pairs: '+a.where+' / '+b.where);
+  }
+  assess.forEach(a=>{
+    const b=weekly[i];
+    if(norm(a.q)===norm(b.q)) bad('weekly question copies assessment: '+b.where);
+    if(a.pairs && a.pairs===b.pairs) bad('weekly match copies assessment: '+b.where);
+    if(b.nans!=null && a.nans===b.nans && a.nums && a.nums===b.nums && a.nums.split(',').length>=2) bad('weekly numbers copy assessment: '+b.where);
+  });
+}
+const prePostSame=(R.questions||[]).length;
+console.log('pre and post share', prePostSame, 'assessment questions on purpose');
+console.log('question bank', bank.length);
 console.log('ISSUES',issues.length); issues.forEach(i=>console.log(' -',i));
+if(issues.length) process.exitCode=1;
