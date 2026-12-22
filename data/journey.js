@@ -324,9 +324,9 @@
         check([
           { type: "one", skill: "ai-can-err", q: "Does AI always give correct answers?", opts: ["No", "Yes", "Only on tests"], ans: 0, why: "AI can be wrong, so you check." },
           { type: "one", skill: "chat-private", q: "What should stay out of an AI chat?", opts: ["Passwords and account numbers", "A pretend budget", "A practice question"], ans: 0, why: "Private numbers stay out." },
-          { type: "match", q: "Match each safe habit.", left: [["prompt", "Clear prompt"], ["source", "Source"], ["check", "Check"]], right: [["where", "Find the original page"], ["job", "Name the job"], ["true", "See if the answer is true"]], ans: { prompt: "job", source: "where", check: "true" }, why: "Name the job, find the source, and see if the answer is true." },
-          { type: "one", skill: "ai-cannot", q: "What can AI not do for you?", opts: ["Make the final money choice", "Draft a pretend budget", "Sort a practice list"], ans: 0, why: "AI can draft. You make the choice." },
-          { type: "one", skill: "use-after-check", q: "The draft is checked and the math matches. What can you do next?", opts: ["Use the checked draft", "Skip the check next time", "Paste a real password"], ans: 0, why: "After the check, you can use the draft." },
+          { type: "match", q: "Match each safe habit.", left: [["prompt", "Clear prompt"], ["shape", "Answer shape"], ["check", "Check"]], right: [["where", "A list, a table, or steps"], ["job", "Name the job"], ["true", "See if the answer is true"]], ans: { prompt: "job", shape: "where", check: "true" }, why: "Name the job, say how the answer should look, and see if the answer is true." },
+          { type: "num", skill: "minutes-saved", q: "A 30-minute task takes 10 minutes with a helper. How many minutes are saved?", ans: 20, why: "30 − 10 = 20 minutes." },
+          { type: "one", skill: "answer-shape", q: "How should the answer look?", opts: ["As a list, a table, or steps", "As a password", "As a guess with no shape"], ans: 0, why: "Say the shape of the answer, such as a list, a table, or steps." },
         ])
       ]
     },
@@ -366,7 +366,7 @@
         { k: "sim", title: "Goal timeline simulation", why: "A pretend goal is $900 and $180 is already saved. Change the monthly save and watch the months left." },
         { k: "try", title: "Card use", q: "A card balance rose, and the limit stayed the same. What happened to the percent used?", opts: ["The percent used went up", "The percent used went down", "The limit disappeared"], ans: 0, why: "A higher balance on the same limit raises the percent used." },
         { k: "try", title: "Protection choice", q: "A phone plan costs $10 a month with a $75 deductible. A crack will cost $200 to fix. What should you compare?", opts: ["The yearly premium plus the deductible", "Only the monthly price", "Only the color of the phone"], ans: 0, why: "The monthly price is not the whole cost of a repair." },
-        { k: "try", title: "Papers", q: "A workplace form still names someone from years ago. What is the careful move?", opts: ["Ask a trusted adult about updating the form", "Ignore the form", "Post the form online"], ans: 0, why: "An old name on the form should be checked with a trusted adult." },
+        { k: "try", title: "Deductible gap", q: "A deductible is $75 and $50 is already saved. How much more is needed to cover it?", opts: ["$25", "$75", "$50"], ans: 0, why: "$75 − $50 = $25." },
         { k: "try", title: "AI helper", q: "AI copied gross pay and called it take-home. The stub shows a deduction. What do you do?", opts: ["Use the stub's take-home line, not the gross line", "Use AI because it answered fast", "Paste the real Social Security number so AI can be sure"], ans: 0, why: "Take-home is not the gross line. Check the stub." },
         { k: "activity", who: "Design", title: "Next true step", say: "Design writes one step: read every stub, keep the card balance low, and ask a trusted adult before signing.", body: "That is Find the Leak, Fix the Plan, Build the Legacy." },
         check([

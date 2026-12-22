@@ -45,10 +45,10 @@
         fill("inquiry-count", "Jordan has 2 hard inquiries in March and 3 in May. How many is that?", 5, "2 + 3 = 5 hard inquiries."),
         match("report-parts", "Match each report part to what it shows.", [["info", "Personal info"], ["acct", "Accounts"], ["late", "Late mark"]], [["who", "Name and a hidden ID"], ["cards", "Cards, limits, and balances"], ["hurt", "A month that was not on time"]], { info: "who", acct: "cards", late: "hurt" }, "Each part of the report has one job."),
         one("longer-history", "One account opened in 2019 and one in 2025. Which shows the longer history?", ["The 2019 account", "The 2025 account", "They opened in the same year"], 0, "The 2019 account has been open longer."),
-        one("helps-report", "Which habit can help a credit report?", ["Paying on time", "Using most of the limit", "Missing a due date"], 0, "On-time pay can help the report.")
+        fill("account-count", "A report lists 3 cards and 1 car loan. How many accounts is that?", 4, "3 + 1 = 4 accounts.")
       ],
       check: [
-        one("helps-hurts", "Which item usually helps a credit report?", ["A payment that is on time", "A payment that is 30 days late", "A hidden ID"], 0, "A payment that is on time can help the report."),
+        one("unknown-account", "A report shows an account you never opened. What is the careful move?", ["Ask about a dispute and gather your records", "Ignore the account", "Post the report online"], 0, "Ask about a dispute and gather the records that show what happened."),
         fill("late-count", "A report shows 12 payments. 9 were on time. How many were late?", 3, "12 − 9 = 3 late payments."),
         match("score-habits", "Match each habit to its usual effect.", [["ontime", "On-time pay"], ["highuse", "High card use"], ["manyapps", "Many new applications"]], [["help", "Can help the report"], ["hurt", "Can pull a score down"], ["inq", "Can add hard inquiries"]], { ontime: "help", highuse: "hurt", manyapps: "inq" }, "On-time pay can help. High use and many applications can hurt."),
         one("limit-meaning", "On a card, the limit is what?", ["The most the card lets you use", "The bank name", "A late fee"], 0, "The limit is the most the card lets you use."),
@@ -98,9 +98,9 @@
       check: [
         one("trusted-adult", "When should you ask a trusted adult about an AI money draft?", ["Before a real account, a signature, or a money choice", "Only after you paste a password", "Never, because AI decides"], 0, "A real account, a signature, or a money choice needs a trusted adult."),
         fill("hours-saved", "72 minutes were saved. How many hours is that?", 1.2, "72 ÷ 60 = 1.2 hours."),
-        match("ai-roles", "Match each helper step to its meaning.", [["draft", "First version"], ["adult", "Trusted adult"], ["decide", "Choice"]], [["make", "Let AI write a first version"], ["ask", "Ask before a real signature"], ["you", "You make the choice"]], { draft: "make", adult: "ask", decide: "you" }, "AI can draft. A trusted adult helps before a real signature. You decide."),
-        one("source-check", "AI gives a money fact with no source. What should you do?", ["Find the original source", "Use it with no check", "Treat the guess as a fact"], 0, "Find where the fact came from before you use it."),
-        bank("fact-guess", "A money sentence with no source stays a ____ until you check it.", ["guess", "fact", "receipt"], "guess", "Without a source, treat the sentence as a guess.")
+        match("ai-roles", "Match each helper step to its meaning.", [["draft", "Start order"], ["adult", "Trusted adult"], ["decide", "Missing detail"]], [["make", "Name the job before the pretend numbers"], ["ask", "Ask before a real signature"], ["you", "Put a left-out number in"]], { draft: "make", adult: "ask", decide: "you" }, "Name the job first, ask a trusted adult before a real signature, and put a left-out number in."),
+        one("short-follow", "The first draft is too long to use. What is a good follow-up?", ["Ask for a shorter version with the same numbers", "Paste a real password", "Use the long draft with no change"], 0, "A follow-up can ask for a shorter version with the same numbers."),
+        bank("draft-word", "The first version AI writes is called a ____.", ["draft", "password", "receipt"], "draft", "The first version AI writes is a draft.")
       ]
     },
     7: {
@@ -129,9 +129,9 @@
       ],
       check: [
         one("bill-and-card", "A bill is due, and the card is nearly maxed. What is the careful next step?", ["Pay the bill and lower the card balance", "Use the rest of the limit", "Ignore the due date"], 0, "Pay the bill and lower the balance."),
-        one("steps-order", "Which order fits a first paycheck?", ["Read the stub, split take-home, then save", "Save first, then ignore the stub", "Spend the card limit, then read the stub"], 0, "Read the stub, split take-home, then save."),
+        fill("wants-left", "Take-home is $300. Needs are $150 and savings are $60. How much is left for wants?", 90, "$300 − $150 − $60 = $90."),
         match("first-steps", "Match each first-paycheck step to its place.", [["read", "Read the stub"], ["plan", "Split take-home"], ["save", "Save a set amount"]], [["first", "First"], ["second", "Second"], ["third", "Third"]], { read: "first", plan: "second", save: "third" }, "Read the stub, split take-home, then save a set amount."),
-        one("stub-line", "Which line on this week's stub shows the deposit?", ["Take-home pay", "Gross pay", "Year-to-date from last year"], 0, "The deposit is this week's take-home pay."),
+        one("file-claim", "A covered phone crack happens. What should you file so the plan can help?", ["A claim", "A password", "A credit score"], 0, "A claim asks the plan to help with a covered loss."),
         bank("growth-compare", "Day 1 You and Week 8 You compares you with ____.", ["yourself", "a stranger", "a score promise"], "yourself", "The comparison is you against your own start.")
       ]
     }

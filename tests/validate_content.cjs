@@ -103,8 +103,22 @@ for(let i=0;i<weekly.length;i++){
   });
 }
 function weekOf(where){ const m=/^W(\d+)/.exec(where); return m? m[1] : (where.indexOf('assessment')===0? 'assess' : where.indexOf('bonus')===0? 'bonus' : 'other'); }
+function ideaText(it){
+  return norm([it.q, answerText(it), (it.left||[]).map(p=>p[1]).join(' '), (it.right||[]).map(p=>p[1]).join(' ')].join(' '));
+}
+function ideaTags(it){
+  const q=ideaText(it);
+  const tags=[];
+  if(/on time|paying on time|habits can help|which habit can help|which item usually helps/.test(q) && /help/.test(q)) tags.push('on-time-helps');
+  if(/no source|stays a guess|find the original|original page|original source|fee will drop|fee is 12/.test(q)) tags.push('no-source');
+  if(/who makes the final|final money choice|you make the choice|what can ai not do/.test(q)) tags.push('who-decides-choice');
+  if(/which order fits a first paycheck|first paycheck step|read the stub split take home/.test(q)) tags.push('paycheck-order');
+  if(/shows the deposit|line on this week s stub|take home line|called it take home|what do you trust/.test(q)) tags.push('stub-deposit');
+  if(/old form still names|names someone from years ago|updating the form|update the beneficiary/.test(q)) tags.push('update-old-form');
+  return tags;
+}
 function blobOf(it){
-  const bits=[it.q, it.title, it.prompt];
+  const bits=[it.q, it.prompt];
   (it.left||[]).forEach(o=>bits.push(o[1]));
   (it.right||[]).forEach(o=>bits.push(o[1]));
   if(it.type==='sort' || (!it.q && it.prompt)) bits.push(it.q);
@@ -176,7 +190,7 @@ function tagItem(where, it){
   if(!it) return;
   const q=it.q || it.prompt || it.title;
   if(!q && it.k!=='sort') return;
-  tagged.push({ where, week: weekOf(where), skill: it.docRead ? 'read-the-document' : broadSkill(Object.assign({}, it, { q: q||'' })), template: templateOf(q||''), type: it.type||it.k||'', q: q||'', pairs: pairs(it), ans: answerText(it), def: definitionKey(it), docRead: !!it.docRead });
+  tagged.push({ where, week: weekOf(where), skill: it.docRead ? 'read-the-document' : broadSkill(Object.assign({}, it, { q: q||'' })), template: templateOf(q||''), type: it.type||it.k||'', q: q||'', pairs: pairs(it), ans: answerText(it), def: definitionKey(it), docRead: !!it.docRead, ideas: ideaTags(Object.assign({}, it, { q: q||'' })) });
 }
 (R.questions||[]).forEach(q=>tagItem('assessment '+q.id, Object.assign({}, q, { ans: R.key[q.id] })));
 Object.keys(R.lessons||{}).forEach(n=>{
@@ -212,6 +226,22 @@ tagged.filter(x=>x.week!=='assess' && x.type!=='sort').forEach(x=>{
 Object.keys(templates).forEach(key=>{
   if(templates[key].length>1) bad('question template repeats: '+key+' :: '+templates[key].map(r=>r.where).join(', '));
 });
+const ideaSeen={};
+tagged.filter(x=>x.week!=='assess' && x.week!=='bonus' && x.type!=='sort').forEach(x=>{
+  (x.ideas||[]).forEach(idea=>{
+    const key=x.week+'|'+idea;
+    ideaSeen[key]=ideaSeen[key]||[];
+    ideaSeen[key].push(x);
+  });
+});
+Object.keys(ideaSeen).sort().forEach(key=>{
+  const rows=ideaSeen[key];
+  const limit=key.indexOf('who-decides-choice')>=0 || key.indexOf('paycheck-order')>=0 ? 1 : 2;
+  console.log('idea', key, rows.length);
+  if(rows.length>limit) bad('idea over limit ('+rows.length+'>'+limit+'): '+key+' :: '+rows.map(r=>r.where+' '+r.q).join(' | '));
+});
+const updateForms=tagged.filter(x=>x.week!=='assess' && (x.ideas||[]).indexOf('update-old-form')>=0);
+if(updateForms.length>1) bad('idea over limit ('+updateForms.length+'>1): update-old-form :: '+updateForms.map(r=>r.where+' '+r.q).join(' | '));
 const pairSeen={};
 const meaningSeen={};
 tagged.filter(x=>x.week!=='assess' && x.pairs).forEach(x=>{
@@ -232,7 +262,7 @@ tagged.filter(x=>x.week!=='assess' && x.def).forEach(x=>{
 });
 const listPath=process.env.QLIST;
 if(listPath){
-  const lines=['# v5.9.38 question list',''];
+  const lines=['# v5.9.39 question list',''];
   tagged.forEach(x=>lines.push('- ['+x.week+'] ['+x.skill+'] '+x.where+': '+x.q+' → '+x.ans));
   fs.writeFileSync(listPath, lines.join('\n')+'\n');
 }
